@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -14,22 +16,86 @@ import {
   View
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
+import { usePomodoro } from '../../context/PomodoroContext';
+import { useGamification } from '../../hooks/useGamification';
 import { homeStyles as styles } from '../../styles/home.styles';
+interface Message {
+  text: string;
+  sender: 'user' | 'bot';
+  image?: string;
+}
 
 export default function HomeScreen() {
   const router = useRouter();
   const { user, signOut, token } = useAuth();
-  const [messages, setMessages] = useState<{ text: string, sender: 'user' | 'bot' }[]>([]);
+  const { userStats } = useGamification();
+  const { timeLeft, isActive: pomodoroActive } = usePomodoro();
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [profileModalVisible, setProfileModalVisible] = useState(false);
+  const [attachModalVisible, setAttachModalVisible] = useState(false);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const chatScrollViewRef = React.useRef<ScrollView>(null);
 
+  const isDark = theme === 'dark';
+  const themeColors = {
+    bg: isDark ? '#121212' : '#F5F5F5',
+    card: isDark ? '#1E1E1E' : '#FFFFFF',
+    text: isDark ? '#fff' : '#121212',
+    subText: isDark ? '#aaa' : '#666',
+    border: isDark ? '#333' : '#ddd',
+    inputBg: isDark ? '#2C2C2C' : '#E8E8E8',
+  };
+
+  const pickImage = async () => {
+    setAttachModalVisible(false);
+    
+    Alert.alert(
+      "Galeri Erişimi",
+      "Soru fotoğrafı seçmek için galerinize erişilsin mi?",
+      [
+        { text: "Vazgeç", style: "cancel" },
+        { 
+          text: "Eriş", 
+          onPress: async () => {
+            const result = await ImagePicker.launchImageLibraryAsync({
+              mediaTypes: ImagePicker.MediaTypeOptions.Images,
+              allowsEditing: true,
+              quality: 0.7,
+            });
+
+            if (!result.canceled) {
+              setSelectedImage(result.assets[0].uri);
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  const handleSignOut = () => {
+    setProfileModalVisible(false);
+    if (Platform.OS === 'web') {
+      const confirmed = window.confirm("Oturumu kapatmak istediğinize emin misiniz?");
+      if (confirmed) signOut();
+    } else {
+      Alert.alert("Çıkış Yap", "Oturumu kapatmak istediğinize emin misiniz?", [
+        { text: "Vazgeç", style: "cancel" },
+        { text: "Çıkış Yap", style: "destructive", onPress: signOut }
+      ]);
+    }
+  };
+
   const sendMessage = async () => {
-    if (inputText.trim() && !isLoading) {
+    if ((inputText.trim() || selectedImage) && !isLoading) {
       const currentInput = inputText.trim();
-      setMessages(prev => [...prev, { text: currentInput, sender: 'user' }]);
+      const currentImage = selectedImage;
+      
+      setMessages(prev => [...prev, { text: currentInput, sender: 'user', image: currentImage || undefined }]);
       setInputText('');
+      setSelectedImage(null);
       setIsLoading(true);
       
       try {
@@ -39,12 +105,13 @@ export default function HomeScreen() {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify({ message: currentInput })
+          body: JSON.stringify({ 
+            message: currentInput + (currentImage ? " [Görüntü Eklendi]" : "") 
+          })
         });
 
         const result = await response.json();
         
-        // Screenshot confirms success is indicated by 'status' field being 'success'
         if (response.ok && result.status === 'success') {
           const botReply = result.data?.reply;
           if (botReply) {
@@ -62,27 +129,8 @@ export default function HomeScreen() {
     }
   };
 
-  const handleSignOut = () => {
-    setProfileModalVisible(false);
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm("Oturumu kapatmak istediğinize emin misiniz?");
-      if (confirmed) {
-        signOut();
-      }
-    } else {
-      Alert.alert(
-        "Çıkış Yap",
-        "Oturumu kapatmak istediğinize emin misiniz?",
-        [
-          { text: "Vazgeç", style: "cancel" },
-          { text: "Çıkış Yap", style: "destructive", onPress: signOut }
-        ]
-      );
-    }
-  };
-
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: themeColors.bg }]}>
       <KeyboardAvoidingView 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
@@ -91,30 +139,31 @@ export default function HomeScreen() {
         {/* Profile Modal */}
         {profileModalVisible && (
           <View style={styles.modalOverlay}>
-            <TouchableOpacity 
-              style={styles.modalCloseArea} 
-              onPress={() => setProfileModalVisible(false)} 
-            />
-            <View style={styles.profileMenu}>
+            <TouchableOpacity style={styles.modalCloseArea} onPress={() => setProfileModalVisible(false)} />
+            <View style={[styles.profileMenu, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
               <View style={styles.menuHeader}>
                 <Ionicons name="person-circle" size={60} color="#6C63FF" />
-                <Text style={styles.menuUsername}>{user?.username || 'Kullanıcı'}</Text>
+                <Text style={[styles.menuUsername, { color: themeColors.text }]}>{user?.username || 'Kullanıcı'}</Text>
                 <Text style={styles.menuEmail}>Öğrenci Hesabı</Text>
               </View>
-              
-              <View style={styles.menuDivider} />
+              <View style={[styles.menuDivider, { backgroundColor: themeColors.border }]} />
               
               <TouchableOpacity style={styles.menuItem} onPress={() => setProfileModalVisible(false)}>
-                <Ionicons name="person-outline" size={24} color="#fff" />
-                <Text style={styles.menuItemText}>Profilim</Text>
+                <Ionicons name="person-outline" size={24} color={themeColors.text} />
+                <Text style={[styles.menuItemText, { color: themeColors.text }]}>Profilim</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={styles.menuItem} onPress={() => setProfileModalVisible(false)}>
-                <Ionicons name="settings-outline" size={24} color="#fff" />
-                <Text style={styles.menuItemText}>Ayarlar</Text>
+              <TouchableOpacity 
+                style={styles.menuItem} 
+                onPress={() => setTheme(isDark ? 'light' : 'dark')}
+              >
+                <Ionicons name={isDark ? "sunny-outline" : "moon-outline"} size={24} color={themeColors.text} />
+                <Text style={[styles.menuItemText, { color: themeColors.text }]}>
+                  {isDark ? "Beyaz Tema" : "Siyah Tema"}
+                </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity style={[styles.menuItem, styles.signOutItem]} onPress={handleSignOut}>
+              <TouchableOpacity style={[styles.menuItem, styles.signOutItem, { borderTopColor: themeColors.border }]} onPress={handleSignOut}>
                 <Ionicons name="log-out-outline" size={24} color="#FF6B6B" />
                 <Text style={[styles.menuItemText, { color: '#FF6B6B' }]}>Çıkış Yap</Text>
               </TouchableOpacity>
@@ -122,37 +171,84 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {/* Attachment Selection Modal */}
+        {attachModalVisible && (
+          <View style={[styles.modalOverlay, { justifyContent: 'center', alignItems: 'center', paddingRight: 0 }]}>
+            <TouchableOpacity style={styles.modalCloseArea} onPress={() => setAttachModalVisible(false)} />
+            <View style={[styles.attachMenu, { backgroundColor: themeColors.card, borderColor: themeColors.border }]}>
+               <Text style={[styles.attachMenuTitle, { color: themeColors.text }]}>Dosya Ekle</Text>
+               
+               <TouchableOpacity style={styles.attachOption} onPress={pickImage}>
+                 <Ionicons name="images-outline" size={24} color="#6C63FF" />
+                 <Text style={[styles.attachOptionText, { color: themeColors.text }]}>Galeriden Seç</Text>
+               </TouchableOpacity>
+
+               <TouchableOpacity style={styles.attachOption} onPress={() => {
+                 setAttachModalVisible(false);
+                 Alert.alert("Bilgi", "Belge seçme özelliği yakında eklenecek!");
+               }}>
+                 <Ionicons name="document-outline" size={24} color="#4ECDC4" />
+                 <Text style={[styles.attachOptionText, { color: themeColors.text }]}>Belge Seç</Text>
+               </TouchableOpacity>
+
+               <TouchableOpacity style={styles.attachCancel} onPress={() => setAttachModalVisible(false)}>
+                 <Text style={styles.attachCancelText}>Vazgeç</Text>
+               </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>Merhaba,</Text>
-            <Text style={styles.username}>{user?.username || 'Kullanıcı'}</Text>
+            <Text style={[styles.greeting, { color: themeColors.subText }]}>Merhaba,</Text>
+            <Text style={[styles.username, { color: themeColors.text }]}>{user?.username || 'Kullanıcı'}</Text>
           </View>
-          <TouchableOpacity 
-            style={styles.profileButton} 
-            onPress={() => setProfileModalVisible(true)}
-          >
-            <Ionicons name="person-circle" size={40} color="#6C63FF" />
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={[styles.levelBadge, { backgroundColor: '#6C63FF' }]}>
+              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Lvl {userStats.level}</Text>
+            </View>
+            <TouchableOpacity style={styles.profileButton} onPress={() => setProfileModalVisible(true)}>
+              <Ionicons name="person-circle" size={40} color="#6C63FF" />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        <ScrollView 
-          style={{ flex: 1 }}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-        >
-          {/* Feature Grid */}
-          <Text style={styles.sectionTitle}>Hızlı İşlemler</Text>
+        <View style={styles.levelProgressContainer}>
+          <View style={styles.levelInfo}>
+            <Text style={styles.levelText}>Seviye {userStats.level}</Text>
+            <Text style={styles.xpText}>{userStats.xp} / {userStats.level * 100} XP</Text>
+          </View>
+          <View style={styles.progressBarBg}>
+            <View 
+              style={[
+                styles.progressBarFill, 
+                { width: `${Math.min(100, (userStats.xp / (userStats.level * 100)) * 100)}%` }
+              ]} 
+            />
+          </View>
+        </View>
+
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <Text style={[styles.sectionTitle, { color: themeColors.text }]}>Hızlı İşlemler</Text>
           <View style={styles.grid}>
             <FeatureBox title="Deneme Çöz" icon="document-text" color="#FF6B6B" onPress={() => router.push('/features/trial')} />
-            <FeatureBox title="Pomodoro" icon="timer" color="#4ECDC4" onPress={() => router.push('/features/pomodoro')} />
+            <FeatureBox 
+              title={pomodoroActive 
+                ? (timeLeft >= 3600 
+                    ? `${Math.floor(timeLeft/3600)}:${Math.floor((timeLeft%3600)/60).toString().padStart(2,'0')}:${(timeLeft%60).toString().padStart(2,'0')}`
+                    : `${Math.floor(timeLeft/60)}:${(timeLeft%60).toString().padStart(2,'0')}`)
+                : "Pomodoro"} 
+              icon="timer" 
+              color={pomodoroActive ? "#FF9F43" : "#4ECDC4"} 
+              onPress={() => router.push('/features/pomodoro')} 
+            />
             <FeatureBox title="Görevlerim" icon="checkbox" color="#FFE66D" onPress={() => router.push('/features/tasks')} />
             <FeatureBox title="İstatistikler" icon="stats-chart" color="#6C63FF" onPress={() => router.push('/features/statistics')} />
           </View>
 
-          {/* Chat Area Section */}
           <View style={styles.chatSection}>
-            <Text style={styles.sectionTitle}>Asistanın Burada</Text>
-            <View style={styles.chatWindow}>
+            <Text style={[styles.sectionTitle, { color: themeColors.text }]}>Asistanın Burada</Text>
+            <View style={[styles.chatWindow, { backgroundColor: themeColors.card }]}>
               {messages.length === 0 && !isLoading ? (
                 <View style={{ flex: 1, justifyContent: 'center' }}>
                   <Text style={styles.emptyChatText}>Merak ettiğin bir şey var mı?</Text>
@@ -164,32 +260,51 @@ export default function HomeScreen() {
                   onContentSizeChange={() => chatScrollViewRef.current?.scrollToEnd({ animated: true })}
                 >
                   {messages.map((msg, index) => (
-                    <View key={index} style={[styles.messageBubble, msg.sender === 'user' ? styles.userBubble : styles.botBubble]}>
-                      <Text style={styles.messageText}>{msg.text}</Text>
+                    <View key={index} style={[
+                      styles.messageBubble, 
+                      msg.sender === 'user' ? styles.userBubble : [styles.botBubble, { backgroundColor: isDark ? '#333' : '#E8E8E8' }]
+                    ]}>
+                      {msg.image && <Image source={{ uri: msg.image }} style={styles.messageImage} resizeMode="cover" />}
+                      <Text style={[styles.messageText, { color: msg.sender === 'user' ? '#fff' : themeColors.text }]}>{msg.text}</Text>
                     </View>
                   ))}
                   {isLoading && (
-                    <View style={[styles.messageBubble, styles.botBubble, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+                    <View style={[styles.messageBubble, styles.botBubble, { backgroundColor: isDark ? '#333' : '#E8E8E8', flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                       <ActivityIndicator size="small" color="#6C63FF" />
-                      <Text style={styles.messageText}>Asistan cevap veriyor...</Text>
+                      <Text style={[styles.messageText, { color: themeColors.text }]}>Asistan cevap veriyor...</Text>
                     </View>
                   )}
                 </ScrollView>
               )}
-              <View style={styles.inputRow}>
+
+              {/* Attachment Preview */}
+              {selectedImage && (
+                <View style={[styles.attachmentPreview, { backgroundColor: themeColors.inputBg }]}>
+                  <Image source={{ uri: selectedImage }} style={styles.previewImage} />
+                  <Text style={styles.previewText} numberOfLines={1}>Görüntü eklendi...</Text>
+                  <TouchableOpacity style={styles.removeAttachment} onPress={() => setSelectedImage(null)}>
+                    <Ionicons name="close-circle" size={20} color="#FF6B6B" />
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              <View style={[styles.inputRow, { backgroundColor: themeColors.inputBg }]}>
+                <TouchableOpacity style={styles.attachButton} onPress={() => setAttachModalVisible(true)}>
+                  <Ionicons name="add-circle-outline" size={26} color="#6C63FF" />
+                </TouchableOpacity>
                 <TextInput
-                  style={styles.chatInput}
+                  style={[styles.chatInput, { color: themeColors.text }]}
                   placeholder="Bir soru sor..."
-                  placeholderTextColor="#999"
+                  placeholderTextColor={isDark ? "#999" : "#666"}
                   value={inputText}
                   onChangeText={setInputText}
                   onSubmitEditing={sendMessage}
                   blurOnSubmit={false}
                 />
                 <TouchableOpacity 
-                  style={[styles.sendButton, (!inputText.trim() || isLoading) && { opacity: 0.5 }]} 
+                  style={[styles.sendButton, (!inputText.trim() && !selectedImage || isLoading) && { opacity: 0.5 }]} 
                   onPress={sendMessage}
-                  disabled={!inputText.trim() || isLoading}
+                  disabled={(!inputText.trim() && !selectedImage) || isLoading}
                 >
                   <Ionicons name="send" size={20} color="#fff" />
                 </TouchableOpacity>
@@ -202,7 +317,7 @@ export default function HomeScreen() {
   );
 }
 
-const FeatureBox = ({ title, icon, color, onPress }: { title: string, icon: keyof typeof Ionicons.glyphMap, color: string, onPress: () => void }) => (
+const FeatureBox = ({ title, icon, color, onPress }: any) => (
   <TouchableOpacity style={[styles.box, { backgroundColor: color }]} onPress={onPress}>
     <Ionicons name={icon} size={32} color="#fff" />
     <Text style={styles.boxTitle}>{title}</Text>

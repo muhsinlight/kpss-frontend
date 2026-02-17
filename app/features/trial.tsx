@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useGamification } from "../../hooks/useGamification";
 import { featureStyles as styles } from "../../styles/feature.styles";
 
 export default function TrialScreen() {
@@ -12,6 +13,15 @@ export default function TrialScreen() {
         { id: 2, question: "Hangi yıl Türkiye NATO'ya üye olmuştur?", options: ["1950", "1952", "1955", "1960"], correct: "1952" },
         // Add more mock data...
     ]);
+
+    const { updateProgress } = useGamification();
+
+    const handleAnswer = (questionId: number, option: string) => {
+        const q = mockQuestions.find(m => m.id === questionId);
+        if (q && q.correct === option) {
+            updateProgress('SOLVE_QUESTION', 1);
+        }
+    };
 
     return (
         <View style={styles.container}>
@@ -28,7 +38,11 @@ export default function TrialScreen() {
                         <Text style={styles.questionText}>{q.question}</Text>
                         <View style={styles.options}>
                             {q.options.map((opt, i) => (
-                                <TouchableOpacity key={i} style={styles.optionButton}>
+                                <TouchableOpacity 
+                                    key={i} 
+                                    style={styles.optionButton}
+                                    onPress={() => handleAnswer(q.id, opt)}
+                                >
                                     <Text style={styles.optionText}>{opt}</Text>
                                 </TouchableOpacity>
                             ))}

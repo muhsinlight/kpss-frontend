@@ -32,6 +32,9 @@ export const storage = {
 interface User {
   id: string;
   username: string;
+  level?: number;
+  xp?: number;
+  rewardPoints?: number;
 }
 
 interface AuthContextType {

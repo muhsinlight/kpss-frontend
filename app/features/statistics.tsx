@@ -3,15 +3,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useGamification } from '../../hooks/useGamification';
 import { featureStyles as styles } from '../../styles/feature.styles';
 
 export default function StatisticsScreen() {
     const router = useRouter();
+    const { completedGoalsCount, completionRate } = useGamification();
+    
     const stats = [
         { label: 'Çözülen Deneme', value: '15', color: '#FF6B6B' },
         { label: 'Pomodoro Süresi', value: '320 dk', color: '#4ECDC4' },
-        { label: 'Tamamlanan Görev', value: '25', color: '#FFE66D' },
-        { label: 'Haftalık Ortalama', value: '%85', color: '#1A535C' },
+        { label: 'Tamamlanan Görev', value: completedGoalsCount.toString(), color: '#FFE66D' },
+        { label: 'Haftalık Ortalama', value: `%${completionRate}`, color: '#1A535C' },
     ];
 
     return (
