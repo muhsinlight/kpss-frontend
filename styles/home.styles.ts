@@ -25,6 +25,7 @@ export const homeStyles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 20,
+    flexGrow: 1,
   },
   sectionTitle: {
     fontSize: 18,
@@ -36,13 +37,15 @@ export const homeStyles = StyleSheet.create({
   },
   chatSection: {
     marginHorizontal: 20,
-    marginBottom: 10,
+    marginBottom: 20,
+    flex: 1,
   },
   chatWindow: {
     backgroundColor: '#1E1E1E',
     borderRadius: 16,
     padding: 15,
-    height: 300, 
+    flex: 1,
+    minHeight: 350,
     justifyContent: 'space-between',
   },
   emptyChatText: {

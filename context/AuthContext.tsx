@@ -6,7 +6,7 @@ import { Platform } from 'react-native';
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 // Helper for cross-platform storage
-const storage = {
+export const storage = {
   getItem: async (key: string) => {
     if (Platform.OS === 'web') {
       return localStorage.getItem(key);
@@ -38,6 +38,7 @@ interface AuthContextType {
   signIn: (token: string, user: User) => void;
   signOut: () => void;
   user: User | null;
+  token: string | null;
   isLoading: boolean;
 }
 
@@ -53,6 +54,7 @@ export function useAuth() {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const segments = useSegments();
@@ -61,9 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const loadUser = async () => {
       try {
         const storedUser = await storage.getItem('user');
-        const token = await storage.getItem('token');
-        if (storedUser && token) {
+        const storedToken = await storage.getItem('token');
+        if (storedUser && storedToken) {
           setUser(JSON.parse(storedUser));
+          setToken(storedToken);
         }
       } catch (error) {
         console.error('Failed to load user', error);
@@ -92,6 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await storage.setItem('token', token);
       await storage.setItem('user', JSON.stringify(userData));
+      setToken(token);
       setUser(userData);
       router.replace('/(tabs)');
     } catch (error) {
@@ -103,6 +107,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await storage.removeItem('token');
       await storage.removeItem('user');
+      setToken(null);
       setUser(null);
       router.replace('/(auth)/login');
     } catch (error) {
@@ -116,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signIn,
         signOut,
         user,
+        token,
         isLoading,
       }}
     >
