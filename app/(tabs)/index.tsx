@@ -7,6 +7,7 @@ import {
   Alert,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -17,8 +18,10 @@ import {
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { usePomodoro } from '../../context/PomodoroContext';
+import { useSocial } from '../../context/SocialContext';
 import { useGamification } from '../../hooks/useGamification';
 import { homeStyles as styles } from '../../styles/home.styles';
+
 interface Message {
   text: string;
   sender: 'user' | 'bot';
@@ -30,6 +33,12 @@ export default function HomeScreen() {
   const { user, signOut, token } = useAuth();
   const { userStats } = useGamification();
   const { timeLeft, isActive: pomodoroActive } = usePomodoro();
+  const { 
+    aiRequestCount, maxFreeRequests, isAiLimited, 
+    lastAiMessageSender, canSendAiMessage, incrementAiRequest,
+    showUpgradeModal, setShowUpgradeModal 
+  } = useSocial();
+
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -41,12 +50,12 @@ export default function HomeScreen() {
 
   const isDark = theme === 'dark';
   const themeColors = {
-    bg: isDark ? '#121212' : '#F5F5F5',
-    card: isDark ? '#1E1E1E' : '#FFFFFF',
+    bg: isDark ? '#0A0A0F' : '#F5F5F5',
+    card: isDark ? '#1A1A24' : '#FFFFFF',
     text: isDark ? '#fff' : '#121212',
     subText: isDark ? '#aaa' : '#666',
-    border: isDark ? '#333' : '#ddd',
-    inputBg: isDark ? '#2C2C2C' : '#E8E8E8',
+    border: isDark ? '#1F1F2E' : '#ddd',
+    inputBg: isDark ? '#1F1F2E' : '#E8E8E8',
   };
 
   const pickImage = async () => {
@@ -90,6 +99,10 @@ export default function HomeScreen() {
 
   const sendMessage = async () => {
     if ((inputText.trim() || selectedImage) && !isLoading) {
+      // Check AI rate limiting
+      if (!canSendAiMessage()) return;
+      if (!incrementAiRequest()) return;
+
       const currentInput = inputText.trim();
       const currentImage = selectedImage;
       
@@ -128,6 +141,8 @@ export default function HomeScreen() {
       }
     }
   };
+
+  const requestUsagePercent = Math.min(100, (aiRequestCount / maxFreeRequests) * 100);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: themeColors.bg }]}>
@@ -198,6 +213,90 @@ export default function HomeScreen() {
           </View>
         )}
 
+        {/* Premium / Upgrade Modal */}
+        <Modal visible={showUpgradeModal} transparent animationType="fade">
+          <View style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.85)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 30,
+          }}>
+            <View style={{
+              backgroundColor: '#1A1A24',
+              borderRadius: 28,
+              padding: 32,
+              width: '100%',
+              alignItems: 'center',
+              borderWidth: 1,
+              borderColor: 'rgba(108, 99, 255, 0.3)',
+            }}>
+              <View style={{
+                width: 80, height: 80, borderRadius: 40,
+                backgroundColor: 'rgba(108, 99, 255, 0.2)',
+                justifyContent: 'center', alignItems: 'center',
+                marginBottom: 20,
+              }}>
+                <Ionicons name="diamond" size={40} color="#6C63FF" />
+              </View>
+
+              <Text style={{ color: '#fff', fontSize: 24, fontWeight: '800', marginBottom: 8, textAlign: 'center' }}>
+                Premium'a Geç ✨
+              </Text>
+              <Text style={{ color: '#888', fontSize: 14, textAlign: 'center', marginBottom: 24, lineHeight: 20 }}>
+                Ücretsiz {maxFreeRequests} AI soru hakkınız doldu. Premium'a geçerek sınırsız AI asistan kullanın!
+              </Text>
+
+              {[
+                { icon: 'infinite', text: 'Sınırsız AI Asistan Kullanımı' },
+                { icon: 'flash', text: 'Öncelikli Yanıt Süresi' },
+                { icon: 'analytics', text: 'Detaylı İstatistikler' },
+                { icon: 'star', text: 'Özel Rozet ve Başarımlar' },
+              ].map((feature, i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, width: '100%' }}>
+                  <View style={{
+                    width: 36, height: 36, borderRadius: 18,
+                    backgroundColor: 'rgba(108, 99, 255, 0.15)',
+                    justifyContent: 'center', alignItems: 'center',
+                  }}>
+                    <Ionicons name={feature.icon as any} size={18} color="#6C63FF" />
+                  </View>
+                  <Text style={{ color: '#ccc', fontSize: 14, flex: 1 }}>{feature.text}</Text>
+                </View>
+              ))}
+
+              <View style={{ marginTop: 20, marginBottom: 20, alignItems: 'center' }}>
+                <Text style={{ color: '#6C63FF', fontSize: 36, fontWeight: '800' }}>₺49.99</Text>
+                <Text style={{ color: '#666', fontSize: 13 }}>/ aylık</Text>
+              </View>
+
+              <TouchableOpacity
+                style={{
+                  backgroundColor: '#6C63FF',
+                  width: '100%',
+                  paddingVertical: 16,
+                  borderRadius: 20,
+                  alignItems: 'center',
+                  marginBottom: 12,
+                }}
+                onPress={() => {
+                  setShowUpgradeModal(false);
+                  Alert.alert('Bilgi', 'Ödeme sistemi yakında aktif olacak! 🚀');
+                }}
+              >
+                <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>Premium'a Geç</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={{ paddingVertical: 12 }}
+                onPress={() => setShowUpgradeModal(false)}
+              >
+                <Text style={{ color: '#666', fontSize: 14 }}>Şimdilik Geç</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
         <View style={styles.header}>
           <View>
             <Text style={[styles.greeting, { color: themeColors.subText }]}>Merhaba,</Text>
@@ -247,11 +346,30 @@ export default function HomeScreen() {
           </View>
 
           <View style={styles.chatSection}>
-            <Text style={[styles.sectionTitle, { color: themeColors.text }]}>Asistanın Burada</Text>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={[styles.sectionTitle, { color: themeColors.text, marginLeft: 0 }]}>Asistanın Burada</Text>
+              {/* AI Request Counter */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 4 }}>
+                <Text style={{ color: requestUsagePercent >= 80 ? '#FF6B6B' : '#666', fontSize: 11, fontWeight: '600' }}>
+                  {aiRequestCount}/{maxFreeRequests}
+                </Text>
+                <View style={{ width: 50, height: 3, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 2, overflow: 'hidden' }}>
+                  <View style={{ 
+                    height: '100%', 
+                    width: `${requestUsagePercent}%`, 
+                    backgroundColor: requestUsagePercent >= 80 ? '#FF6B6B' : '#6C63FF', 
+                    borderRadius: 2 
+                  }} />
+                </View>
+              </View>
+            </View>
             <View style={[styles.chatWindow, { backgroundColor: themeColors.card }]}>
               {messages.length === 0 && !isLoading ? (
                 <View style={{ flex: 1, justifyContent: 'center' }}>
                   <Text style={styles.emptyChatText}>Merak ettiğin bir şey var mı?</Text>
+                  <Text style={{ color: '#444', textAlign: 'center', fontSize: 12, marginTop: 6 }}>
+                    {maxFreeRequests - aiRequestCount} ücretsiz soru hakkınız kaldı
+                  </Text>
                 </View>
               ) : (
                 <ScrollView 
@@ -262,14 +380,14 @@ export default function HomeScreen() {
                   {messages.map((msg, index) => (
                     <View key={index} style={[
                       styles.messageBubble, 
-                      msg.sender === 'user' ? styles.userBubble : [styles.botBubble, { backgroundColor: isDark ? '#333' : '#E8E8E8' }]
+                      msg.sender === 'user' ? styles.userBubble : [styles.botBubble, { backgroundColor: isDark ? '#1F1F2E' : '#E8E8E8' }]
                     ]}>
                       {msg.image && <Image source={{ uri: msg.image }} style={styles.messageImage} resizeMode="cover" />}
                       <Text style={[styles.messageText, { color: msg.sender === 'user' ? '#fff' : themeColors.text }]}>{msg.text}</Text>
                     </View>
                   ))}
                   {isLoading && (
-                    <View style={[styles.messageBubble, styles.botBubble, { backgroundColor: isDark ? '#333' : '#E8E8E8', flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+                    <View style={[styles.messageBubble, styles.botBubble, { backgroundColor: isDark ? '#1F1F2E' : '#E8E8E8', flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
                       <ActivityIndicator size="small" color="#6C63FF" />
                       <Text style={[styles.messageText, { color: themeColors.text }]}>Asistan cevap veriyor...</Text>
                     </View>
@@ -294,17 +412,18 @@ export default function HomeScreen() {
                 </TouchableOpacity>
                 <TextInput
                   style={[styles.chatInput, { color: themeColors.text }]}
-                  placeholder="Bir soru sor..."
+                  placeholder={isAiLimited ? "Soru hakkınız doldu..." : "Bir soru sor..."}
                   placeholderTextColor={isDark ? "#999" : "#666"}
                   value={inputText}
                   onChangeText={setInputText}
                   onSubmitEditing={sendMessage}
                   blurOnSubmit={false}
+                  editable={!isAiLimited}
                 />
                 <TouchableOpacity 
-                  style={[styles.sendButton, (!inputText.trim() && !selectedImage || isLoading) && { opacity: 0.5 }]} 
+                  style={[styles.sendButton, (!inputText.trim() && !selectedImage || isLoading || isAiLimited) && { opacity: 0.5 }]} 
                   onPress={sendMessage}
-                  disabled={(!inputText.trim() && !selectedImage) || isLoading}
+                  disabled={(!inputText.trim() && !selectedImage) || isLoading || isAiLimited}
                 >
                   <Ionicons name="send" size={20} color="#fff" />
                 </TouchableOpacity>
