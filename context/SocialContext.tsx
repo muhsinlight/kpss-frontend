@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useState } from 'react';
 import { Alert } from 'react-native';
 import { useAuth } from './AuthContext';
 
-// Types
 export interface Post {
   id: string;
   userId: string;
@@ -60,13 +59,11 @@ export interface ChatConversation {
 }
 
 interface SocialContextType {
-  // Feed
   posts: Post[];
   createPost: (content: string, image?: string) => void;
   likePost: (postId: string) => void;
   commentOnPost: (postId: string, text: string) => void;
 
-  // Friends
   friends: Friend[];
   friendRequests: FriendRequest[];
   searchUsers: (query: string) => Friend[];
@@ -74,14 +71,12 @@ interface SocialContextType {
   acceptFriendRequest: (requestId: string) => void;
   rejectFriendRequest: (requestId: string) => void;
 
-  // Chat
   conversations: ChatConversation[];
   activeChat: string | null;
   setActiveChat: (friendId: string | null) => void;
   sendChatMessage: (friendId: string, text: string, image?: string) => void;
   getConversation: (friendId: string) => ChatConversation | undefined;
 
-  // AI Rate Limiting
   aiRequestCount: number;
   maxFreeRequests: number;
   isAiLimited: boolean;
@@ -102,7 +97,6 @@ export function useSocial() {
   return context;
 }
 
-// Demo data
 const DEMO_USERS: Friend[] = [
   { id: 'u1', username: 'AhmetYılmaz', isOnline: true },
   { id: 'u2', username: 'AyşeDemir', isOnline: true },
@@ -190,10 +184,8 @@ const DEMO_POSTS: Post[] = [
 export function SocialProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
 
-  // Feed State
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
 
-  // Friends State
   const [friends, setFriends] = useState<Friend[]>([
     DEMO_USERS[0], DEMO_USERS[1], DEMO_USERS[3],
   ]);
@@ -202,7 +194,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     { id: 'fr2', fromUserId: 'u7', fromUsername: 'EmreKurt', createdAt: new Date(Date.now() - 86400000) },
   ]);
 
-  // Chat State
   const [conversations, setConversations] = useState<ChatConversation[]>([
     {
       friendId: 'u1',
@@ -227,14 +218,12 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   ]);
   const [activeChat, setActiveChat] = useState<string | null>(null);
 
-  // AI Rate Limiting State
   const [aiRequestCount, setAiRequestCount] = useState(0);
   const [lastAiMessageTime, setLastAiMessageTime] = useState(0);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const maxFreeRequests = 10;
   const isAiLimited = aiRequestCount >= maxFreeRequests;
 
-  // Feed Actions
   const createPost = useCallback((content: string, image?: string) => {
     const newPost: Post = {
       id: `p${Date.now()}`,
@@ -279,7 +268,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     }));
   }, [user]);
 
-  // Friends Actions
   const searchUsers = useCallback((query: string) => {
     if (!query.trim()) return [];
     const lowerQuery = query.toLowerCase();
@@ -308,7 +296,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     setFriendRequests(prev => prev.filter(r => r.id !== requestId));
   }, []);
 
-  // Chat Actions
   const sendChatMessage = useCallback((friendId: string, text: string, image?: string) => {
     const newMessage: ChatMessage = {
       id: `m${Date.now()}`,
@@ -338,7 +325,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       }];
     });
 
-    // Simulate reply after 2 seconds
     setTimeout(() => {
       const replies = [
         'Harika bir fikir! 🎉',
@@ -369,7 +355,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     return conversations.find(c => c.friendId === friendId);
   }, [conversations]);
 
-  // AI Rate Limiting Actions
   const canSendAiMessage = useCallback(() => {
     if (isAiLimited) {
       setShowUpgradeModal(true);
@@ -377,7 +362,7 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     }
     
     const now = Date.now();
-    const waitTime = 5000; // 5 seconds
+    const waitTime = 5000;
     const timePassed = now - lastAiMessageTime;
     
     if (timePassed < waitTime) {

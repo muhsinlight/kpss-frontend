@@ -36,8 +36,6 @@ export default function Login() {
         throw new Error(result.message || 'Giriş yapılamadı.');
       }
 
-      // Backend returns { status: 'success', data: { access_token: '...' } }
-      // We'll pass the token and use the username as part of user object if user data is not provided
       await signIn(result.data.access_token, { username, id: 'unknown' } as any);
     } catch (error: any) {
       Alert.alert('Giriş Hatası', error.message);

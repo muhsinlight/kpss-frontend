@@ -1,112 +1,188 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import {
+  PanResponder,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+export default function ExploreScreen() {
+  const router = useRouter();
 
-export default function TabTwoScreen() {
+  const panResponder = React.useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 40 && Math.abs(gestureState.dy) < 20;
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dx > 100) { // Swipe Right (Back to Social)
+          router.push('/(tabs)/social');
+        }
+      },
+    })
+  ).current;
+
+  const resources = [
+    { title: 'Tarih', icon: 'flag', color: '#FF6B6B', items: '240 Not, 15 Test' },
+    { title: 'Coğrafya', icon: 'earth', color: '#4ECDC4', items: '180 Not, 12 Test' },
+    { title: 'Vatandaşlık', icon: 'balance-scale', color: '#6C63FF', items: '120 Not, 8 Test' },
+    { title: 'Türkçe', icon: 'text', color: '#FFD700', items: '310 Not, 20 Test' },
+    { title: 'Matematik', icon: 'calculator', color: '#FF9F43', items: '450 Not, 30 Test' },
+    { title: 'Güncel Bilgiler', icon: 'newspaper', color: '#10AC84', items: '90 Not, 5 Test' },
+  ];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Keşfet</Text>
+        <Text style={styles.headerSubtitle}>Ders notları ve çalışma kaynakları</Text>
+      </View>
+
+      <ScrollView 
+        contentContainerStyle={styles.scrollContent} 
+        showsVerticalScrollIndicator={false}
+        {...panResponder.panHandlers}
+      >
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Ders Kategorileri</Text>
+          <View style={styles.grid}>
+            {resources.map((item, index) => (
+              <TouchableOpacity 
+                key={index} 
+                style={styles.resourceCard}
+                onPress={() => router.push('/features/lessons')}
+              >
+                <View style={[styles.iconContainer, { backgroundColor: item.color + '20' }]}>
+                  <Ionicons name={item.icon as any} size={28} color={item.color} />
+                </View>
+                <Text style={styles.resourceTitle}>{item.title}</Text>
+                <Text style={styles.resourceItems}>{item.items}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.extraSection}>
+            <Text style={styles.sectionTitle}>Faydalı Bağlantılar</Text>
+            <TouchableOpacity style={styles.linkCard}>
+                <Ionicons name="link-outline" size={24} color="#6C63FF" />
+                <View style={styles.linkInfo}>
+                    <Text style={styles.linkTitle}>KPSS 2024 Takvimi</Text>
+                    <Text style={styles.linkDesc}>Sınav ve başvuru tarihlerini görün</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#444" />
+            </TouchableOpacity>
+            
+            <TouchableOpacity style={styles.linkCard}>
+                <Ionicons name="document-text-outline" size={24} color="#FF6B6B" />
+                <View style={styles.linkInfo}>
+                    <Text style={styles.linkTitle}>Çıkmış Sorular</Text>
+                    <Text style={styles.linkDesc}>Son 10 yılın tüm soruları</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color="#444" />
+            </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    backgroundColor: '#0A0A0F',
   },
-  titleContainer: {
+  header: {
+    padding: 24,
+    paddingTop: Platform.OS === 'android' ? 40 : 20,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#fff',
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 4,
+  },
+  scrollContent: {
+    paddingBottom: 100,
+  },
+  section: {
+    paddingHorizontal: 20,
+    marginTop: 10,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#fff',
+    marginBottom: 16,
+  },
+  grid: {
     flexDirection: 'row',
-    gap: 8,
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  resourceCard: {
+    width: '48%',
+    backgroundColor: '#1A1A24',
+    borderRadius: 20,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#252535',
+  },
+  iconContainer: {
+    width: 50,
+    height: 50,
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  resourceTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  resourceItems: {
+    color: '#666',
+    fontSize: 12,
+    marginTop: 4,
+  },
+  extraSection: {
+      paddingHorizontal: 20,
+      marginTop: 30,
+  },
+  linkCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: '#1A1A24',
+      padding: 16,
+      borderRadius: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: '#252535',
+  },
+  linkInfo: {
+      flex: 1,
+      marginLeft: 16,
+  },
+  linkTitle: {
+      color: '#fff',
+      fontSize: 15,
+      fontWeight: '600',
+  },
+  linkDesc: {
+      color: '#666',
+      fontSize: 12,
+      marginTop: 2,
   },
 });

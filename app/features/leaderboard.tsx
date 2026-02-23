@@ -50,11 +50,10 @@ export default function LeaderboardScreen() {
         const isMe = item.id === currentUser?.id;
         const rank = index + 1;
         
-        // Medal colors for top 3
         const getRankColor = () => {
-            if (rank === 1) return '#FFD700'; // Gold
-            if (rank === 2) return '#C0C0C0'; // Silver
-            if (rank === 3) return '#CD7F32'; // Bronze
+            if (rank === 1) return '#FFD700';
+            if (rank === 2) return '#C0C0C0';
+            if (rank === 3) return '#CD7F32';
             return '#333';
         };
 

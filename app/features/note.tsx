@@ -32,8 +32,7 @@ export default function NoteScreen() {
 
     useEffect(() => {
         fetchNote();
-        
-        // Cleanup speech on unmount
+    
         return () => {
             if (Platform.OS === 'web') {
                 window.speechSynthesis.cancel();

@@ -5,7 +5,6 @@ import { Platform } from 'react-native';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
-// Helper for cross-platform storage
 export const storage = {
   getItem: async (key: string) => {
     if (Platform.OS === 'web') {

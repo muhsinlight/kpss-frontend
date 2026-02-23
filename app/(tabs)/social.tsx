@@ -1,23 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
+import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import {
-    Image,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    SafeAreaView,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  PanResponder,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { Post, useSocial } from '../../context/SocialContext';
 import { socialStyles as styles } from '../../styles/social.styles';
 
-// Leaderboard data
 const LEADERBOARD_DATA = [
   { id: 'l1', username: 'AyşeDemir', solvedCount: 1247, streak: 45, avatar: 'A' },
   { id: 'l2', username: 'MehmetKaya', solvedCount: 1189, streak: 38, avatar: 'M' },
@@ -57,6 +58,7 @@ const getAvatarColor = (name: string): string => {
 type TabType = 'feed' | 'leaderboard' | 'friends' | 'messages';
 
 export default function SocialScreen() {
+  const router = useRouter();
   const { user } = useAuth();
   const {
     posts, createPost, likePost, commentOnPost,
@@ -78,6 +80,21 @@ export default function SocialScreen() {
   const [chatText, setChatText] = useState('');
   const [showEmoji, setShowEmoji] = useState(false);
   const chatScrollRef = useRef<ScrollView>(null);
+
+  const panResponder = React.useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 40 && Math.abs(gestureState.dy) < 20;
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dx > 100) { // Swipe Right (Back to Home)
+          router.push('/(tabs)');
+        } else if (gestureState.dx < -100) { // Swipe Left (To Explore)
+          router.push('/(tabs)/explore');
+        }
+      },
+    })
+  ).current;
 
   const handleCreatePost = () => {
     if (newPostText.trim()) {
@@ -133,8 +150,6 @@ export default function SocialScreen() {
       prev.includes(postId) ? prev.filter(id => id !== postId) : [...prev, postId]
     );
   };
-
-  // ============ RENDER FUNCTIONS ============
 
   const renderPostCard = (post: Post) => (
     <View key={post.id} style={styles.postCard}>
@@ -222,8 +237,11 @@ export default function SocialScreen() {
   );
 
   const renderFeed = () => (
-    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-      {/* Create Post Prompt */}
+    <ScrollView 
+        style={{ flex: 1 }} 
+        showsVerticalScrollIndicator={false}
+        {...panResponder.panHandlers}
+    >
       <TouchableOpacity
         style={styles.createPostContainer}
         onPress={() => setShowCreatePost(true)}
@@ -241,22 +259,21 @@ export default function SocialScreen() {
           <Ionicons name="image-outline" size={20} color="#4ECDC4" />
         </TouchableOpacity>
       </TouchableOpacity>
-
-      {/* Posts */}
       {posts.map(post => renderPostCard(post))}
     </ScrollView>
   );
 
   const renderLeaderboard = () => (
-    <ScrollView style={styles.leaderboardContainer} showsVerticalScrollIndicator={false}>
+    <ScrollView 
+        style={styles.leaderboardContainer} 
+        showsVerticalScrollIndicator={false}
+        {...panResponder.panHandlers}
+    >
       <View style={styles.leaderboardHeader}>
         <Text style={styles.leaderboardTitle}>🏆 Liderlik Tablosu</Text>
         <Text style={styles.leaderboardSubtitle}>En çok deneme çözen öğrenciler</Text>
       </View>
-
-      {/* Podium - Top 3 */}
       <View style={styles.podiumContainer}>
-        {/* 2nd Place */}
         <View style={styles.podiumItem}>
           <View style={[styles.podiumRank, { backgroundColor: '#C0C0C0' }]}>
             <Text style={styles.podiumRankText}>2</Text>
@@ -268,8 +285,6 @@ export default function SocialScreen() {
           <Text style={styles.podiumScore}>{LEADERBOARD_DATA[1].solvedCount}</Text>
           <View style={[styles.podiumBar, { height: 60, backgroundColor: 'rgba(192,192,192,0.2)' }]} />
         </View>
-
-        {/* 1st Place */}
         <View style={[styles.podiumItem, styles.podiumFirst]}>
           <View style={[styles.podiumRank, { backgroundColor: '#FFD700' }]}>
             <Text style={styles.podiumRankText}>1</Text>
@@ -281,8 +296,6 @@ export default function SocialScreen() {
           <Text style={[styles.podiumScore, { fontSize: 18, color: '#FFD700' }]}>{LEADERBOARD_DATA[0].solvedCount}</Text>
           <View style={[styles.podiumBar, { height: 80, backgroundColor: 'rgba(255,215,0,0.15)' }]} />
         </View>
-
-        {/* 3rd Place */}
         <View style={styles.podiumItem}>
           <View style={[styles.podiumRank, { backgroundColor: '#CD7F32' }]}>
             <Text style={styles.podiumRankText}>3</Text>
@@ -295,17 +308,9 @@ export default function SocialScreen() {
           <View style={[styles.podiumBar, { height: 45, backgroundColor: 'rgba(205,127,50,0.15)' }]} />
         </View>
       </View>
-
-      {/* Rest of leaderboard */}
       <View style={styles.leaderboardList}>
         {LEADERBOARD_DATA.slice(3).map((item, index) => (
-          <View
-            key={item.id}
-            style={[
-              styles.leaderboardItem,
-              item.username === user?.username && styles.leaderboardItemHighlight,
-            ]}
-          >
+          <View key={item.id} style={[styles.leaderboardItem, item.username === user?.username && styles.leaderboardItemHighlight]}>
             <View style={styles.leaderboardRank}>
               <Text style={styles.leaderboardRankText}>{index + 4}</Text>
             </View>
@@ -322,33 +327,17 @@ export default function SocialScreen() {
             </View>
           </View>
         ))}
-
-        {/* Current user */}
-        <View style={[styles.leaderboardItem, styles.leaderboardItemHighlight, { marginTop: 16 }]}>
-          <View style={styles.leaderboardRank}>
-            <Text style={[styles.leaderboardRankText, { color: '#6C63FF' }]}>24</Text>
-          </View>
-          <View style={[styles.leaderboardAvatar, { backgroundColor: '#6C63FF' }]}>
-            <Text style={styles.leaderboardAvatarText}>{user?.username?.[0] || 'K'}</Text>
-          </View>
-          <View style={styles.leaderboardInfo}>
-            <Text style={[styles.leaderboardName, { color: '#6C63FF' }]}>{user?.username || 'Ben'} (Sen)</Text>
-            <Text style={styles.leaderboardStat}>🔥 5 gün seri</Text>
-          </View>
-          <View style={styles.leaderboardPoints}>
-            <Text style={[styles.leaderboardPointsText, { color: '#6C63FF' }]}>142</Text>
-            <Text style={styles.leaderboardPointsLabel}>deneme</Text>
-          </View>
-        </View>
       </View>
-
       <View style={{ height: 30 }} />
     </ScrollView>
   );
 
   const renderFriends = () => (
-    <ScrollView style={styles.friendsContainer} showsVerticalScrollIndicator={false}>
-      {/* Search */}
+    <ScrollView 
+        style={styles.friendsContainer} 
+        showsVerticalScrollIndicator={false}
+        {...panResponder.panHandlers}
+    >
       <View style={styles.friendsSearchContainer}>
         <TextInput
           style={styles.friendsSearchInput}
@@ -358,8 +347,6 @@ export default function SocialScreen() {
           onChangeText={handleSearch}
         />
       </View>
-
-      {/* Search Results */}
       {searchResults.length > 0 && (
         <View>
           <Text style={[styles.sectionLabel, { paddingHorizontal: 16 }]}>Arama Sonuçları</Text>
@@ -371,18 +358,13 @@ export default function SocialScreen() {
               <View style={styles.friendInfo}>
                 <Text style={styles.friendName}>{result.username}</Text>
               </View>
-              <TouchableOpacity
-                style={styles.addFriendBtn}
-                onPress={() => sendFriendRequest(result.id)}
-              >
+              <TouchableOpacity style={styles.addFriendBtn} onPress={() => sendFriendRequest(result.id)}>
                 <Text style={styles.addFriendBtnText}>Ekle</Text>
               </TouchableOpacity>
             </View>
           ))}
         </View>
       )}
-
-      {/* Friend Requests */}
       {friendRequests.length > 0 && (
         <View style={styles.friendRequestsSection}>
           <Text style={styles.sectionLabel}>Arkadaşlık İstekleri ({friendRequests.length})</Text>
@@ -396,16 +378,10 @@ export default function SocialScreen() {
                 <Text style={styles.friendRequestTime}>{getTimeAgo(request.createdAt)}</Text>
               </View>
               <View style={styles.friendRequestActions}>
-                <TouchableOpacity
-                  style={styles.acceptBtn}
-                  onPress={() => acceptFriendRequest(request.id)}
-                >
+                <TouchableOpacity style={styles.acceptBtn} onPress={() => acceptFriendRequest(request.id)}>
                   <Text style={styles.acceptBtnText}>Kabul</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.rejectBtn}
-                  onPress={() => rejectFriendRequest(request.id)}
-                >
+                <TouchableOpacity style={styles.rejectBtn} onPress={() => rejectFriendRequest(request.id)}>
                   <Text style={styles.rejectBtnText}>Sil</Text>
                 </TouchableOpacity>
               </View>
@@ -413,30 +389,16 @@ export default function SocialScreen() {
           ))}
         </View>
       )}
-
-      {/* Friends List */}
       <View style={{ paddingHorizontal: 16, marginBottom: 8 }}>
         <Text style={styles.sectionLabel}>Arkadaşlarım ({friends.length})</Text>
       </View>
       {friends.map(friend => (
-        <TouchableOpacity
-          key={friend.id}
-          style={styles.friendItem}
-          onPress={() => {
-            setActiveChat(friend.id);
-            setActiveTab('messages');
-          }}
-        >
+        <TouchableOpacity key={friend.id} style={styles.friendItem} onPress={() => { setActiveChat(friend.id); setActiveTab('messages'); }}>
           <View style={{ position: 'relative' }}>
             <View style={[styles.friendAvatar, { backgroundColor: getAvatarColor(friend.username) }]}>
               <Text style={styles.friendAvatarText}>{friend.username[0]}</Text>
             </View>
-            <View
-              style={[
-                styles.friendOnlineIndicator,
-                { backgroundColor: friend.isOnline ? '#4ECDC4' : '#555' },
-              ]}
-            />
+            <View style={[styles.friendOnlineIndicator, { backgroundColor: friend.isOnline ? '#4ECDC4' : '#555' }]} />
           </View>
           <View style={styles.friendInfo}>
             <Text style={styles.friendName}>{friend.username}</Text>
@@ -444,13 +406,7 @@ export default function SocialScreen() {
               {friend.isOnline ? 'Çevrimiçi' : 'Çevrimdışı'}
             </Text>
           </View>
-          <TouchableOpacity
-            style={styles.friendChatBtn}
-            onPress={() => {
-              setActiveChat(friend.id);
-              setActiveTab('messages');
-            }}
-          >
+          <TouchableOpacity style={styles.friendChatBtn} onPress={() => { setActiveChat(friend.id); setActiveTab('messages'); }}>
             <Ionicons name="chatbubble" size={18} color="#6C63FF" />
           </TouchableOpacity>
         </TouchableOpacity>
@@ -469,7 +425,6 @@ export default function SocialScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
       >
-        {/* Chat Header */}
         <View style={styles.chatHeader}>
           <TouchableOpacity style={styles.chatBackBtn} onPress={() => setActiveChat(null)}>
             <Ionicons name="arrow-back" size={20} color="#fff" />
@@ -479,16 +434,13 @@ export default function SocialScreen() {
           </View>
           <View style={styles.chatHeaderInfo}>
             <Text style={styles.chatHeaderName}>{friendName}</Text>
-            <Text style={styles.chatHeaderStatus}>
-              {friend?.isOnline ? 'Çevrimiçi' : 'Çevrimdışı'}
-            </Text>
+            <Text style={styles.chatHeaderStatus}>{friend?.isOnline ? 'Çevrimiçi' : 'Çevrimdışı'}</Text>
           </View>
           <TouchableOpacity>
             <Ionicons name="call-outline" size={22} color="#6C63FF" />
           </TouchableOpacity>
         </View>
 
-        {/* Messages */}
         <ScrollView
           style={styles.chatMessages}
           ref={chatScrollRef}
@@ -496,47 +448,14 @@ export default function SocialScreen() {
           showsVerticalScrollIndicator={false}
         >
           {conversation?.messages.map(msg => (
-            <View
-              key={msg.id}
-              style={[
-                styles.chatBubble,
-                msg.senderId === 'me' ? styles.chatBubbleMe : styles.chatBubbleOther,
-              ]}
-            >
-              {msg.image && (
-                <Image
-                  source={{ uri: msg.image }}
-                  style={{ width: 180, height: 140, borderRadius: 12, marginBottom: 6 }}
-                  resizeMode="cover"
-                />
-              )}
+            <View key={msg.id} style={[styles.chatBubble, msg.senderId === 'me' ? styles.chatBubbleMe : styles.chatBubbleOther]}>
+              {msg.image && <Image source={{ uri: msg.image }} style={{ width: 180, height: 140, borderRadius: 12, marginBottom: 6 }} resizeMode="cover" />}
               <Text style={styles.chatBubbleText}>{msg.text}</Text>
               <Text style={styles.chatBubbleTime}>{getTimeAgo(msg.createdAt)}</Text>
             </View>
           ))}
         </ScrollView>
 
-        {/* Emoji Picker */}
-        {showEmoji && (
-          <View style={styles.emojiPicker}>
-            <View style={styles.emojiGrid}>
-              {EMOJI_LIST.map((emoji, i) => (
-                <TouchableOpacity
-                  key={i}
-                  style={styles.emojiBtn}
-                  onPress={() => {
-                    setChatText(prev => prev + emoji);
-                    setShowEmoji(false);
-                  }}
-                >
-                  <Text style={styles.emojiText}>{emoji}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {/* Chat Input */}
         <View style={styles.chatInputContainer}>
           <TouchableOpacity style={styles.chatEmojiBtn} onPress={() => setShowEmoji(!showEmoji)}>
             <Ionicons name="happy-outline" size={22} color="#FFE66D" />
@@ -567,72 +486,34 @@ export default function SocialScreen() {
 
   const renderMessages = () => {
     if (activeChat) return renderChatView();
-
     return (
-      <ScrollView style={styles.messagesContainer} showsVerticalScrollIndicator={false}>
+      <ScrollView 
+        style={styles.messagesContainer} 
+        showsVerticalScrollIndicator={false}
+        {...panResponder.panHandlers}
+      >
         {conversations.length === 0 ? (
           <View style={{ alignItems: 'center', marginTop: 80 }}>
             <Ionicons name="chatbubbles-outline" size={64} color="#333" />
-            <Text style={{ color: '#555', fontSize: 16, marginTop: 16 }}>
-              Henüz mesajınız yok
-            </Text>
-            <Text style={{ color: '#444', fontSize: 13, marginTop: 6 }}>
-              Arkadaş ekleyip sohbete başlayın!
-            </Text>
+            <Text style={{ color: '#555', fontSize: 16, marginTop: 16 }}>Henüz mesajınız yok</Text>
           </View>
         ) : (
           conversations.map(conv => (
-            <TouchableOpacity
-              key={conv.friendId}
-              style={styles.conversationItem}
-              onPress={() => setActiveChat(conv.friendId)}
-            >
+            <TouchableOpacity key={conv.friendId} style={styles.conversationItem} onPress={() => setActiveChat(conv.friendId)}>
               <View style={[styles.conversationAvatar, { backgroundColor: getAvatarColor(conv.friendName) }]}>
                 <Text style={styles.conversationAvatarText}>{conv.friendName[0]}</Text>
               </View>
               <View style={styles.conversationInfo}>
                 <Text style={styles.conversationName}>{conv.friendName}</Text>
-                <Text style={styles.conversationLastMessage} numberOfLines={1}>
-                  {conv.lastMessage}
-                </Text>
+                <Text style={styles.conversationLastMessage} numberOfLines={1}>{conv.lastMessage}</Text>
               </View>
               <View style={styles.conversationMeta}>
-                <Text style={styles.conversationTime}>
-                  {conv.messages.length > 0
-                    ? getTimeAgo(conv.messages[conv.messages.length - 1].createdAt)
-                    : ''}
-                </Text>
-                {conv.unreadCount > 0 && (
-                  <View style={styles.unreadBadge}>
-                    <Text style={styles.unreadBadgeText}>{conv.unreadCount}</Text>
-                  </View>
-                )}
+                <Text style={styles.conversationTime}>{conv.messages.length > 0 ? getTimeAgo(conv.messages[conv.messages.length - 1].createdAt) : ''}</Text>
+                {conv.unreadCount > 0 && <View style={styles.unreadBadge}><Text style={styles.unreadBadgeText}>{conv.unreadCount}</Text></View>}
               </View>
             </TouchableOpacity>
           ))
         )}
-
-        {/* Start new chat from friends */}
-        <View style={{ paddingHorizontal: 16, marginTop: 24 }}>
-          <Text style={styles.sectionLabel}>Yeni Sohbet Başlat</Text>
-          {friends
-            .filter(f => !conversations.find(c => c.friendId === f.id))
-            .map(friend => (
-              <TouchableOpacity
-                key={friend.id}
-                style={styles.friendItem}
-                onPress={() => setActiveChat(friend.id)}
-              >
-                <View style={[styles.friendAvatar, { backgroundColor: getAvatarColor(friend.username) }]}>
-                  <Text style={styles.friendAvatarText}>{friend.username[0]}</Text>
-                </View>
-                <View style={styles.friendInfo}>
-                  <Text style={styles.friendName}>{friend.username}</Text>
-                </View>
-                <Ionicons name="chatbubble-outline" size={20} color="#6C63FF" />
-              </TouchableOpacity>
-            ))}
-        </View>
       </ScrollView>
     );
   };
@@ -641,110 +522,44 @@ export default function SocialScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>
-          KPSS <Text style={styles.headerGradientText}>Sosyal</Text>
-        </Text>
+        <Text style={styles.headerTitle}>KPSS <Text style={styles.headerGradientText}>Sosyal</Text></Text>
         <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.headerButton}>
-            <Ionicons name="search-outline" size={22} color="#6C63FF" />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => setActiveTab('messages')}
-          >
+          <TouchableOpacity style={styles.headerButton} onPress={() => setActiveTab('messages')}>
             <Ionicons name="chatbubbles-outline" size={22} color="#6C63FF" />
-            {totalUnread > 0 && (
-              <View style={styles.notificationBadge}>
-                <Text style={styles.notificationBadgeText}>{totalUnread}</Text>
-              </View>
-            )}
+            {totalUnread > 0 && <View style={styles.notificationBadge}><Text style={styles.notificationBadgeText}>{totalUnread}</Text></View>}
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* Tab Bar */}
-      {!(activeTab === 'messages' && activeChat) && (
-        <View style={styles.tabBar}>
-          {(['feed', 'leaderboard', 'friends', 'messages'] as TabType[]).map(tab => (
-            <TouchableOpacity
-              key={tab}
-              style={[styles.tab, activeTab === tab && styles.activeTab]}
-              onPress={() => {
-                setActiveTab(tab);
-                if (tab !== 'messages') setActiveChat(null);
-              }}
-            >
-              <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
-                {tab === 'feed' ? 'Akış' :
-                  tab === 'leaderboard' ? '🏆 Lider' :
-                    tab === 'friends' ? 'Arkadaşlar' : 'Mesajlar'}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      )}
+      <View style={styles.tabBar}>
+        {(['feed', 'leaderboard', 'friends', 'messages'] as TabType[]).map(tab => (
+          <TouchableOpacity key={tab} style={[styles.tab, activeTab === tab && styles.activeTab]} onPress={() => { setActiveTab(tab); if (tab !== 'messages') setActiveChat(null); }}>
+            <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
+              {tab === 'feed' ? 'Akış' : tab === 'leaderboard' ? 'Lider' : tab === 'friends' ? 'Arkadaşlar' : 'Mesajlar'}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
 
-      {/* Content */}
       {activeTab === 'feed' && renderFeed()}
       {activeTab === 'leaderboard' && renderLeaderboard()}
       {activeTab === 'friends' && renderFriends()}
       {activeTab === 'messages' && renderMessages()}
 
-      {/* Create Post Modal */}
       <Modal visible={showCreatePost} animationType="slide" transparent>
         <View style={styles.createPostModal}>
           <View style={styles.createPostModalContent}>
             <View style={styles.createPostModalHeader}>
-              <TouchableOpacity onPress={() => setShowCreatePost(false)}>
-                <Ionicons name="close" size={28} color="#777" />
-              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setShowCreatePost(false)}><Ionicons name="close" size={28} color="#777" /></TouchableOpacity>
               <Text style={styles.createPostModalTitle}>Yeni Gönderi</Text>
-              <TouchableOpacity
-                style={[styles.publishBtn, !newPostText.trim() && styles.publishBtnDisabled]}
-                onPress={handleCreatePost}
-                disabled={!newPostText.trim()}
-              >
+              <TouchableOpacity style={styles.publishBtn} onPress={handleCreatePost} disabled={!newPostText.trim()}>
                 <Text style={styles.publishBtnText}>Paylaş</Text>
               </TouchableOpacity>
             </View>
-
-            <TextInput
-              style={styles.newPostInput}
-              placeholder="Ne düşünüyorsun? KPSS ile ilgili düşüncelerini paylaş..."
-              placeholderTextColor="#555"
-              value={newPostText}
-              onChangeText={setNewPostText}
-              multiline
-              autoFocus
-            />
-
-            {newPostImage && (
-              <View style={{ marginBottom: 16 }}>
-                <Image
-                  source={{ uri: newPostImage }}
-                  style={{ width: '100%', height: 200, borderRadius: 16 }}
-                  resizeMode="cover"
-                />
-                <TouchableOpacity
-                  style={{ position: 'absolute', top: 8, right: 8 }}
-                  onPress={() => setNewPostImage(null)}
-                >
-                  <Ionicons name="close-circle" size={28} color="#FF6B6B" />
-                </TouchableOpacity>
-              </View>
-            )}
-
+            <TextInput style={styles.newPostInput} placeholder="Ne düşünüyorsun?" placeholderTextColor="#555" value={newPostText} onChangeText={setNewPostText} multiline autoFocus />
             <View style={styles.newPostActions}>
-              <TouchableOpacity style={styles.newPostActionBtn} onPress={handlePickPostImage}>
-                <Ionicons name="image-outline" size={20} color="#4ECDC4" />
-                <Text style={styles.newPostActionText}>Fotoğraf</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.newPostActionBtn}>
-                <Ionicons name="happy-outline" size={20} color="#FFE66D" />
-                <Text style={styles.newPostActionText}>Emoji</Text>
-              </TouchableOpacity>
+              <TouchableOpacity style={styles.newPostActionBtn} onPress={handlePickPostImage}><Ionicons name="image-outline" size={20} color="#4ECDC4" /><Text style={styles.newPostActionText}>Fotoğraf</Text></TouchableOpacity>
             </View>
           </View>
         </View>

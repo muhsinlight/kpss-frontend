@@ -8,6 +8,7 @@ import {
   Image,
   KeyboardAvoidingView,
   Modal,
+  PanResponder,
   Platform,
   SafeAreaView,
   ScrollView,
@@ -97,9 +98,21 @@ export default function HomeScreen() {
     }
   };
 
+  const panResponder = React.useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 40 && Math.abs(gestureState.dy) < 20;
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dx < -100) {
+          router.push('/(tabs)/social');
+        }
+      },
+    })
+  ).current;
+
   const sendMessage = async () => {
     if ((inputText.trim() || selectedImage) && !isLoading) {
-      // Check AI rate limiting
       if (!canSendAiMessage()) return;
       if (!incrementAiRequest()) return;
 
@@ -151,7 +164,6 @@ export default function HomeScreen() {
         style={{ flex: 1 }}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
       >
-        {/* Profile Modal */}
         {profileModalVisible && (
           <View style={styles.modalOverlay}>
             <TouchableOpacity style={styles.modalCloseArea} onPress={() => setProfileModalVisible(false)} />
@@ -186,7 +198,6 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Attachment Selection Modal */}
         {attachModalVisible && (
           <View style={[styles.modalOverlay, { justifyContent: 'center', alignItems: 'center', paddingRight: 0 }]}>
             <TouchableOpacity style={styles.modalCloseArea} onPress={() => setAttachModalVisible(false)} />
@@ -213,7 +224,6 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Premium / Upgrade Modal */}
         <Modal visible={showUpgradeModal} transparent animationType="fade">
           <View style={{
             flex: 1,
@@ -302,12 +312,15 @@ export default function HomeScreen() {
             <Text style={[styles.greeting, { color: themeColors.subText }]}>Merhaba,</Text>
             <Text style={[styles.username, { color: themeColors.text }]}>{user?.username || 'Kullanıcı'}</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={[styles.levelBadge, { backgroundColor: '#6C63FF' }]}>
-              <Text style={{ color: '#fff', fontWeight: 'bold' }}>Lvl {userStats.level}</Text>
-            </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <TouchableOpacity 
+              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(108, 99, 255, 0.1)', justifyContent: 'center', alignItems: 'center' }} 
+              onPress={() => router.push('/(tabs)/social')}
+            >
+              <Ionicons name="people" size={24} color="#6C63FF" />
+            </TouchableOpacity>
             <TouchableOpacity style={styles.profileButton} onPress={() => setProfileModalVisible(true)}>
-              <Ionicons name="person-circle" size={40} color="#6C63FF" />
+              <Ionicons name="person-circle" size={44} color="#6C63FF" />
             </TouchableOpacity>
           </View>
         </View>
@@ -327,7 +340,12 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        <ScrollView 
+          style={{ flex: 1 }} 
+          contentContainerStyle={styles.scrollContent} 
+          keyboardShouldPersistTaps="handled"
+          {...panResponder.panHandlers}
+        >
           <Text style={[styles.sectionTitle, { color: themeColors.text }]}>Hızlı İşlemler</Text>
           <View style={styles.grid}>
             <FeatureBox title="Deneme Çöz" icon="document-text" color="#FF6B6B" onPress={() => router.push('/features/trial')} />
@@ -350,7 +368,6 @@ export default function HomeScreen() {
           <View style={styles.chatSection}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={[styles.sectionTitle, { color: themeColors.text, marginLeft: 0 }]}>Asistanın Burada</Text>
-              {/* AI Request Counter */}
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 4 }}>
                 <Text style={{ color: requestUsagePercent >= 80 ? '#FF6B6B' : '#666', fontSize: 11, fontWeight: '600' }}>
                   {aiRequestCount}/{maxFreeRequests}
@@ -397,7 +414,6 @@ export default function HomeScreen() {
                 </ScrollView>
               )}
 
-              {/* Attachment Preview */}
               {selectedImage && (
                 <View style={[styles.attachmentPreview, { backgroundColor: themeColors.inputBg }]}>
                   <Image source={{ uri: selectedImage }} style={styles.previewImage} />

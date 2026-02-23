@@ -52,7 +52,6 @@ export default function PomodoroScreen() {
     
     return (
         <View style={styles.container}>
-            {/* Custom Time Modal */}
             <Modal
                 visible={modalVisible}
                 transparent

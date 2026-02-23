@@ -55,7 +55,6 @@ export default function TasksScreen() {
         setCustomTasks(prev => prev.filter(t => t.id !== id));
     };
 
-    // Build combined list with section headers
     type ListItem =
         | { type: 'sectionHeader'; title: string; key: string }
         | { type: 'goal'; data: any; key: string }
@@ -64,13 +63,11 @@ export default function TasksScreen() {
 
     const listData: ListItem[] = [];
 
-    // Daily goals section
     if (goals.length > 0) {
         listData.push({ type: 'sectionHeader', title: '🎯 Günlük Görevler', key: 'header-daily' });
         goals.forEach(g => listData.push({ type: 'goal', data: g, key: `goal-${g.id}` }));
     }
 
-    // Custom tasks section
     listData.push({ type: 'sectionHeader', title: '📝 Kendi Görevlerin', key: 'header-custom' });
     customTasks.forEach(t => listData.push({ type: 'custom', data: t, key: `custom-${t.id}` }));
     listData.push({ type: 'addButton', key: 'add-button' });

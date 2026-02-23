@@ -80,7 +80,6 @@ export function useGamification() {
       if (result.status === 'success') {
         const results: ProgressResult[] = result.data;
         if (results.length > 0) {
-          // At least one goal completed
           const lastResult = results[results.length - 1];
           const levelInfo = lastResult.rewards.levelInfo;
           
@@ -92,11 +91,8 @@ export function useGamification() {
 
           if (levelInfo.leveledUp) {
             Alert.alert('TEBRİKLER!', `Seviye Atladın! Yeni Seviye: ${levelInfo.newLevel}`);
-          } else {
-             // Maybe show a smaller toast or notification
           }
           
-          // Refresh goals to show completion
           fetchGoals();
           return results;
         }
