@@ -46,6 +46,14 @@ export default function StatisticsScreen() {
                         <Ionicons name="bar-chart-outline" size={64} color="#444" />
                     </View>
                 </View>
+
+                <TouchableOpacity 
+                    style={[styles.ttsButton, { marginTop: 20, backgroundColor: '#FFD700' }]} 
+                    onPress={() => router.push('/features/leaderboard')}
+                >
+                    <Ionicons name="trophy" size={24} color="#000" />
+                    <Text style={[styles.ttsButtonText, { color: '#000' }]}>Liderlik Tablosunu Gör</Text>
+                </TouchableOpacity>
             </ScrollView>
         </View>
     );

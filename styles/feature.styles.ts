@@ -231,4 +231,76 @@ export const featureStyles = StyleSheet.create({
         fontSize: 15,
         fontWeight: '600',
     },
+    // Note styles
+    noteContainer: {
+        backgroundColor: '#1E1E1E',
+        borderRadius: 16,
+        padding: 20,
+        marginTop: 10,
+    },
+    noteText: {
+        color: '#EEE',
+        fontSize: 16,
+        lineHeight: 24,
+    },
+    ttsButton: {
+        backgroundColor: '#6C63FF',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 15,
+        borderRadius: 12,
+        marginTop: 20,
+        gap: 10,
+    },
+    ttsButtonText: {
+        color: '#FFF',
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
+    // Leaderboard styles
+    leaderboardItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: '#1E1E1E',
+        padding: 15,
+        borderRadius: 12,
+        marginBottom: 10,
+        gap: 15,
+    },
+    rankBadge: {
+        width: 30,
+        height: 30,
+        borderRadius: 15,
+        backgroundColor: '#333',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    rankText: {
+        color: '#FFF',
+        fontWeight: 'bold',
+    },
+    leaderboardInfo: {
+        flex: 1,
+    },
+    leaderboardName: {
+        color: '#FFF',
+        fontSize: 16,
+        fontWeight: 'bold',
+    },
+    leaderboardStats: {
+        color: '#aaa',
+        fontSize: 12,
+    },
+    xpBadge: {
+        backgroundColor: 'rgba(108, 99, 255, 0.2)',
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 10,
+    },
+    xpBadgeText: {
+        color: '#6C63FF',
+        fontSize: 12,
+        fontWeight: 'bold',
+    },
 });

@@ -85,7 +85,7 @@ interface SocialContextType {
   aiRequestCount: number;
   maxFreeRequests: number;
   isAiLimited: boolean;
-  lastAiMessageSender: 'user' | 'bot' | null;
+  lastAiMessageTime: number;
   canSendAiMessage: () => boolean;
   incrementAiRequest: () => boolean;
   showUpgradeModal: boolean;
@@ -229,9 +229,9 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
 
   // AI Rate Limiting State
   const [aiRequestCount, setAiRequestCount] = useState(0);
-  const [lastAiMessageSender, setLastAiMessageSender] = useState<'user' | 'bot' | null>(null);
+  const [lastAiMessageTime, setLastAiMessageTime] = useState(0);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const maxFreeRequests = 20;
+  const maxFreeRequests = 10;
   const isAiLimited = aiRequestCount >= maxFreeRequests;
 
   // Feed Actions
@@ -375,12 +375,18 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       setShowUpgradeModal(true);
       return false;
     }
-    if (lastAiMessageSender === 'user') {
-      Alert.alert('Bekleyin', 'Lütfen asistanın yanıtını bekleyin, arka arkaya mesaj gönderemezsiniz.');
+    
+    const now = Date.now();
+    const waitTime = 5000; // 5 seconds
+    const timePassed = now - lastAiMessageTime;
+    
+    if (timePassed < waitTime) {
+      const remainingSeconds = Math.ceil((waitTime - timePassed) / 1000);
+      Alert.alert('Bekleyin', `Lütfen ${remainingSeconds} saniye bekledikten sonra tekrar deneyin.`);
       return false;
     }
     return true;
-  }, [isAiLimited, lastAiMessageSender]);
+  }, [isAiLimited, lastAiMessageTime]);
 
   const incrementAiRequest = useCallback(() => {
     if (aiRequestCount >= maxFreeRequests) {
@@ -388,7 +394,7 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
     setAiRequestCount(prev => prev + 1);
-    setLastAiMessageSender('user');
+    setLastAiMessageTime(Date.now());
     return true;
   }, [aiRequestCount, maxFreeRequests]);
 
@@ -413,7 +419,7 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
         aiRequestCount,
         maxFreeRequests,
         isAiLimited,
-        lastAiMessageSender,
+        lastAiMessageTime,
         canSendAiMessage,
         incrementAiRequest,
         showUpgradeModal,

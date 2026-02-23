@@ -35,7 +35,7 @@ export default function HomeScreen() {
   const { timeLeft, isActive: pomodoroActive } = usePomodoro();
   const { 
     aiRequestCount, maxFreeRequests, isAiLimited, 
-    lastAiMessageSender, canSendAiMessage, incrementAiRequest,
+    lastAiMessageTime, canSendAiMessage, incrementAiRequest,
     showUpgradeModal, setShowUpgradeModal 
   } = useSocial();
 
@@ -341,8 +341,10 @@ export default function HomeScreen() {
               color={pomodoroActive ? "#FF9F43" : "#4ECDC4"} 
               onPress={() => router.push('/features/pomodoro')} 
             />
+            <FeatureBox title="Ders Notları" icon="book" color="#4ECDC4" onPress={() => router.push('/features/lessons')} />
             <FeatureBox title="Görevlerim" icon="checkbox" color="#FFE66D" onPress={() => router.push('/features/tasks')} />
             <FeatureBox title="İstatistikler" icon="stats-chart" color="#6C63FF" onPress={() => router.push('/features/statistics')} />
+            <FeatureBox title="Liderlik" icon="trophy" color="#FFD700" onPress={() => router.push('/features/leaderboard')} />
           </View>
 
           <View style={styles.chatSection}>
