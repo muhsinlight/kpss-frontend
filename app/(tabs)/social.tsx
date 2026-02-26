@@ -1,19 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import {
-  Image,
-  KeyboardAvoidingView,
-  Modal,
-  PanResponder,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
+    KeyboardAvoidingView,
+    Modal,
+    PanResponder,
+    Platform,
+    SafeAreaView,
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
 } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { Post, useSocial } from '../../context/SocialContext';
@@ -69,6 +69,24 @@ export default function SocialScreen() {
 
   const [activeTab, setActiveTab] = useState<TabType>('feed');
   const [showCreatePost, setShowCreatePost] = useState(false);
+  const [showTabSettings, setShowTabSettings] = useState(false);
+  
+  const DEFAULT_TAB_ORDER: TabType[] = ['feed', 'messages', 'friends', 'leaderboard'];
+  const [tabOrder, setTabOrder] = useState<TabType[]>(DEFAULT_TAB_ORDER);
+
+  const moveTab = (index: number, direction: 'up' | 'down') => {
+    const newOrder = [...tabOrder];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex >= 0 && targetIndex < tabOrder.length) {
+      [newOrder[index], newOrder[targetIndex]] = [newOrder[targetIndex], newOrder[index]];
+      setTabOrder(newOrder);
+    }
+  };
+
+  const resetTabOrder = () => {
+    setTabOrder(DEFAULT_TAB_ORDER);
+  };
+
   const [newPostText, setNewPostText] = useState('');
   const [newPostImage, setNewPostImage] = useState<string | null>(null);
   const [commentTexts, setCommentTexts] = useState<{ [key: string]: string }>({});
@@ -525,6 +543,9 @@ export default function SocialScreen() {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>KPSS <Text style={styles.headerGradientText}>Sosyal</Text></Text>
         <View style={styles.headerActions}>
+          <TouchableOpacity style={styles.headerButton} onPress={() => setShowTabSettings(true)}>
+            <Ionicons name="settings-outline" size={20} color="#6C63FF" />
+          </TouchableOpacity>
           <TouchableOpacity style={styles.headerButton} onPress={() => setActiveTab('messages')}>
             <Ionicons name="chatbubbles-outline" size={22} color="#6C63FF" />
             {totalUnread > 0 && <View style={styles.notificationBadge}><Text style={styles.notificationBadgeText}>{totalUnread}</Text></View>}
@@ -533,10 +554,10 @@ export default function SocialScreen() {
       </View>
 
       <View style={styles.tabBar}>
-        {(['feed', 'leaderboard', 'friends', 'messages'] as TabType[]).map(tab => (
+        {tabOrder.map(tab => (
           <TouchableOpacity key={tab} style={[styles.tab, activeTab === tab && styles.activeTab]} onPress={() => { setActiveTab(tab); if (tab !== 'messages') setActiveChat(null); }}>
             <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
-              {tab === 'feed' ? 'Akış' : tab === 'leaderboard' ? 'Lider' : tab === 'friends' ? 'Arkadaşlar' : 'Mesajlar'}
+              {tab === 'feed' ? 'Akış' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
             </Text>
           </TouchableOpacity>
         ))}
@@ -560,6 +581,51 @@ export default function SocialScreen() {
             <TextInput style={styles.newPostInput} placeholder="Ne düşünüyorsun?" placeholderTextColor="#555" value={newPostText} onChangeText={setNewPostText} multiline autoFocus />
             <View style={styles.newPostActions}>
               <TouchableOpacity style={styles.newPostActionBtn} onPress={handlePickPostImage}><Ionicons name="image-outline" size={20} color="#4ECDC4" /><Text style={styles.newPostActionText}>Fotoğraf</Text></TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={showTabSettings} animationType="fade" transparent>
+        <View style={styles.tabSettingsModal}>
+          <View style={styles.tabSettingsContent}>
+            <Text style={styles.tabSettingsTitle}>Sekme Düzeni</Text>
+            <Text style={styles.tabSettingsSubtitle}>Sıralamayı değiştirmek için okları kullanın</Text>
+            
+            <View style={styles.tabSettingsList}>
+              {tabOrder.map((tab, index) => (
+                <View key={tab} style={styles.tabSettingsItem}>
+                  <Ionicons 
+                    name={tab === 'feed' ? 'newspaper' : tab === 'messages' ? 'chatbubbles' : tab === 'friends' ? 'people' : 'trophy'} 
+                    size={20} 
+                    color="#6C63FF" 
+                  />
+                  <Text style={styles.tabSettingsItemText}>
+                    {tab === 'feed' ? 'Akış' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
+                  </Text>
+                  <View style={styles.tabSettingsActions}>
+                    {index > 0 && (
+                      <TouchableOpacity style={styles.tabSettingsMoveBtn} onPress={() => moveTab(index, 'up')}>
+                        <Ionicons name="chevron-up" size={18} color="#fff" />
+                      </TouchableOpacity>
+                    )}
+                    {index < tabOrder.length - 1 && (
+                      <TouchableOpacity style={styles.tabSettingsMoveBtn} onPress={() => moveTab(index, 'down')}>
+                        <Ionicons name="chevron-down" size={18} color="#fff" />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              ))}
+            </View>
+
+            <View style={styles.tabSettingsFooter}>
+              <TouchableOpacity style={styles.resetBtn} onPress={resetTabOrder}>
+                <Text style={styles.resetBtnText}>Varsayılana Dön</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.saveBtn} onPress={() => setShowTabSettings(false)}>
+                <Text style={styles.saveBtnText}>Tamam</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </View>

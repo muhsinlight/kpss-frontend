@@ -47,23 +47,49 @@ export default function TopicsScreen() {
 
     const renderTopic = ({ item }: { item: Topic }) => (
         <TouchableOpacity 
-            style={[styles.statBox, { borderLeftColor: '#4ECDC4', borderLeftWidth: 4, marginBottom: 10 }]}
+            style={{
+                backgroundColor: '#1E1E24',
+                borderRadius: 16,
+                padding: 16,
+                marginBottom: 12,
+                width: '48%',
+                minHeight: 100,
+                justifyContent: 'center',
+                alignItems: 'center',
+                borderWidth: 1,
+                borderColor: '#2A2A35',
+            }}
             onPress={() => router.push({
                 pathname: '/features/note',
                 params: { topicId: item.id, topicName: item.name }
             })}
         >
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Text style={[styles.statValue, { fontSize: 16 }]}>{item.name}</Text>
-                <Ionicons name="book-outline" size={20} color="#4ECDC4" />
+            <View style={{ 
+                width: 36, 
+                height: 36, 
+                borderRadius: 18, 
+                backgroundColor: 'rgba(78, 205, 196, 0.1)', 
+                justifyContent: 'center', 
+                alignItems: 'center',
+                marginBottom: 8
+            }}>
+                <Ionicons name="document-text" size={18} color="#4ECDC4" />
             </View>
+            <Text style={{ 
+                color: '#FFF', 
+                fontSize: 13, 
+                fontWeight: '700', 
+                textAlign: 'center' 
+            }} numberOfLines={2}>
+                {item.name}
+            </Text>
         </TouchableOpacity>
     );
 
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()}>
+                <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }}>
                     <Ionicons name="arrow-back" size={24} color="#FFF" />
                 </TouchableOpacity>
                 <Text style={styles.title}>{lessonName || 'Konular'}</Text>
@@ -78,7 +104,9 @@ export default function TopicsScreen() {
                     data={topics}
                     renderItem={renderTopic}
                     keyExtractor={(item) => item.id.toString()}
-                    contentContainerStyle={styles.content}
+                    numColumns={2}
+                    columnWrapperStyle={{ justifyContent: 'space-between' }}
+                    contentContainerStyle={[styles.content, { paddingBottom: 40 }]}
                     ListEmptyComponent={<Text style={{ color: '#aaa', textAlign: 'center', marginTop: 20 }}>Konu bulunamadı.</Text>}
                 />
             )}

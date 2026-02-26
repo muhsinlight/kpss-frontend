@@ -971,4 +971,90 @@ export const socialStyles = StyleSheet.create({
   requestCounterWarning: {
     backgroundColor: '#FF6B6B',
   },
+
+  // Tab Settings Modal
+  tabSettingsModal: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  tabSettingsContent: {
+    backgroundColor: '#1A1A24',
+    width: '100%',
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(108, 99, 255, 0.2)',
+  },
+  tabSettingsTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  tabSettingsSubtitle: {
+    color: '#777',
+    fontSize: 14,
+    marginBottom: 24,
+    textAlign: 'center',
+  },
+  tabSettingsList: {
+    marginBottom: 24,
+  },
+  tabSettingsItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    padding: 16,
+    borderRadius: 16,
+    marginBottom: 10,
+    gap: 12,
+  },
+  tabSettingsItemText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    flex: 1,
+  },
+  tabSettingsActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  tabSettingsMoveBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabSettingsFooter: {
+    flexDirection: 'column',
+    gap: 12,
+  },
+  resetBtn: {
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  resetBtnText: {
+    color: '#FF6B6B',
+    fontWeight: '700',
+    fontSize: 15,
+  },
+  saveBtn: {
+    backgroundColor: '#6C63FF',
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderRadius: 16,
+  },
+  saveBtnText: {
+    color: '#fff',
+    fontWeight: '700',
+    fontSize: 15,
+  },
 });

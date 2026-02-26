@@ -1,32 +1,6 @@
 import { useRouter, useSegments } from 'expo-router';
-import * as SecureStore from 'expo-secure-store';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Platform } from 'react-native';
-
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
-export const storage = {
-  getItem: async (key: string) => {
-    if (Platform.OS === 'web') {
-      return localStorage.getItem(key);
-    }
-    return await SecureStore.getItemAsync(key);
-  },
-  setItem: async (key: string, value: string) => {
-    if (Platform.OS === 'web') {
-      localStorage.setItem(key, value);
-    } else {
-      await SecureStore.setItemAsync(key, value);
-    }
-  },
-  removeItem: async (key: string) => {
-    if (Platform.OS === 'web') {
-      localStorage.removeItem(key);
-    } else {
-      await SecureStore.deleteItemAsync(key);
-    }
-  }
-};
+import { storage } from './StorageHelper';
 
 interface User {
   id: string;
@@ -64,10 +38,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const storedUser = await storage.getItem('user');
-        const storedToken = await storage.getItem('token');
+        const [storedUser, storedToken] = await Promise.all([
+          storage.getData('user'),
+          storage.getToken()
+        ]);
+        
         if (storedUser && storedToken) {
-          setUser(JSON.parse(storedUser));
+          setUser(storedUser);
           setToken(storedToken);
         }
       } catch (error) {
@@ -86,6 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const inAuthGroup = segments[0] === '(auth)';
     const isAuthenticated = !!user;
 
+    // Redirection logic
     if (!isAuthenticated && !inAuthGroup) {
       router.replace('/(auth)/login');
     } else if (isAuthenticated && inAuthGroup) {
@@ -93,12 +71,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, segments, isLoading]);
 
-  const signIn = async (token: string, userData: User) => {
+  const signIn = async (tokenValue: string, userData: User) => {
     try {
-      await storage.setItem('token', token);
-      await storage.setItem('user', JSON.stringify(userData));
-      setToken(token);
+      await Promise.all([
+        storage.saveToken(tokenValue),
+        storage.saveData('user', userData)
+      ]);
+      setToken(tokenValue);
       setUser(userData);
+      // Wait for navigation after state update
       router.replace('/(tabs)');
     } catch (error) {
       console.error('Sign in error', error);
@@ -107,8 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = async () => {
     try {
-      await storage.removeItem('token');
-      await storage.removeItem('user');
+      await storage.clearAll();
       setToken(null);
       setUser(null);
       router.replace('/(auth)/login');

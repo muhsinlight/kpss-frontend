@@ -9,12 +9,14 @@ import { pomodoroStyles as styles } from "../../styles/pomodoro.styles";
 
 export default function PomodoroScreen() {
     const router = useRouter();
-    const { timeLeft, isActive, progress, startTimer, pauseTimer, resetTimer, totalDuration } = usePomodoro();
+    const { timeLeft, isActive, progress, startTimer, pauseTimer, resetTimer, totalDuration, isLoading } = usePomodoro();
     const { updateProgress } = useGamification();
 
     const [modalVisible, setModalVisible] = useState(false);
     const [customH, setCustomH] = useState('0');
     const [customM, setCustomM] = useState('25');
+
+    if (isLoading) return null;
 
     React.useEffect(() => {
         if (timeLeft === 0 && !isActive) {

@@ -24,7 +24,7 @@ export const homeStyles = StyleSheet.create({
     padding: 5,
   },
   scrollContent: {
-    paddingBottom: 20,
+    paddingBottom: 120, // Increased to avoid tab bar overlap
     flexGrow: 1,
   },
   sectionTitle: {
@@ -37,7 +37,8 @@ export const homeStyles = StyleSheet.create({
   },
   chatSection: {
     marginHorizontal: 20,
-    marginBottom: 10,
+    marginTop: -5, // Move slightly up
+    marginBottom: 20,
     flex: 1,
   },
   chatWindow: {

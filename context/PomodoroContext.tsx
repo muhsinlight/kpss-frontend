@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, AppStateStatus } from 'react-native';
+import { storage } from './StorageHelper';
 
 interface PomodoroContextType {
   timeLeft: number;
@@ -9,6 +10,7 @@ interface PomodoroContextType {
   pauseTimer: () => void;
   resetTimer: (duration?: number) => void;
   progress: number; // 0 to 1
+  isLoading: boolean;
 }
 
 const PomodoroContext = createContext<PomodoroContextType | null>(null);
@@ -25,10 +27,54 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [totalDuration, setTotalDuration] = useState(25 * 60);
+  const [isLoading, setIsLoading] = useState(true);
   const intervalRef = useRef<any>(null);
   const backgroundTimeRef = useRef<number | null>(null);
 
-  // Track app state for background timing
+  // Load persisted state
+  useEffect(() => {
+    const loadState = async () => {
+      try {
+        const savedState = await storage.getData('pomodoro_state');
+        if (savedState) {
+          const { timeLeft: savedTime, totalDuration: savedTotal, isActive: savedIsActive, lastUpdated } = savedState;
+          
+          let currentTimeLeft = savedTime;
+          if (savedIsActive && lastUpdated) {
+            const elapsed = Math.floor((Date.now() - lastUpdated) / 1000);
+            currentTimeLeft = Math.max(0, savedTime - elapsed);
+          }
+          
+          setTimeLeft(currentTimeLeft);
+          setTotalDuration(savedTotal);
+          setIsActive(savedIsActive && currentTimeLeft > 0);
+        }
+      } catch (e) {
+        console.error('Failed to load pomodoro state', e);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadState();
+  }, []);
+
+  // Persist state periodically and on change
+  useEffect(() => {
+    if (isLoading) return;
+    
+    const saveState = () => {
+      storage.saveData('pomodoro_state', {
+        timeLeft,
+        totalDuration,
+        isActive,
+        lastUpdated: Date.now()
+      });
+    };
+
+    saveState();
+  }, [timeLeft, isActive, totalDuration, isLoading]);
+
+  // Track app state for background timing (extra layer of safety)
   useEffect(() => {
     const handleAppState = (nextState: AppStateStatus) => {
       if (nextState === 'background' && isActive) {
@@ -100,6 +146,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         pauseTimer,
         resetTimer,
         progress,
+        isLoading,
       }}
     >
       {children}

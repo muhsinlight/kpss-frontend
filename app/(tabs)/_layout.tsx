@@ -21,7 +21,7 @@ export default function TabLayout() {
           borderTopWidth: 0,
           height: 65,
           position: 'absolute',
-          bottom: Platform.OS === 'ios' ? 35 : 20,
+          bottom: Platform.OS === 'ios' ? 45 : 35,
           left: 20,
           right: 20,
           borderRadius: 32,

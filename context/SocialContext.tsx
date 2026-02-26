@@ -1,6 +1,7 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useAuth } from './AuthContext';
+import { storage } from './StorageHelper';
 
 export interface Post {
   id: string;
@@ -185,7 +186,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
 
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
-
   const [friends, setFriends] = useState<Friend[]>([
     DEMO_USERS[0], DEMO_USERS[1], DEMO_USERS[3],
   ]);
@@ -194,35 +194,61 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     { id: 'fr2', fromUserId: 'u7', fromUsername: 'EmreKurt', createdAt: new Date(Date.now() - 86400000) },
   ]);
 
-  const [conversations, setConversations] = useState<ChatConversation[]>([
-    {
-      friendId: 'u1',
-      friendName: 'AhmetYılmaz',
-      messages: [
-        { id: 'm1', senderId: 'u1', text: 'Selam! Bugün çalışıyor musun?', createdAt: new Date(Date.now() - 3600000), isRead: true },
-        { id: 'm2', senderId: 'me', text: 'Evet, Matematik çalışıyorum 📚', createdAt: new Date(Date.now() - 3000000), isRead: true },
-        { id: 'm3', senderId: 'u1', text: 'Harika! Geometri konusunda yardım lazım, müsait misin?', createdAt: new Date(Date.now() - 2400000), isRead: true },
-      ],
-      lastMessage: 'Harika! Geometri konusunda yardım lazım, müsait misin?',
-      unreadCount: 0,
-    },
-    {
-      friendId: 'u2',
-      friendName: 'AyşeDemir',
-      messages: [
-        { id: 'm4', senderId: 'u2', text: 'Notları gönderdim, kontrol eder misin?', createdAt: new Date(Date.now() - 7200000), isRead: false },
-      ],
-      lastMessage: 'Notları gönderdim, kontrol eder misin?',
-      unreadCount: 1,
-    },
-  ]);
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeChat, setActiveChat] = useState<string | null>(null);
 
   const [aiRequestCount, setAiRequestCount] = useState(0);
   const [lastAiMessageTime, setLastAiMessageTime] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const maxFreeRequests = 10;
   const isAiLimited = aiRequestCount >= maxFreeRequests;
+
+  // Load persisted state on mount
+  useEffect(() => {
+    const loadPersistedData = async () => {
+      try {
+        const [savedPosts, savedFriends, savedConvos, savedAiCount] = await Promise.all([
+          storage.getData('social_posts'),
+          storage.getData('social_friends'),
+          storage.getData('social_conversations'),
+          storage.getData(user ? `ai_count_${user.id}` : 'ai_count')
+        ]);
+
+        if (savedPosts) setPosts(savedPosts);
+        if (savedFriends) setFriends(savedFriends);
+        if (savedConvos) setConversations(savedConvos);
+        if (savedAiCount) setAiRequestCount(savedAiCount);
+      } catch (error) {
+        console.error('Failed to load social data', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadPersistedData();
+  }, [user]);
+
+  // Persist state whenever it changes
+  useEffect(() => {
+    if (isLoading) return;
+    storage.saveData('social_posts', posts);
+  }, [posts, isLoading]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    storage.saveData('social_friends', friends);
+  }, [friends, isLoading]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    storage.saveData('social_conversations', conversations);
+  }, [conversations, isLoading]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    storage.saveData(user ? `ai_count_${user.id}` : 'ai_count', aiRequestCount);
+  }, [aiRequestCount, user, isLoading]);
 
   const createPost = useCallback((content: string, image?: string) => {
     const newPost: Post = {
