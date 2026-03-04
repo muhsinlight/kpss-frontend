@@ -4,6 +4,8 @@ import { AuthProvider, useAuth } from "../context/AuthContext";
 import { PomodoroProvider } from "../context/PomodoroContext";
 import { SocialProvider } from "../context/SocialContext";
 
+import { ThemeProvider } from "../context/ThemeContext";
+
 function RootLayoutContent() {
   const { isLoading } = useAuth();
 
@@ -20,12 +22,14 @@ function RootLayoutContent() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <PomodoroProvider>
-        <SocialProvider>
-          <RootLayoutContent />
-        </SocialProvider>
-      </PomodoroProvider>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <PomodoroProvider>
+          <SocialProvider>
+            <RootLayoutContent />
+          </SocialProvider>
+        </PomodoroProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

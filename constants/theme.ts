@@ -8,6 +8,24 @@ import { Platform } from 'react-native';
 const tintColorLight = '#0a7ea4';
 const tintColorDark = '#fff';
 
+export const RedesignColors = {
+  bgBase: '#16181F',
+  bgSurface: '#1E2130',
+  bgElevated: '#262B3D',
+  bgOverlay: '#2E3450',
+  accent: '#FF8C42',
+  accentSoft: 'rgba(255, 140, 66, 0.18)',
+  accentGlow: 'rgba(255, 140, 66, 0.35)',
+  teal: '#3ECFB2',
+  tealSoft: 'rgba(62, 207, 178, 0.16)',
+  lavender: '#8B7FE8',
+  lavenderSoft: 'rgba(139, 127, 232, 0.16)',
+  textPrimary: '#F0F2FF',
+  textSecondary: '#8E94B0',
+  textMuted: '#555D7A',
+  xpBar: ['#FF8C42', '#FFD166'],
+};
+
 export const Colors = {
   light: {
     text: '#11181C',
@@ -18,12 +36,15 @@ export const Colors = {
     tabIconSelected: tintColorLight,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    text: RedesignColors.textPrimary,
+    background: RedesignColors.bgBase,
+    tint: RedesignColors.accent,
+    icon: RedesignColors.textSecondary,
+    tabIconDefault: RedesignColors.textSecondary,
+    tabIconSelected: RedesignColors.accent,
+    surface: RedesignColors.bgSurface,
+    elevated: RedesignColors.bgElevated,
+    overlay: RedesignColors.bgOverlay,
   },
 };
 

@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Platform } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -12,37 +11,25 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#6C63FF',
-        tabBarInactiveTintColor: '#666',
+        tabBarActiveTintColor: '#FF8C42',
+        tabBarInactiveTintColor: '#555D7A',
         headerShown: false,
         tabBarButton: HapticTab,
         tabBarStyle: {
-          backgroundColor: 'rgba(26, 26, 36, 0.95)',
-          borderTopWidth: 0,
-          height: 65,
-          position: 'absolute',
-          bottom: Platform.OS === 'ios' ? 45 : 35,
-          left: 20,
-          right: 20,
-          borderRadius: 32,
-          paddingBottom: 0,
-          paddingTop: 0,
-          elevation: 10,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 10 },
-          shadowOpacity: 0.5,
-          shadowRadius: 20,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          backgroundColor: '#2E3450',
+          borderTopWidth: 1,
+          borderTopColor: 'rgba(255,255,255,0.06)',
+          height: 68,
+          paddingTop: 10,
+          paddingBottom: 5,
         },
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '700',
-          marginBottom: 8,
+          marginBottom: 6,
         },
         tabBarIconStyle: {
-          marginTop: 8,
+          marginBottom: 2,
         },
       }}>
       <Tabs.Screen

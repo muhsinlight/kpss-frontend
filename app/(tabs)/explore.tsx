@@ -2,14 +2,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import {
-  PanResponder,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    PanResponder,
+    Platform,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 
 export default function ExploreScreen() {
@@ -49,6 +49,12 @@ export default function ExploreScreen() {
         showsVerticalScrollIndicator={false}
         {...panResponder.panHandlers}
       >
+        {/* Search Bar */}
+        <View style={styles.searchBar}>
+          <Ionicons name="search" size={16} color="#555D7A" />
+          <Text style={styles.searchText}>Konu veya ders ara…</Text>
+        </View>
+
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Ders Kategorileri</Text>
           <View style={styles.grid}>
@@ -71,21 +77,21 @@ export default function ExploreScreen() {
         <View style={styles.extraSection}>
             <Text style={styles.sectionTitle}>Faydalı Bağlantılar</Text>
             <TouchableOpacity style={styles.linkCard}>
-                <Ionicons name="link-outline" size={24} color="#6C63FF" />
+                <Ionicons name="link-outline" size={20} color="#FF8C42" />
                 <View style={styles.linkInfo}>
                     <Text style={styles.linkTitle}>KPSS 2024 Takvimi</Text>
                     <Text style={styles.linkDesc}>Sınav ve başvuru tarihlerini görün</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={20} color="#444" />
+                <Ionicons name="chevron-forward" size={16} color="#555D7A" />
             </TouchableOpacity>
             
             <TouchableOpacity style={styles.linkCard}>
-                <Ionicons name="document-text-outline" size={24} color="#FF6B6B" />
+                <Ionicons name="document-text-outline" size={20} color="#3ECFB2" />
                 <View style={styles.linkInfo}>
-                    <Text style={styles.linkTitle}>Çıkmış Sorular</Text>
-                    <Text style={styles.linkDesc}>Son 10 yılın tüm soruları</Text>
+                    <Text style={styles.linkTitle}>Örnek Soru Bankası</Text>
+                    <Text style={styles.linkDesc}>Geçmiş yıl sorularını incele</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={20} color="#444" />
+                <Ionicons name="chevron-forward" size={16} color="#555D7A" />
             </TouchableOpacity>
         </View>
       </ScrollView>
@@ -93,36 +99,64 @@ export default function ExploreScreen() {
   );
 }
 
+const C = {
+  bgBase: '#16181F',
+  bgSurface: '#1E2130',
+  accent: '#FF8C42',
+  teal: '#3ECFB2',
+  lavender: '#8B7FE8',
+  textPrimary: '#F0F2FF',
+  textSecondary: '#8E94B0',
+  textMuted: '#555D7A',
+};
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A0A0F',
+    backgroundColor: C.bgBase,
   },
   header: {
     padding: 24,
     paddingTop: Platform.OS === 'android' ? 40 : 20,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '800',
-    color: '#fff',
+    color: C.textPrimary,
   },
   headerSubtitle: {
-    fontSize: 14,
-    color: '#666',
-    marginTop: 4,
+    fontSize: 13,
+    color: C.textSecondary,
+    marginTop: 3,
   },
   scrollContent: {
     paddingBottom: 100,
   },
+  searchBar: {
+    marginHorizontal: 20,
+    marginBottom: 20,
+    backgroundColor: C.bgSurface,
+    borderRadius: 18,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
+  },
+  searchText: {
+    color: C.textMuted,
+    fontSize: 14,
+  },
   section: {
     paddingHorizontal: 20,
-    marginTop: 10,
+    marginTop: 4,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#fff',
+    fontSize: 17,
+    fontWeight: '800',
+    color: C.textPrimary,
     marginBottom: 16,
   },
   grid: {
@@ -133,56 +167,62 @@ const styles = StyleSheet.create({
   },
   resourceCard: {
     width: '48%',
-    backgroundColor: '#1A1A24',
-    borderRadius: 20,
-    padding: 16,
+    backgroundColor: C.bgSurface,
+    borderRadius: 18,
+    padding: 18,
+    paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: '#252535',
+    borderColor: 'rgba(255,255,255,0.06)',
+    overflow: 'hidden',
+    position: 'relative',
   },
   iconContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 15,
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   resourceTitle: {
-    color: '#fff',
-    fontSize: 16,
+    color: C.textPrimary,
+    fontSize: 14,
     fontWeight: '700',
   },
   resourceItems: {
-    color: '#666',
-    fontSize: 12,
+    color: C.textMuted,
+    fontSize: 11,
     marginTop: 4,
+    fontWeight: '500',
   },
   extraSection: {
-      paddingHorizontal: 20,
-      marginTop: 30,
+    paddingHorizontal: 20,
+    marginTop: 28,
+    marginBottom: 10,
   },
   linkCard: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: '#1A1A24',
-      padding: 16,
-      borderRadius: 16,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: '#252535',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: C.bgSurface,
+    padding: 14,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.06)',
+    gap: 12,
   },
   linkInfo: {
-      flex: 1,
-      marginLeft: 16,
+    flex: 1,
   },
   linkTitle: {
-      color: '#fff',
-      fontSize: 15,
-      fontWeight: '600',
+    color: C.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
   },
   linkDesc: {
-      color: '#666',
-      fontSize: 12,
-      marginTop: 2,
+    color: C.textMuted,
+    fontSize: 11,
+    marginTop: 2,
   },
 });

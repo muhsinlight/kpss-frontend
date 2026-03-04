@@ -1,316 +1,536 @@
-import { StyleSheet } from 'react-native';
+import { Dimensions, Platform, StyleSheet } from 'react-native';
+import { RedesignColors } from '../constants/theme';
 
+const { width } = Dimensions.get('window');
+
+/**
+ * KPSS App - Redesign UI Design System
+ * Focus: Dark Theme, Sleek Cards, Vibrant Accents
+ */
 export const homeStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
-  },
-  header: {
-    padding: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  greeting: {
-    fontSize: 16,
-    color: '#aaa',
-  },
-  username: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
-  },
-  profileButton: {
-    padding: 5,
+    backgroundColor: RedesignColors.bgBase,
   },
   scrollContent: {
-    paddingBottom: 120, // Increased to avoid tab bar overlap
-    flexGrow: 1,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 110,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
-    marginLeft: 20,
-    marginTop: 10,
-    marginBottom: 5,
-  },
-  chatSection: {
-    marginHorizontal: 20,
-    marginTop: -5, // Move slightly up
-    marginBottom: 20,
-    flex: 1,
-  },
-  chatWindow: {
-    backgroundColor: '#1E1E1E',
-    borderRadius: 16,
-    padding: 15,
-    flex: 1,
-    minHeight: 350,
+  
+  // --- Header ---
+  header: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingHorizontal: 4,
+    marginBottom: 20,
+    marginTop: 20,
   },
-  emptyChatText: {
-    color: '#666',
-    textAlign: 'center',
-    marginTop: 50,
+  greeting: {
+    fontSize: 13,
+    color: RedesignColors.textSecondary,
+    fontWeight: '500',
   },
-  messageList: {
-    flex: 1,
-    marginBottom: 10,
+  username: {
+    fontSize: 26,
+    fontWeight: '800',
+    color: RedesignColors.textPrimary,
+    marginTop: 2,
   },
-  messageBubble: {
-    padding: 10,
-    borderRadius: 12,
-    marginBottom: 8,
-    maxWidth: '80%',
-  },
-  userBubble: {
-    backgroundColor: '#6C63FF',
-    alignSelf: 'flex-end',
-  },
-  botBubble: {
-    backgroundColor: '#333',
-    alignSelf: 'flex-start',
-  },
-  messageText: {
-    color: '#fff',
-  },
-  inputRow: {
+  headerIcons: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#2C2C2C',
-    borderRadius: 25,
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-  },
-  chatInput: {
-    flex: 1,
-    color: '#fff',
-    fontSize: 14,
-  },
-  sendButton: {
-    marginLeft: 8,
-    backgroundColor: '#6C63FF',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  attachButton: {
-    marginRight: 8,
-    padding: 4,
-  },
-  attachmentPreview: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#2C2C2C',
-    padding: 8,
-    borderRadius: 12,
-    marginBottom: 8,
     gap: 10,
+    marginTop: 4,
   },
-  previewImage: {
+  circleIcon: {
     width: 40,
     height: 40,
-    borderRadius: 6,
-  },
-  previewText: {
-    color: '#aaa',
-    fontSize: 12,
-    flex: 1,
-  },
-  removeAttachment: {
-    padding: 4,
-  },
-  messageImage: {
-    width: 200,
-    height: 150,
-    borderRadius: 8,
-    marginTop: 8,
-  },
-  attachMenu: {
-    backgroundColor: '#1E1E1E',
-    width: '80%',
+    backgroundColor: RedesignColors.bgSurface,
     borderRadius: 20,
-    padding: 20,
-    alignSelf: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
-    elevation: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: 'rgba(255, 255, 255, 0.07)',
   },
-  attachMenuTitle: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-    textAlign: 'center',
+
+  // --- XP Card ---
+  levelCard: {
+    backgroundColor: RedesignColors.bgSurface,
+    borderRadius: 18,
+    padding: 16,
+    paddingHorizontal: 20,
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 140, 66, 0.15)',
+    position: 'relative',
+    overflow: 'hidden',
   },
-  attachOption: {
+  levelHeader: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#333',
-    gap: 12,
+    marginBottom: 10,
   },
-  attachOptionText: {
-    color: '#fff',
-    fontSize: 16,
+  levelText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: RedesignColors.textPrimary,
   },
-  attachCancel: {
-    marginTop: 10,
-    paddingVertical: 12,
-    alignItems: 'center',
+  levelLabel: {
+    fontSize: 12,
+    color: RedesignColors.textSecondary,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.06,
   },
-  attachCancelText: {
-    color: '#FF6B6B',
-    fontSize: 16,
-    fontWeight: 'bold',
+  xpText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: RedesignColors.accent,
   },
+  progressContainer: {
+    height: 8,
+    backgroundColor: RedesignColors.bgElevated,
+    borderRadius: 99,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    backgroundColor: RedesignColors.accent, // We'll use accent for simplicity or LinearGradient if available
+    borderRadius: 99,
+  },
+
+  // --- Section Titles ---
+  sectionTitle: {
+    paddingHorizontal: 4,
+    fontSize: 17,
+    fontWeight: '800',
+    color: RedesignColors.textPrimary,
+    marginBottom: 14,
+  },
+
+  // --- Grid Cards ---
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-  },
-  box: {
-    width: '48%', // 2 columns
-    aspectRatio: 1,
-    borderRadius: 16,
-    padding: 15,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 5,
-  },
-  boxTitle: {
-    color: '#fff',
-    fontWeight: 'bold',
-    marginTop: 10,
-    fontSize: 14,
-    textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-  },
-  modalOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-    zIndex: 1000,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-end',
-    paddingTop: 60,
-    paddingRight: 20,
-  },
-  modalCloseArea: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  profileMenu: {
-    backgroundColor: '#1E1E1E',
-    width: 250,
-    borderRadius: 20,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
-    elevation: 20,
-    borderWidth: 1,
-    borderColor: '#333',
-  },
-  menuHeader: {
-    alignItems: 'center',
+    gap: 12,
     marginBottom: 20,
   },
-  menuUsername: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginTop: 10,
+  boxContainer: {
+    width: (width - 52) / 2,
+    aspectRatio: 1.5,
   },
-  menuEmail: {
-    color: '#aaa',
-    fontSize: 12,
+  blobBackground: {
+    display: 'none', // Removed in new design
   },
-  menuDivider: {
-    height: 1,
-    backgroundColor: '#333',
-    marginBottom: 15,
+  glassContent: {
+    flex: 1,
+    backgroundColor: RedesignColors.bgSurface,
+    borderRadius: 18,
+    padding: 14,
+    justifyContent: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
-  menuItem: {
+  cardIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  boxTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: RedesignColors.textPrimary,
+    lineHeight: 17,
+  },
+
+  // --- AI Section ---
+  aiSection: {
+    marginBottom: 20,
+  },
+  aiCard: {
+    backgroundColor: RedesignColors.bgSurface, // or a gradient
+    borderRadius: 18,
+    padding: 16,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    gap: 12,
+    gap: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(139, 127, 232, 0.25)',
   },
-  menuItemText: {
-    color: '#fff',
-    fontSize: 16,
+  aiIllustration: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: RedesignColors.lavender,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: RedesignColors.lavender,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
   },
-  signOutItem: {
-    marginTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: '#333',
-    paddingTop: 15,
+  aiContent: {
+    flex: 1,
   },
-  levelBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
+  aiTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: RedesignColors.textPrimary,
+  },
+  aiSubtitle: {
+    fontSize: 12,
+    color: RedesignColors.textSecondary,
+    marginTop: 2,
+  },
+  aiButton: {
+    display: 'none', // Changed to whole card click or arrow
+  },
+  aiButtonText: {
+    display: 'none',
+  },
+  aiArrow: {
+    fontSize: 18,
+    color: RedesignColors.lavender,
+  },
+
+  // --- Utils ---
+  meshBlob: {
+    display: 'none', // Removed in new design
+  },
+
+  // --- Countdown Card ---
+  countdownCard: {
+    backgroundColor: RedesignColors.bgSurface,
+    borderRadius: 18,
+    padding: 16,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(62, 207, 178, 0.2)',
+  },
+  countdownHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 14,
+  },
+  countdownIconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: RedesignColors.tealSoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  countdownLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: RedesignColors.textPrimary,
+  },
+  countdownDate: {
+    fontSize: 11,
+    color: RedesignColors.teal,
+    fontWeight: '600',
+    marginTop: 1,
+  },
+  countdownBoxRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  countdownBox: {
+    flex: 1,
+    backgroundColor: RedesignColors.bgElevated,
+    borderRadius: 12,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 60,
   },
-  levelProgressContainer: {
-    marginTop: 10,
-    marginHorizontal: 20,
-    backgroundColor: '#1E1E1E',
-    padding: 15,
-    borderRadius: 16,
+  countdownNum: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: RedesignColors.textPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  countdownUnit: {
+    fontSize: 10,
+    color: RedesignColors.textMuted,
+    fontWeight: '600',
+    marginTop: 2,
+    textTransform: 'uppercase',
+  },
+  countdownSep: {
+    width: 16,
+    alignItems: 'center',
+  },
+  countdownSepText: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: RedesignColors.textMuted,
+    marginBottom: 14,
+  },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  profileMenu: {
+    backgroundColor: RedesignColors.bgSurface,
+    borderRadius: 32,
+    padding: 30,
     borderWidth: 1,
-    borderColor: '#333',
+    borderColor: 'rgba(255, 255, 255, 0.1)',
   },
-  levelInfo: {
+
+  // --- Chat Modal Styles ---
+  chatModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
+    justifyContent: 'flex-end',
+  },
+  chatModalWindow: {
+    backgroundColor: RedesignColors.bgBase,
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    height: '92%',
+    paddingTop: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  chatHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    paddingHorizontal: 25,
+    paddingBottom: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
   },
-  levelText: {
-    color: '#fff',
-    fontWeight: 'bold',
+  chatHeaderTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: RedesignColors.textPrimary,
+  },
+  messageList: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  messageBubble: {
+    padding: 14,
+    borderRadius: 18,
+    marginBottom: 12,
+    maxWidth: '85%',
+  },
+  userBubble: {
+    backgroundColor: RedesignColors.accent,
+    alignSelf: 'flex-end',
+    borderBottomRightRadius: 4,
+  },
+  botBubble: {
+    backgroundColor: RedesignColors.bgSurface,
+    alignSelf: 'flex-start',
+    borderBottomLeftRadius: 4,
+  },
+  messageText: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: RedesignColors.textPrimary,
+  },
+  inputArea: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 20,
+    paddingBottom: Platform.select({ ios: 40, default: 20 }),
+    backgroundColor: RedesignColors.bgBase,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  textInput: {
+    flex: 1,
+    backgroundColor: RedesignColors.bgSurface,
+    borderRadius: 18,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    fontSize: 15,
+    maxHeight: 100,
+    color: RedesignColors.textPrimary,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.07)',
+  },
+  sendButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: RedesignColors.accent,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 10,
+  },
+  attachButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: RedesignColors.bgSurface,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 8,
+  },
+  attachmentPreview: {
+    padding: 10,
+    backgroundColor: RedesignColors.bgSurface,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  attachmentItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: RedesignColors.tealSoft,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 15,
+  },
+  attachmentText: {
+    fontSize: 13,
+    color: RedesignColors.teal,
+    fontWeight: '600',
+    maxWidth: 200,
+  },
+  messageAttachment: {
+    marginTop: 8,
+    padding: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  messageImage: {
+    width: '100%',
+    height: 150,
+    borderRadius: 12,
+    marginTop: 8,
+  },
+  attachmentModalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  attachmentModalContent: {
+    backgroundColor: RedesignColors.bgSurface,
+    borderRadius: 30,
+    padding: 25,
+    width: '100%',
+    maxWidth: 340,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  attachmentModalTitle: {
+    fontSize: 20,
+    fontWeight: '900',
+    color: RedesignColors.textPrimary,
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  attachmentModalDesc: {
     fontSize: 14,
+    color: RedesignColors.textSecondary,
+    textAlign: 'center',
+    marginBottom: 25,
+    lineHeight: 20,
   },
-  xpText: {
-    color: '#aaa',
-    fontSize: 12,
+  attachmentActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    padding: 16,
+    borderRadius: 20,
+    marginBottom: 12,
+    gap: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
   },
-  progressBarBg: {
-    height: 8,
-    backgroundColor: '#333',
-    borderRadius: 4,
-    overflow: 'hidden',
+  attachmentActionText: {
+    color: RedesignColors.textPrimary,
+    fontSize: 16,
+    fontWeight: '700',
   },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: '#6C63FF',
-    borderRadius: 4,
+  attachmentCancelBtn: {
+    padding: 15,
+    marginTop: 5,
+    alignItems: 'center',
+  },
+  attachmentCancelText: {
+    color: RedesignColors.textMuted,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  permissionInfoView: {
+    alignItems: 'center',
+    paddingVertical: 10,
+  },
+  permissionIcon: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: RedesignColors.tealSoft,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  permissionTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: RedesignColors.textPrimary,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  permissionText: {
+    fontSize: 14,
+    color: RedesignColors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+    marginBottom: 25,
+  },
+  confirmBtn: {
+    backgroundColor: RedesignColors.tealSoft,
+    paddingVertical: 14,
+    paddingHorizontal: 25,
+    borderRadius: 18,
+    width: '100%',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: RedesignColors.teal,
+  },
+  confirmBtnText: {
+    color: RedesignColors.teal,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  loadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 15,
+    paddingHorizontal: 5,
+  },
+  loadingText: {
+    fontSize: 13,
+    color: RedesignColors.textSecondary,
+    fontWeight: '600',
   },
 });
