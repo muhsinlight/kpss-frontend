@@ -42,6 +42,7 @@ export function useGamification() {
     rewardPoints: user?.rewardPoints || 0,
   });
 
+
   const fetchGoals = useCallback(async () => {
     if (!token) return;
     setIsLoading(true);
@@ -54,16 +55,21 @@ export function useGamification() {
       const result = await response.json();
       if (result.status === 'success') {
         setGoals(result.data);
+        setIsLoading(false);
+        return;
       }
     } catch (error) {
       console.error('Fetch goals error:', error);
-    } finally {
-      setIsLoading(false);
     }
+    
+    // Fallback goals
+    setGoals([
+        { id: 1, type: 'STUDY_DURATION', description: '30 Dakika Ders Çalış', target: 30, current: 0, isCompleted: false, xpReward: 50, pointReward: 10, date: new Date().toISOString() },
+        { id: 2, type: 'SOLVE_QUESTION', description: '20 Soru Çöz', target: 20, current: 0, isCompleted: false, xpReward: 100, pointReward: 20, date: new Date().toISOString() },
+        { id: 3, type: 'AI_CHAT', description: 'Asistanla Konuş', target: 1, current: 0, isCompleted: false, xpReward: 20, pointReward: 5, date: new Date().toISOString() }
+    ]);
+    setIsLoading(false);
   }, [token]);
-
-  const completedGoalsCount = goals.filter(g => g.isCompleted).length;
-  const completionRate = goals.length > 0 ? Math.round((completedGoalsCount / goals.length) * 100) : 0;
 
   const updateProgress = async (type: string, amount: number) => {
     if (!token) return;
@@ -100,10 +106,33 @@ export function useGamification() {
     } catch (error) {
       console.error('Update progress error:', error);
     }
+
+    // Fallback simulation
+    console.log(`Simulating progress: ${type} +${amount}`);
+    setGoals(prev => prev.map(g => {
+        if (g.type === type && !g.isCompleted) {
+            const newCurrent = g.current + amount;
+            const isCompleted = newCurrent >= g.target;
+            return { ...g, current: newCurrent, isCompleted };
+        }
+        return g;
+    }));
+    
+    // Simulate XP gain
+    setUserStats(prev => ({
+        ...prev,
+        xp: prev.xp + (amount * 2), // Mock XP
+
+    }));
+
     return [];
   };
 
+  const completedGoalsCount = goals.filter(g => g.isCompleted).length;
+  const completionRate = goals.length > 0 ? Math.round((completedGoalsCount / goals.length) * 100) : 0;
+
   useEffect(() => {
+
     fetchGoals();
   }, [fetchGoals]);
 

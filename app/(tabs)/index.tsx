@@ -135,6 +135,7 @@ export default function HomeScreen() {
     setMessages(prev => [...prev, { text: userMessage, sender: 'user', attachment: attachment || undefined }]);
     setIsLoading(true);
 
+
     try {
       if (!incrementAiRequest()) return;
 
@@ -159,23 +160,33 @@ export default function HomeScreen() {
         return;
       }
 
-      const result = await response.json();
-      
-      if (response.ok && result.status === 'success') {
-        const botReply = result.data?.reply;
-        if (botReply) {
-          setMessages(prev => [...prev, { text: botReply, sender: 'bot' }]);
+      if (response.ok) {
+        const result = await response.json();
+        if (result.status === 'success') {
+            const botReply = result.data?.reply;
+            if (botReply) {
+                setMessages(prev => [...prev, { text: botReply, sender: 'bot' }]);
+                return;
+            }
         }
-      } else {
-        Alert.alert("Bilgi", result.message || "Bir hata oluştu.");
       }
+      
+      throw new Error('Backend error');
+
     } catch (error) {
       console.error('Chat error:', error);
-      Alert.alert("Hata", "Sunucuya bağlanılamadı.");
+      // Fallback response
+      setTimeout(() => {
+        setMessages(prev => [...prev, { 
+            text: "Şu an sunucuya bağlanamıyorum ama KPSS ile ilgili her konuda sana yardımcı olmaya hazırım! Lütfen internet bağlantını kontrol et veya biraz sonra tekrar dene.", 
+            sender: 'bot' 
+        }]);
+      }, 1000);
     } finally {
       setIsLoading(false);
     }
   };
+
 
   return (
     <SafeAreaView style={styles.container}>

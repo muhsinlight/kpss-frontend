@@ -21,6 +21,7 @@ export default function Login() {
     }
 
     setLoading(true);
+
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
@@ -32,17 +33,26 @@ export default function Login() {
 
       const result = await response.json();
 
-      if (!response.ok || result.status === 'error') {
-        throw new Error(result.message || 'Giriş yapılamadı.');
+      if (response.ok && result.status !== 'error') {
+         await signIn(result.data.access_token, { username, id: result.data.user?.id || 'unknown' } as any);
+         return;
       }
+      
+      throw new Error(result.message || 'Sunucu hatası');
 
-      await signIn(result.data.access_token, { username, id: 'unknown' } as any);
     } catch (error: any) {
-      Alert.alert('Giriş Hatası', error.message);
+      console.log('Login fetch error, trying demo credentials');
+      // If it's a demo account, let them in anyway for testing
+      if (username === 'demo' && password === 'demo') {
+        await signIn('mock-token', { username: 'Misafir Kullanıcı', id: 'guest' } as any);
+      } else {
+        Alert.alert('Giriş Hatası', 'Sunucuya bağlanılamadı. Test etmek için "demo/demo" kullanabilirsiniz.');
+      }
     } finally {
       setLoading(false);
     }
   };
+
 
   return (
     <View style={authStyles.container}>

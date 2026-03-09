@@ -298,9 +298,77 @@ export const featureStyles = StyleSheet.create({
         paddingVertical: 5,
         borderRadius: 10,
     },
+
     xpBadgeText: {
         color: '#6C63FF',
         fontSize: 12,
         fontWeight: 'bold',
     },
+    // New Trial Results and UI
+    finishButton: {
+        backgroundColor: 'rgba(108, 99, 255, 0.2)',
+        paddingHorizontal: 15,
+        paddingVertical: 8,
+        borderRadius: 20,
+        borderWidth: 1,
+        borderColor: '#6C63FF',
+    },
+    finishButtonText: {
+        color: '#6C63FF',
+        fontWeight: 'bold',
+        fontSize: 14,
+    },
+    resultsCard: {
+        backgroundColor: '#1E1E24',
+        borderRadius: 20,
+        padding: 25,
+        marginBottom: 25,
+        borderWidth: 1,
+        borderColor: '#2A2A35',
+        alignItems: 'center',
+    },
+    resultsTitle: {
+        color: '#FFF',
+        fontSize: 22,
+        fontWeight: '900',
+        marginBottom: 20,
+    },
+    resultsRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        width: '100%',
+        marginBottom: 25,
+    },
+    resultItem: {
+        alignItems: 'center',
+        flex: 1,
+    },
+    resultValue: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        color: '#FFF',
+    },
+    resultLabel: {
+        fontSize: 12,
+        color: '#888',
+        marginTop: 4,
+    },
+    retryButton: {
+        backgroundColor: '#6C63FF',
+        paddingHorizontal: 30,
+        paddingVertical: 12,
+        borderRadius: 25,
+    },
+    retryButtonText: {
+        color: '#FFF',
+        fontWeight: 'bold',
+        fontSize: 16,
+    },
+    questionHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 10,
+    },
 });
+
