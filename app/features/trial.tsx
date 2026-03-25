@@ -9,9 +9,10 @@ import { useGamification } from "../../hooks/useGamification";
 import { featureStyles as styles } from "../../styles/feature.styles";
 
 interface Question {
-    id: number;
-    question: string;
-    options: string[] | string; // backend might send string JSON
+    id: string | number;
+    content?: string;
+    question?: string;
+    options: string[] | { [key: string]: string };
     correctAnswer: string;
 }
 
@@ -22,9 +23,11 @@ export default function TrialScreen() {
 
     const [questions, setQuestions] = useState<Question[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [answers, setAnswers] = useState<{ [key: number]: string }>({});
+    const [answers, setAnswers] = useState<{ [key: string]: string }>({});
     const [showResults, setShowResults] = useState(false);
     const [score, setScore] = useState({ correct: 0, wrong: 0, total: 0 });
+
+    const [title, setTitle] = useState("Deneme Çöz");
 
     useEffect(() => {
         fetchTrialData();
@@ -32,8 +35,8 @@ export default function TrialScreen() {
 
     const fetchTrialData = async () => {
         try {
-            // Try to fetch from backend
-            const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/1`, {
+            // Try to fetch from quick trial endpoint
+            const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/quick`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             
@@ -41,6 +44,7 @@ export default function TrialScreen() {
                 const data = await response.json();
                 if (data.questions && data.questions.length > 0) {
                     setQuestions(data.questions);
+                    if (data.name) setTitle(data.name);
                     setIsLoading(false);
                     return;
                 }
@@ -48,38 +52,27 @@ export default function TrialScreen() {
             
             // Fallback to mock data if backend fails/is empty
             setQuestions([
-                { id: 1, question: "Aşağıdakilerden hangisi Türkiye'nin en yüksek dağıdır?", options: ["Erciyes", "Ağrı", "Süphan", "Uludağ"], correctAnswer: "Ağrı" },
-                { id: 2, question: "Hangi yıl Türkiye NATO'ya üye olmuştur?", options: ["1950", "1952", "1955", "1960"], correctAnswer: "1952" },
-                { id: 3, question: "Türkiye Cumhuriyeti'nin ilk Cumhurbaşkanı kimdir?", options: ["İsmet İnönü", "Celal Bayar", "Mustafa Kemal Atatürk", "Adnan Menderes"], correctAnswer: "Mustafa Kemal Atatürk" },
-                { id: 4, question: "Dünyanın yedi harikasından biri olan Halikarnas Mozolesi hangi ilimizdedir?", options: ["İzmir", "Aydın", "Muğla", "Antalya"], correctAnswer: "Muğla" },
-                { id: 5, question: "İstiklal Marşı hangi yıl kabul edilmiştir?", options: ["1920", "1921", "1922", "1923"], correctAnswer: "1921" }
+                { id: 1, content: "Aşağıdakileren hangisi Türkiye'nin en yüksek dağıdır?", options: ["Erciyes", "Ağrı", "Süphan", "Uludağ"], correctAnswer: "Ağrı" },
+                { id: 2, content: "Hangi yıl Türkiye NATO'ya üye olmuştur?", options: ["1950", "1952", "1955", "1960"], correctAnswer: "1952" },
+                { id: 3, content: "Türkiye Cumhuriyeti'nin ilk Cumhurbaşkanı kimdir?", options: ["İsmet İnönü", "Celal Bayar", "Mustafa Kemal Atatürk", "Adnan Menderes"], correctAnswer: "Mustafa Kemal Atatürk" },
+                { id: 4, content: "Dünyanın yedi harikasından biri olan Halikarnas Mozolesi hangi ilimizdedir?", options: ["İzmir", "Aydın", "Muğla", "Antalya"], correctAnswer: "Muğla" },
+                { id: 5, content: "İstiklal Marşı hangi yıl kabul edilmiştir?", options: ["1920", "1921", "1922", "1923"], correctAnswer: "1921" }
             ]);
         } catch (error) {
             console.error('Fetch trial error:', error);
             // Fallback on error too
             setQuestions([
-                { id: 1, question: "Aşağıdakilerden hangisi Türkiye'nin en yüksek dağıdır?", options: ["Erciyes", "Ağrı", "Süphan", "Uludağ"], correctAnswer: "Ağrı" },
-                { id: 2, question: "Hangi yıl Türkiye NATO'ya üye olmuştur?", options: ["1950", "1952", "1955", "1960"], correctAnswer: "1952" }
+                { id: 1, content: "Aşağıdakilerden hangisi Türkiye'nin en yüksek dağıdır?", options: ["Erciyes", "Ağrı", "Süphan", "Uludağ"], correctAnswer: "Ağrı" },
+                { id: 2, content: "Hangi yıl Türkiye NATO'ya üye olmuştur?", options: ["1950", "1952", "1955", "1960"], correctAnswer: "1952" }
             ]);
         } finally {
             setIsLoading(false);
         }
     };
 
-    const handleAnswer = (questionId: number, option: string) => {
+    const handleAnswer = (questionId: string | number, option: string) => {
         if (showResults) return;
-        setAnswers(prev => ({ ...prev, [questionId]: option }));
-    };
-
-    const finishExam = () => {
-        if (Object.keys(answers).length < questions.length) {
-            Alert.alert("Eksik Sorular", "Bütün soruları cevaplamadınız. Yine de bitirmek istiyor musunuz?", [
-                { text: "Hayır", style: "cancel" },
-                { text: "Evet", onPress: calculateScore }
-            ]);
-        } else {
-            calculateScore();
-        }
+        setAnswers(prev => ({ ...prev, [questionId.toString()]: option }));
     };
 
     const calculateScore = async () => {
@@ -87,9 +80,10 @@ export default function TrialScreen() {
         let wrong = 0;
 
         questions.forEach(q => {
-            if (answers[q.id] === q.correctAnswer) {
+            const userAnswer = answers[q.id.toString()];
+            if (userAnswer === q.correctAnswer) {
                 correct++;
-            } else if (answers[q.id]) {
+            } else if (userAnswer) {
                 wrong++;
             }
         });
@@ -100,6 +94,17 @@ export default function TrialScreen() {
         // Update gamification
         if (correct > 0) {
             updateProgress('SOLVE_QUESTION', correct);
+        }
+    };
+
+    const finishExam = () => {
+        if (Object.keys(answers).length < questions.length) {
+            Alert.alert("Eksik Sorular", "Bütün soruları cevaplamadınız. Yine de bitirmek istiyor musunuz?", [
+                { text: "Hayır", style: "cancel" },
+                { text: "Evet", onPress: calculateScore }
+            ]);
+        } else {
+            calculateScore();
         }
     };
 
@@ -117,7 +122,7 @@ export default function TrialScreen() {
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color="#FFF" />
                 </TouchableOpacity>
-                <Text style={styles.title}>Deneme Çöz</Text>
+                <Text style={styles.title}>{title}</Text>
                 {!showResults && (
                     <TouchableOpacity style={styles.finishButton} onPress={finishExam}>
                         <Text style={styles.finishButtonText}>Bitir</Text>
@@ -153,9 +158,27 @@ export default function TrialScreen() {
                 )}
 
                 {questions.map((q, index) => {
-                    const options = Array.isArray(q.options) ? q.options : JSON.parse(q.options as string);
-                    const isAnswered = !!answers[q.id];
-                    const userAnswer = answers[q.id];
+                    // Handle options parsing (backend sends object or array)
+                    let optionsList: { key: string, value: string }[] = [];
+                    if (Array.isArray(q.options)) {
+                        optionsList = q.options.map(o => ({ key: o, value: o }));
+                    } else if (typeof q.options === 'object' && q.options !== null) {
+                        optionsList = Object.entries(q.options).map(([key, value]) => ({ key, value }));
+                    } else if (typeof q.options === 'string') {
+                        try {
+                            const parsed = JSON.parse(q.options);
+                            if (Array.isArray(parsed)) {
+                                optionsList = parsed.map(o => ({ key: o, value: o }));
+                            } else {
+                                optionsList = Object.entries(parsed as object).map(([key, value]) => ({ key, value: String(value) }));
+                            }
+                        } catch (e) {
+                            optionsList = [];
+                        }
+                    }
+
+                    const userAnswerKey = answers[q.id.toString()];
+                    const questionText = q.content || q.question;
 
                     return (
                         <View key={q.id} style={styles.card}>
@@ -163,17 +186,17 @@ export default function TrialScreen() {
                                 <Text style={styles.questionTitle}>Soru {index + 1}</Text>
                                 {showResults && (
                                     <Ionicons 
-                                        name={userAnswer === q.correctAnswer ? "checkmark-circle" : "close-circle"} 
+                                        name={userAnswerKey === q.correctAnswer ? "checkmark-circle" : "close-circle"} 
                                         size={20} 
-                                        color={userAnswer === q.correctAnswer ? "#4ECDC4" : "#FF6B6B"} 
+                                        color={userAnswerKey === q.correctAnswer ? "#4ECDC4" : "#FF6B6B"} 
                                     />
                                 )}
                             </View>
-                            <Text style={styles.questionText}>{q.question}</Text>
+                            <Text style={styles.questionText}>{questionText}</Text>
                             <View style={styles.options}>
-                                {options.map((opt: string, i: number) => {
-                                    const isSelected = userAnswer === opt;
-                                    const isCorrect = q.correctAnswer === opt;
+                                {optionsList.map((opt, i) => {
+                                    const isSelected = userAnswerKey === opt.key;
+                                    const isCorrect = q.correctAnswer === opt.key;
                                     
                                     let buttonStyle = {};
                                     if (showResults) {
@@ -187,10 +210,12 @@ export default function TrialScreen() {
                                         <TouchableOpacity 
                                             key={i} 
                                             style={[styles.optionButton, buttonStyle]}
-                                            onPress={() => handleAnswer(q.id, opt)}
+                                            onPress={() => handleAnswer(q.id, opt.key)}
                                             disabled={showResults}
                                         >
-                                            <Text style={[styles.optionText, isSelected && { color: '#FFF' }]}>{opt}</Text>
+                                            <Text style={[styles.optionText, isSelected && { color: RedesignColors.accent, fontWeight: 'bold' }]}>
+                                                {opt.key.length === 1 ? `${opt.key}) ` : ''}{opt.value}
+                                            </Text>
                                         </TouchableOpacity>
                                     );
                                 })}

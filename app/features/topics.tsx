@@ -45,13 +45,13 @@ export default function TopicsScreen() {
             console.error('Fetch topics error:', error);
         }
 
+
         // Fallback data
         setTopics([
-            { id: 1, name: 'Sözcükte Anlam' },
-            { id: 2, name: 'Cümlede Anlam' },
-            { id: 3, name: 'Paragrafta Anlam' },
-            { id: 4, name: 'Dil Bilgisi' },
-            { id: 5, name: 'Yazım Kuralları' }
+            { id: 1, name: `${lessonName} - Giriş` },
+            { id: 2, name: `${lessonName} - Temel Kavramlar` },
+            { id: 3, name: `${lessonName} - İleri Seviye` },
+            { id: 4, name: 'Genel Tekrar' }
         ]);
         setIsLoading(false);
     };

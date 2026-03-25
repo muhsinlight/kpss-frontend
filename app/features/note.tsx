@@ -60,8 +60,8 @@ export default function NoteScreen() {
         setTopic({
             id: 1,
             name: topicName as string || 'Konu Özeti',
-            note: 'Sözcükte anlam konusu, sözcüklerin cümle içindeki kazandıkları anlam özelliklerini inceler. \n\n1. Gerçek Anlam: Sözcüğün akla gelen ilk anlamıdır.\n2. Mecaz Anlam: Sözcüğün gerçek anlamından tamamen uzaklaşarak kazandığı yeni anlamdır.\n3. Terim Anlam: Bilim, sanat, spor gibi alanlara özgü kavramları ifade eden anlamdır.\n\nFarklılaşan anlam özellikleri sınavda sıkça sorulmaktadır.',
-            isVerified: true
+            note: `${topicName} konusu için özet hazırlanıyor veya şu an sunucuya erişilemiyor. Lütfen internet bağlantınızı kontrol edip tekrar deneyiniz. Bu bir test görünümüdür.`,
+            isVerified: false
         });
         setIsLoading(false);
     };
