@@ -5,11 +5,11 @@ import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     FlatList,
-    SafeAreaView,
     Text,
     TouchableOpacity,
     View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { featureStyles as styles } from '../../styles/feature.styles';
 
@@ -38,7 +38,12 @@ export default function LessonsScreen() {
             });
             if (response.ok) {
                 const result = await response.json();
-                setLessons(result);
+                // Filter out Genel Yetenek and Genel Kültür
+                const filtered = result.filter((l: Lesson) => 
+                    !l.displayName.toLowerCase().includes('genel yetenek') && 
+                    !l.displayName.toLowerCase().includes('genel kültür')
+                );
+                setLessons(filtered);
                 setIsLoading(false);
                 return;
             }
@@ -48,8 +53,6 @@ export default function LessonsScreen() {
 
         // Fallback data
         setLessons([
-            { id: 1, key: 'genel-yetenek', displayName: 'Genel Yetenek', questionCount: 1200 },
-            { id: 2, key: 'genel-kultur', displayName: 'Genel Kültür', questionCount: 850 },
             { id: 3, key: 'egitim-bilimleri', displayName: 'Eğitim Bilimleri', questionCount: 450 },
             { id: 4, key: 'oabt', displayName: 'ÖABT', questionCount: 300 }
         ]);

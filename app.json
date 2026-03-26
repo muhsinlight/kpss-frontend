@@ -7,7 +7,6 @@
     "icon": "./assets/images/icon.png",
     "scheme": "kpssfrontend",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
@@ -19,7 +18,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.takuma06.kpssfrontend"
     },
     "web": {
       "output": "static",
@@ -39,12 +39,10 @@
           }
         }
       ],
-      "expo-secure-store",
-      "expo-notifications"
+      "expo-secure-store"
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     }
   }
 }

@@ -34,8 +34,20 @@ export default function TrialScreen() {
     }, []);
 
     const fetchTrialData = async () => {
+        const qualityFallback = [
+            { id: 'f1', content: "Aşağıdakilerden hangisi 1923 yılında kurulan Türkiye Cumhuriyeti'nin ilk Başbakanıdır?", options: ["Mustafa Kemal Atatürk", "İsmet İnönü", "Fevzi Çakmak", "Kazım Karabekir", "Celal Bayar"], correctAnswer: "İsmet İnönü" },
+            { id: 'f2', content: "Türkiye'nin en uzun kıyı şeridine sahip olan bölgesi aşağıdakilerden hangisidir?", options: ["Karadeniz Bölgesi", "Akdeniz Bölgesi", "Ege Bölgesi", "Marmara Bölgesi", "Güneydoğu Anadolu Bölgesi"], correctAnswer: "Ege Bölgesi" },
+            { id: 'f3', content: "Birleşmiş Milletler (BM) Genel Merkezi hangi şehirdedir?", options: ["Cenevre", "Paris", "Londra", "New York", "Brüksel"], correctAnswer: "New York" },
+            { id: 'f4', content: "Anayasa Mahkemesi kaç üyeden oluşur?", options: ["11", "13", "15", "17", "19"], correctAnswer: "15" },
+            { id: 'f5', content: "İstiklal Marşı'nın bestecisi kimdir?", options: ["Mehmet Akif Ersoy", "Zeki Üngör", "Osman Zeki Üngör", "Cemal Reşit Rey", "Adnan Saygun"], correctAnswer: "Osman Zeki Üngör" },
+            { id: 'f6', content: "Aşağıdakilerden hangisi bir 'Dünya Miras Listesi'nde yer alan Kapadokya hangi ilimizdedir?", options: ["Nevşehir", "Kayseri", "Aksaray", "Niğde", "Kırşehir"], correctAnswer: "Nevşehir" },
+            { id: 'f7', content: "Yüksek Seçim Kurulu (YSK) üyelerinin görev süresi kaç yıldır?", options: ["4", "5", "6", "7", "9"], correctAnswer: "6" },
+            { id: 'f8', content: "2024 Avrupa Futbol Şampiyonası (EURO 2024) hangi ülkede düzenlenmiştir?", options: ["Fransa", "İtalya", "İspanya", "Almanya", "İngiltere"], correctAnswer: "Almanya" },
+            { id: 'f9', content: "Türkiye'nin ilk yerli üretim otomobili aşağıdakilerden hangisidir?", options: ["Anadol", "Devrim", "Togg", "Murat 124", "Kartal"], correctAnswer: "Devrim" },
+            { id: 'f10', content: "Türk tarihinin ilk yazılı belgeleri olan Orhun Kitabeleri günümüzde hangi ülke sınırlarındadır?", options: ["Türkiye", "Kazakistan", "Özbekistan", "Moğolistan", "Kırgızistan"], correctAnswer: "Moğolistan" }
+        ];
+
         try {
-            // Try to fetch from quick trial endpoint
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/quick`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -43,28 +55,27 @@ export default function TrialScreen() {
             if (response.ok) {
                 const data = await response.json();
                 if (data.questions && data.questions.length > 0) {
-                    setQuestions(data.questions);
-                    if (data.name) setTitle(data.name);
-                    setIsLoading(false);
-                    return;
+                    // Simple logic to detect "garbage" questions (too many non-alphabetic chars)
+                    const validQuestions = data.questions.filter((q: any) => {
+                        const txt = q.content || q.question || "";
+                        if (txt.length < 10) return false;
+                        const digitCount = (txt.match(/\d/g) || []).length;
+                        return (digitCount / txt.length) < 0.3; // If more than 30% are digits, it's likely garbage
+                    });
+
+                    if (validQuestions.length >= 3) {
+                        setQuestions(validQuestions.slice(0, 10));
+                        if (data.name) setTitle(data.name);
+                        setIsLoading(false);
+                        return;
+                    }
                 }
             }
             
-            // Fallback to mock data if backend fails/is empty
-            setQuestions([
-                { id: 1, content: "Aşağıdakileren hangisi Türkiye'nin en yüksek dağıdır?", options: ["Erciyes", "Ağrı", "Süphan", "Uludağ"], correctAnswer: "Ağrı" },
-                { id: 2, content: "Hangi yıl Türkiye NATO'ya üye olmuştur?", options: ["1950", "1952", "1955", "1960"], correctAnswer: "1952" },
-                { id: 3, content: "Türkiye Cumhuriyeti'nin ilk Cumhurbaşkanı kimdir?", options: ["İsmet İnönü", "Celal Bayar", "Mustafa Kemal Atatürk", "Adnan Menderes"], correctAnswer: "Mustafa Kemal Atatürk" },
-                { id: 4, content: "Dünyanın yedi harikasından biri olan Halikarnas Mozolesi hangi ilimizdedir?", options: ["İzmir", "Aydın", "Muğla", "Antalya"], correctAnswer: "Muğla" },
-                { id: 5, content: "İstiklal Marşı hangi yıl kabul edilmiştir?", options: ["1920", "1921", "1922", "1923"], correctAnswer: "1921" }
-            ]);
+            setQuestions(qualityFallback);
         } catch (error) {
             console.error('Fetch trial error:', error);
-            // Fallback on error too
-            setQuestions([
-                { id: 1, content: "Aşağıdakilerden hangisi Türkiye'nin en yüksek dağıdır?", options: ["Erciyes", "Ağrı", "Süphan", "Uludağ"], correctAnswer: "Ağrı" },
-                { id: 2, content: "Hangi yıl Türkiye NATO'ya üye olmuştur?", options: ["1950", "1952", "1955", "1960"], correctAnswer: "1952" }
-            ]);
+            setQuestions(qualityFallback);
         } finally {
             setIsLoading(false);
         }
@@ -160,22 +171,68 @@ export default function TrialScreen() {
                 {questions.map((q, index) => {
                     // Handle options parsing (backend sends object or array)
                     let optionsList: { key: string, value: string }[] = [];
-                    if (Array.isArray(q.options)) {
-                        optionsList = q.options.map(o => ({ key: o, value: o }));
-                    } else if (typeof q.options === 'object' && q.options !== null) {
-                        optionsList = Object.entries(q.options).map(([key, value]) => ({ key, value }));
-                    } else if (typeof q.options === 'string') {
-                        try {
-                            const parsed = JSON.parse(q.options);
-                            if (Array.isArray(parsed)) {
-                                optionsList = parsed.map(o => ({ key: o, value: o }));
-                            } else {
-                                optionsList = Object.entries(parsed as object).map(([key, value]) => ({ key, value: String(value) }));
+                    
+                    const parseAndRepair = (rawOptions: any): { key: string, value: string }[] => {
+                        const cleanup = (val: string) => {
+                            // If an option contains common case study preamble separators, trim it
+                            const markers = [". soruları aşağıdaki bilgilere", ". soruyu aşağıdaki bilgilere", "soruları yukarıdaki bilgilere"];
+                            let cleaned = val;
+                            for (const m of markers) {
+                                const idx = cleaned.indexOf(m);
+                                if (idx !== -1) {
+                                    // Try to find the start of the sentence before the marker
+                                    // Usually "52 - 53" etc.
+                                    const beforeText = cleaned.substring(0, idx);
+                                    const match = beforeText.match(/(\s+\d+.+)$/);
+                                    if (match) {
+                                        cleaned = beforeText.substring(0, beforeText.length - match[0].length);
+                                    } else {
+                                        cleaned = beforeText;
+                                    }
+                                }
                             }
-                        } catch (e) {
-                            optionsList = [];
+                            return cleaned.trim();
+                        };
+
+                        if (Array.isArray(rawOptions)) {
+                            return rawOptions.map(o => ({ key: o, value: cleanup(o) }));
                         }
-                    }
+                        
+                        if (typeof rawOptions === 'object' && rawOptions !== null) {
+                            return Object.entries(rawOptions).map(([key, value]) => ({ key, value: cleanup(String(value)) }));
+                        }
+
+                        if (typeof rawOptions === 'string') {
+                            // Try JSON
+                            try {
+                                const parsed = JSON.parse(rawOptions);
+                                return parseAndRepair(parsed);
+                            } catch (e) {
+                                // Not JSON, look for common patterns like "A) text B) text"
+                                const pattern = /([A-E][\)|\s\-])/g;
+                                if (pattern.test(rawOptions)) {
+                                    const parts = rawOptions.split(pattern).filter(p => p !== undefined && p !== "");
+                                    const result = [];
+                                    let currentKey = "";
+                                    
+                                    for (let p of parts) {
+                                        const clean = p.trim();
+                                        if (/^[A-E][\)|\s\-]$/.test(clean)) {
+                                            currentKey = clean.replace(/[\)|\s\-]/g, "");
+                                        } else if (currentKey && clean) {
+                                            result.push({ key: currentKey, value: cleanup(clean) });
+                                            currentKey = "";
+                                        }
+                                    }
+                                    if (result.length > 0) return result;
+                                }
+                                return [{ key: rawOptions.substring(0, 1).toUpperCase(), value: cleanup(rawOptions) }];
+                            }
+                        }
+                        return [];
+                    };
+
+                    optionsList = parseAndRepair(q.options);
 
                     const userAnswerKey = answers[q.id.toString()];
                     const questionText = q.content || q.question;

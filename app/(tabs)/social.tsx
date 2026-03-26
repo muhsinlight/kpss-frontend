@@ -8,13 +8,13 @@ import {
     Modal,
     PanResponder,
     Platform,
-    SafeAreaView,
     ScrollView,
     Text,
     TextInput,
     TouchableOpacity,
     View
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { Post, useSocial } from '../../context/SocialContext';
 import { socialStyles as styles } from '../../styles/social.styles';

@@ -13,32 +13,30 @@ import { ThemeProvider } from "../context/ThemeContext";
 SplashScreen.preventAutoHideAsync();
 
 function RootLayoutContent() {  
-  const { isLoading } = useAuth();
+  const { isLoading: authLoading } = useAuth();
   const [fontsLoaded, fontError] = useFonts({
     ...Ionicons.font,
   });
 
+  const isReady = (fontsLoaded || fontError) && !authLoading;
+
   useEffect(() => {
-    if (fontsLoaded || fontError) {
-      // Hide the splash screen after the fonts have loaded (or errored) and the auth is ready.
-      if (!isLoading) {
-        SplashScreen.hideAsync();
-      }
+    if (isReady) {
+      SplashScreen.hideAsync().catch(() => {});
     }
-  }, [fontsLoaded, fontError, isLoading]);
+  }, [isReady]);
 
-  // If fonts haven't loaded yet, keep showing nothing (splash screen is visible)
-  // or a custom loading view.
-  if (!fontsLoaded && !fontError) {
+  if (!isReady) {
+    if (fontsLoaded || fontError) {
+      // If fonts are loaded but auth is still fetching, show the loader but we've already tried hiding splash
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#07070B' }}>
+          <ActivityIndicator size="large" color="#6C63FF" />
+        </View>
+      );
+    }
+    // Otherwise keep splash visible
     return null;
-  }
-
-  if (isLoading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0A0A0F' }}>
-        <ActivityIndicator size="large" color="#6C63FF" />
-      </View>
-    );
   }
 
   return <Stack screenOptions={{ headerShown: false }} />;
