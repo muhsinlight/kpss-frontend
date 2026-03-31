@@ -38,7 +38,7 @@ interface AiAssistantModalProps {
 export default function AiAssistantModal({ visible, onClose }: AiAssistantModalProps) {
   const { token, signOut } = useAuth();
   const { canSendAiMessage, incrementAiRequest } = useSocial();
-  
+
   const [messages, setMessages] = useState<Message[]>([
     { text: "Merhaba! Ben KPSS Asistanın. Sınav süreci, ders çalışma planı veya konularla ilgili ne sormak istersin?", sender: 'bot' }
   ]);
@@ -103,7 +103,7 @@ export default function AiAssistantModal({ visible, onClose }: AiAssistantModalP
 
     const userMessage = inputText.trim();
     const attachment = selectedAttachment;
-    
+
     setInputText('');
     setSelectedAttachment(null);
     setMessages(prev => [...prev, { text: userMessage, sender: 'user', attachment: attachment || undefined }]);
@@ -111,7 +111,7 @@ export default function AiAssistantModal({ visible, onClose }: AiAssistantModalP
 
     try {
       if (!incrementAiRequest()) return;
-      
+
       const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/chat`, {
         method: 'POST',
         headers: {
@@ -142,7 +142,7 @@ export default function AiAssistantModal({ visible, onClose }: AiAssistantModalP
         }
       }
       throw new Error('Backend error');
-    } catch (error) {
+    } catch {
       setTimeout(() => {
         setMessages(prev => [...prev, { 
             text: "Şu an sunucuya bağlanamıyorum ama KPSS ile ilgili her konuda sana yardımcı olmaya hazırım! Lütfen internet bağlantını kontrol et veya biraz sonra tekrar dene.", 

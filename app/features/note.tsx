@@ -1,7 +1,6 @@
-
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
@@ -30,18 +29,7 @@ export default function NoteScreen() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSpeaking, setIsSpeaking] = useState(false);
 
-    useEffect(() => {
-        fetchNote();
-    
-        return () => {
-            if (Platform.OS === 'web') {
-                window.speechSynthesis.cancel();
-            }
-        };
-    }, []);
-
-
-    const fetchNote = async () => {
+    const fetchNote = useCallback(async () => {
         try {
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/topic/${topicId}/note`, {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -55,8 +43,6 @@ export default function NoteScreen() {
         } catch (error) {
             console.error('Fetch note error:', error);
         }
-
-        // Fallback data
         setTopic({
             id: 1,
             name: topicName as string || 'Konu Özeti',
@@ -64,29 +50,32 @@ export default function NoteScreen() {
             isVerified: false
         });
         setIsLoading(false);
-    };
+    }, [token, topicId, topicName]);
 
+    useEffect(() => {
+        fetchNote();
+        return () => {
+            if (Platform.OS === 'web') {
+                window.speechSynthesis.cancel();
+            }
+        };
+    }, [fetchNote]);
 
     const handleSpeak = () => {
         if (!topic?.note) return;
-
         if (Platform.OS === 'web') {
             const synth = window.speechSynthesis;
-            
             if (isSpeaking) {
                 synth.cancel();
                 setIsSpeaking(false);
                 return;
             }
-
             const utterance = new SpeechSynthesisUtterance(topic.note);
             utterance.lang = 'tr-TR';
             utterance.rate = 1.0;
-            
             utterance.onstart = () => setIsSpeaking(true);
             utterance.onend = () => setIsSpeaking(false);
             utterance.onerror = () => setIsSpeaking(false);
-
             synth.speak(utterance);
         } else {
             Alert.alert("Bilgi", "Sesli okuma özelliği şu an sadece web tarayıcısında desteklenmektedir. Native destek yakında!");
@@ -101,7 +90,6 @@ export default function NoteScreen() {
                 </TouchableOpacity>
                 <Text style={styles.title} numberOfLines={1}>{topicName || 'Ders Notu'}</Text>
             </View>
-
             {isLoading ? (
                 <View style={{ flex: 1, justifyContent: 'center' }}>
                     <ActivityIndicator size="large" color="#6C63FF" />
@@ -118,10 +106,8 @@ export default function NoteScreen() {
                                 </View>
                             )}
                         </View>
-                        
                         <Text style={styles.noteText}>{topic?.note || 'Not bulunamadı.'}</Text>
                     </View>
-
                     {topic?.note && (
                         <TouchableOpacity 
                             style={[styles.ttsButton, isSpeaking && { backgroundColor: '#FF6B6B' }]} 
@@ -133,7 +119,6 @@ export default function NoteScreen() {
                             </Text>
                         </TouchableOpacity>
                     )}
-                    
                     <View style={{ marginTop: 30, padding: 20, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12 }}>
                         <Text style={{ color: '#666', fontSize: 13, fontStyle: 'italic', textAlign: 'center' }}>
                             Bu not Gemini AI tarafından KPSS müfredatına uygun olarak üretilmiştir.

@@ -57,7 +57,7 @@ export default function ExploreScreen() {
                 </View>
                 <Ionicons name="chevron-forward" size={16} color="#555D7A" />
             </TouchableOpacity>
-            
+
             <TouchableOpacity style={styles.linkCard}>
                 <Ionicons name="document-text-outline" size={20} color="#3ECFB2" />
                 <View style={styles.linkInfo}>

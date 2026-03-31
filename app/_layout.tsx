@@ -9,7 +9,6 @@ import { PomodoroProvider } from "../context/PomodoroContext";
 import { SocialProvider } from "../context/SocialContext";
 import { ThemeProvider } from "../context/ThemeContext";
 
-// Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
 
 function RootLayoutContent() {  
@@ -28,14 +27,14 @@ function RootLayoutContent() {
 
   if (!isReady) {
     if (fontsLoaded || fontError) {
-      // If fonts are loaded but auth is still fetching, show the loader but we've already tried hiding splash
+
       return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#07070B' }}>
           <ActivityIndicator size="large" color="#6C63FF" />
         </View>
       );
     }
-    // Otherwise keep splash visible
+
     return null;
   }
 

@@ -1,7 +1,5 @@
 import { Dimensions, Platform, StyleSheet } from 'react-native';
-
 const { width } = Dimensions.get("window");
-
 export const pomodoroStyles = StyleSheet.create({
     container: {
         flex: 1,
@@ -85,7 +83,6 @@ export const pomodoroStyles = StyleSheet.create({
         padding: 15,
         borderRadius: 30,
     },
-    // Modal
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0,0,0,0.7)',
@@ -168,7 +165,6 @@ export const pomodoroStyles = StyleSheet.create({
         fontSize: 15,
         fontWeight: 'bold',
     },
-    // Presets
     presetsContainer: {
         marginBottom: 20,
     },

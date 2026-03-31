@@ -1,7 +1,6 @@
-
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { RedesignColors } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
@@ -20,7 +19,6 @@ interface Question {
 export const parseAndRepair = (rawOptions: any): { key: string, value: string }[] => {
     const cleanup = (val: any) => {
         if (val == null) return "";
-        // If an option contains common case study preamble separators, trim it
         const markers = [". soruları aşağıdaki bilgilere", ". soruyu aşağıdaki bilgilere", "soruları yukarıdaki bilgilere"];
         let cleaned = String(val);
         for (const m of markers) {
@@ -37,7 +35,6 @@ export const parseAndRepair = (rawOptions: any): { key: string, value: string }[
         }
         return cleaned.trim();
     };
-
     if (Array.isArray(rawOptions)) {
         return rawOptions.map((o: any) => {
             if (typeof o === 'object' && o !== null) {
@@ -50,16 +47,14 @@ export const parseAndRepair = (rawOptions: any): { key: string, value: string }[
             return { key: String(o), value: cleanup(o) };
         });
     }
-    
     if (typeof rawOptions === 'object' && rawOptions !== null) {
         return Object.entries(rawOptions).map(([key, value]) => ({ key, value: cleanup(String(value)) }));
     }
-
     if (typeof rawOptions === 'string') {
         try {
             const parsed = JSON.parse(rawOptions);
             return parseAndRepair(parsed);
-        } catch (e) {
+        } catch {
             const pattern = /([A-E][\)|\s\-])/g;
             if (pattern.test(rawOptions)) {
                 const parts = rawOptions.split(pattern).filter(p => p !== undefined && p !== "");
@@ -87,20 +82,14 @@ export default function TrialScreen() {
     const { token } = useAuth();
     const { updateProgress } = useGamification();
     const { createPost } = useSocial();
-
     const [questions, setQuestions] = useState<Question[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [answers, setAnswers] = useState<{ [key: string]: string }>({});
     const [showResults, setShowResults] = useState(false);
     const [score, setScore] = useState({ correct: 0, wrong: 0, total: 0 });
-
     const [title, setTitle] = useState("Deneme Çöz");
 
-    useEffect(() => {
-        fetchTrialData();
-    }, []);
-
-    const fetchTrialData = async () => {
+    const fetchTrialData = useCallback(async () => {
         const qualityFallback = [
             { id: 'f1', content: "Aşağıdakilerden hangisi 1923 yılında kurulan Türkiye Cumhuriyeti'nin ilk Başbakanıdır?", options: ["Mustafa Kemal Atatürk", "İsmet İnönü", "Fevzi Çakmak", "Kazım Karabekir", "Celal Bayar"], correctAnswer: "İsmet İnönü" },
             { id: 'f2', content: "Türkiye'nin en uzun kıyı şeridine sahip olan bölgesi aşağıdakilerden hangisidir?", options: ["Karadeniz Bölgesi", "Akdeniz Bölgesi", "Ege Bölgesi", "Marmara Bölgesi", "Güneydoğu Anadolu Bölgesi"], correctAnswer: "Ege Bölgesi" },
@@ -113,23 +102,19 @@ export default function TrialScreen() {
             { id: 'f9', content: "Türkiye'nin ilk yerli üretim otomobili aşağıdakilerden hangisidir?", options: ["Anadol", "Devrim", "Togg", "Murat 124", "Kartal"], correctAnswer: "Devrim" },
             { id: 'f10', content: "Türk tarihinin ilk yazılı belgeleri olan Orhun Kitabeleri günümüzde hangi ülke sınırlarındadır?", options: ["Türkiye", "Kazakistan", "Özbekistan", "Moğolistan", "Kırgızistan"], correctAnswer: "Moğolistan" }
         ];
-
         try {
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/quick`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
-            
             if (response.ok) {
                 const data = await response.json();
                 if (data.questions && data.questions.length > 0) {
-                    // Simple logic to detect "garbage" questions (too many non-alphabetic chars)
                     const validQuestions = data.questions.filter((q: any) => {
                         const txt = q.content || q.question || "";
                         if (txt.length < 10) return false;
                         const digitCount = (txt.match(/\d/g) || []).length;
-                        return (digitCount / txt.length) < 0.3; // If more than 30% are digits, it's likely garbage
+                        return (digitCount / txt.length) < 0.3; 
                     });
-
                     if (validQuestions.length >= 3) {
                         setQuestions(validQuestions.slice(0, 10));
                         if (data.name) setTitle(data.name);
@@ -138,7 +123,6 @@ export default function TrialScreen() {
                     }
                 }
             }
-            
             setQuestions(qualityFallback);
         } catch (error) {
             console.error('Fetch trial error:', error);
@@ -146,7 +130,11 @@ export default function TrialScreen() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [token]);
+
+    useEffect(() => {
+        fetchTrialData();
+    }, [fetchTrialData]);
 
     const handleAnswer = (questionId: string | number, option: string) => {
         if (showResults) return;
@@ -156,27 +144,20 @@ export default function TrialScreen() {
     const calculateScore = async () => {
         let correct = 0;
         let wrong = 0;
-
         questions.forEach(q => {
             const userAnswerKey = answers[q.id.toString()];
             if (!userAnswerKey) return;
-            
             const optionsList = parseAndRepair(q.options);
             const userOption = optionsList.find(opt => opt.key === userAnswerKey);
-            
             const isCorrect = q.correctAnswer === userAnswerKey || q.correctAnswer === userOption?.value;
-            
             if (isCorrect) {
                 correct++;
             } else {
                 wrong++;
             }
         });
-
         setScore({ correct, wrong, total: questions.length });
         setShowResults(true);
-
-        // Update gamification
         if (correct > 0) {
             updateProgress('SOLVE_QUESTION', correct);
         }
@@ -220,7 +201,6 @@ export default function TrialScreen() {
                     </TouchableOpacity>
                 )}
             </View>
-
             <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
                 {showResults && (
                     <View style={styles.resultsCard}>
@@ -252,15 +232,10 @@ export default function TrialScreen() {
                         </View>
                     </View>
                 )}
-
                 {questions.map((q, index) => {
-                    // Handle options parsing (backend sends object or array)
-                    // Handle options parsing (backend sends object or array)
                     let optionsList: { key: string, value: string }[] = parseAndRepair(q.options);
-
                     const userAnswerKey = answers[q.id.toString()];
                     const questionText = q.content || q.question;
-
                     return (
                         <View key={q.id} style={styles.card}>
                             <View style={styles.questionHeader}>
@@ -278,7 +253,6 @@ export default function TrialScreen() {
                                 {optionsList.map((opt, i) => {
                                     const isSelected = userAnswerKey === opt.key;
                                     const isCorrect = q.correctAnswer === opt.key || q.correctAnswer === opt.value;
-                                    
                                     let buttonStyle = {};
                                     if (showResults) {
                                         if (isCorrect) buttonStyle = { backgroundColor: 'rgba(78, 205, 196, 0.2)', borderColor: '#4ECDC4' };
@@ -286,7 +260,6 @@ export default function TrialScreen() {
                                     } else if (isSelected) {
                                         buttonStyle = { backgroundColor: 'rgba(108, 99, 255, 0.2)', borderColor: '#6C63FF' };
                                     }
-
                                     return (
                                         <TouchableOpacity 
                                             key={i} 
@@ -309,6 +282,3 @@ export default function TrialScreen() {
         </View>
     );
 }
-
-
-

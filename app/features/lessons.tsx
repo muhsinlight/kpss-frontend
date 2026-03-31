@@ -1,7 +1,6 @@
-
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     FlatList,
@@ -26,19 +25,13 @@ export default function LessonsScreen() {
     const [lessons, setLessons] = useState<Lesson[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        fetchLessons();
-    }, []);
-
-
-    const fetchLessons = async () => {
+    const fetchLessons = useCallback(async () => {
         try {
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (response.ok) {
                 const result = await response.json();
-                // Filter out Genel Yetenek and Genel Kültür
                 const filtered = result.filter((l: Lesson) => 
                     !l.displayName.toLowerCase().includes('genel yetenek') && 
                     !l.displayName.toLowerCase().includes('genel kültür')
@@ -50,15 +43,16 @@ export default function LessonsScreen() {
         } catch (error) {
             console.error('Fetch lessons error:', error);
         }
-
-        // Fallback data
         setLessons([
             { id: 3, key: 'egitim-bilimleri', displayName: 'Eğitim Bilimleri', questionCount: 450 },
             { id: 4, key: 'oabt', displayName: 'ÖABT', questionCount: 300 }
         ]);
         setIsLoading(false);
-    };
+    }, [token]);
 
+    useEffect(() => {
+        fetchLessons();
+    }, [fetchLessons]);
 
     const renderLesson = ({ item }: { item: Lesson }) => (
         <TouchableOpacity 
@@ -84,7 +78,6 @@ export default function LessonsScreen() {
                 </TouchableOpacity>
                 <Text style={styles.title}>Ders Notları</Text>
             </View>
-
             {isLoading ? (
                 <View style={styles.centerContent}>
                     <ActivityIndicator size="large" color="#6C63FF" />

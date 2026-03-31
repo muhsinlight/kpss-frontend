@@ -1,17 +1,16 @@
 import { StyleSheet } from 'react-native';
-
 export const authStyles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#121212', // Dark mode background
+    backgroundColor: '#121212', 
     padding: 20,
   },
   card: {
     width: '100%',
     maxWidth: 400,
-    backgroundColor: '#1E1E1E', // Dark card
+    backgroundColor: '#1E1E1E', 
     borderRadius: 20,
     padding: 30,
     shadowColor: '#000',
@@ -46,7 +45,7 @@ export const authStyles = StyleSheet.create({
     borderColor: '#444',
   },
   button: {
-    backgroundColor: '#6C63FF', // Vibrant primary color
+    backgroundColor: '#6C63FF', 
     padding: 15,
     borderRadius: 12,
     alignItems: 'center',

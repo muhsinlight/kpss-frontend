@@ -104,7 +104,7 @@ export default function MessagesTab({ panHandlers }: { panHandlers?: any }) {
   };
 
   if (activeChat) return renderChatView();
-  
+
   return (
     <ScrollView 
       style={styles.messagesContainer} 

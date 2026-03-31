@@ -5,18 +5,15 @@ import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useGamification } from '../../hooks/useGamification';
 import { featureStyles as styles } from '../../styles/feature.styles';
-
 export default function StatisticsScreen() {
     const router = useRouter();
     const { completedGoalsCount, completionRate } = useGamification();
-    
     const stats = [
         { label: 'Çözülen Deneme', value: '15', color: '#FF6B6B' },
         { label: 'Pomodoro Süresi', value: '320 dk', color: '#4ECDC4' },
         { label: 'Tamamlanan Görev', value: completedGoalsCount.toString(), color: '#FFE66D' },
         { label: 'Haftalık Ortalama', value: `%${completionRate}`, color: '#1A535C' },
     ];
-
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -25,7 +22,6 @@ export default function StatisticsScreen() {
                 </TouchableOpacity>
                 <Text style={styles.title}>İstatistikler</Text>
             </View>
-
             <ScrollView contentContainerStyle={styles.content}>
                 <View style={styles.summaryContainer}>
                     <Text style={styles.subtitle}>Genel Durum</Text>
@@ -38,7 +34,6 @@ export default function StatisticsScreen() {
                         ))}
                     </View>
                 </View>
-
                 <View style={styles.chartContainer}>
                     <Text style={styles.subtitle}>Haftalık İlerleme</Text>
                     <View style={styles.chartPlaceholder}>
@@ -46,7 +41,6 @@ export default function StatisticsScreen() {
                         <Ionicons name="bar-chart-outline" size={64} color="#444" />
                     </View>
                 </View>
-
                 <TouchableOpacity 
                     style={[styles.ttsButton, { marginTop: 20, backgroundColor: '#FFD700' }]} 
                     onPress={() => router.push('/features/leaderboard')}
@@ -58,4 +52,3 @@ export default function StatisticsScreen() {
         </View>
     );
 }
-

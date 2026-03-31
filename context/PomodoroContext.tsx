@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, AppStateStatus } from 'react-native';
 import { storage } from './StorageHelper';
@@ -11,7 +10,7 @@ interface PomodoroContextType {
   startTimer: () => void;
   pauseTimer: () => void;
   resetTimer: (duration?: number) => void;
-  progress: number; // 0 to 1
+  progress: number; 
   isLoading: boolean;
 }
 
@@ -26,7 +25,6 @@ export function usePomodoro() {
 }
 
 export function PomodoroProvider({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [totalDuration, setTotalDuration] = useState(25 * 60);
@@ -51,20 +49,19 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     setTimeLeft(d);
   }, []);
 
-  // Load persisted state
   useEffect(() => {
     const loadState = async () => {
       try {
         const savedState = await storage.getData('pomodoro_state');
         if (savedState) {
           const { timeLeft: savedTime, totalDuration: savedTotal, isActive: savedIsActive, lastUpdated } = savedState;
-          
+
           let currentTimeLeft = savedTime;
           if (savedIsActive && lastUpdated) {
             const elapsed = Math.floor((Date.now() - lastUpdated) / 1000);
             currentTimeLeft = Math.max(0, savedTime - elapsed);
           }
-          
+
           setTimeLeft(currentTimeLeft);
           setTotalDuration(savedTotal);
           setIsActive(savedIsActive && currentTimeLeft > 0);
@@ -78,10 +75,9 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     loadState();
   }, []);
 
-  // Persist state periodically and on change
   useEffect(() => {
     if (isLoading) return;
-    
+
     const saveState = () => {
       storage.saveData('pomodoro_state', {
         timeLeft,
@@ -94,7 +90,6 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
     saveState();
   }, [timeLeft, isActive, totalDuration, isLoading]);
 
-  // Handle Background Time Drift (No Notifications)
   useEffect(() => {
     const handleAppState = async (nextState: AppStateStatus) => {
       if (nextState === 'background' && isActive) {
@@ -119,9 +114,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
           if (prev <= 1) {
             clearInterval(intervalRef.current!);
             setIsActive(false);
-            // Haptic feedback still works fine
             Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-
             Alert.alert(
               'Tebrikler! 🎉', 
               'Bir Pomodoro seansını başarıyla tamamladın!\nDiğer seansa geçmek ister misin?',
@@ -155,7 +148,7 @@ export function PomodoroProvider({ children }: { children: React.ReactNode }) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [isActive]);
+  }, [isActive, timeLeft]);
 
   const progress = totalDuration > 0 ? 1 - timeLeft / totalDuration : 0;
 

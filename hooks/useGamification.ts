@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useAuth } from '../context/AuthContext';
-
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
-
 export interface DailyGoal {
   id: number;
   type: string;
@@ -15,7 +13,6 @@ export interface DailyGoal {
   pointReward: number;
   date: string;
 }
-
 export interface ProgressResult {
   goalId: number;
   description: string;
@@ -31,7 +28,6 @@ export interface ProgressResult {
     };
   };
 }
-
 export function useGamification() {
   const { token, user } = useAuth();
   const [goals, setGoals] = useState<DailyGoal[]>([]);
@@ -41,8 +37,6 @@ export function useGamification() {
     xp: user?.xp || 0,
     rewardPoints: user?.rewardPoints || 0,
   });
-
-
   const fetchGoals = useCallback(async () => {
     if (!token) return;
     setIsLoading(true);
@@ -61,8 +55,6 @@ export function useGamification() {
     } catch (error) {
       console.error('Fetch goals error:', error);
     }
-    
-    // Fallback goals
     setGoals([
         { id: 1, type: 'STUDY_DURATION', description: '30 Dakika Ders Çalış', target: 30, current: 0, isCompleted: false, xpReward: 50, pointReward: 10, date: new Date().toISOString() },
         { id: 2, type: 'SOLVE_QUESTION', description: '20 Soru Çöz', target: 20, current: 0, isCompleted: false, xpReward: 100, pointReward: 20, date: new Date().toISOString() },
@@ -70,7 +62,6 @@ export function useGamification() {
     ]);
     setIsLoading(false);
   }, [token]);
-
   const updateProgress = async (type: string, amount: number) => {
     if (!token) return;
     try {
@@ -88,17 +79,14 @@ export function useGamification() {
         if (results.length > 0) {
           const lastResult = results[results.length - 1];
           const levelInfo = lastResult.rewards.levelInfo;
-          
           setUserStats({
             level: levelInfo.newLevel,
             xp: levelInfo.currentXp,
             rewardPoints: (userStats.rewardPoints || 0) + lastResult.rewards.points,
           });
-
           if (levelInfo.leveledUp) {
             Alert.alert('TEBRİKLER!', `Seviye Atladın! Yeni Seviye: ${levelInfo.newLevel}`);
           }
-          
           fetchGoals();
           return results;
         }
@@ -106,8 +94,6 @@ export function useGamification() {
     } catch (error) {
       console.error('Update progress error:', error);
     }
-
-    // Fallback simulation
     console.log(`Simulating progress: ${type} +${amount}`);
     setGoals(prev => prev.map(g => {
         if (g.type === type && !g.isCompleted) {
@@ -117,25 +103,17 @@ export function useGamification() {
         }
         return g;
     }));
-    
-    // Simulate XP gain
     setUserStats(prev => ({
         ...prev,
-        xp: prev.xp + (amount * 2), // Mock XP
-
+        xp: prev.xp + (amount * 2), 
     }));
-
     return [];
   };
-
   const completedGoalsCount = goals.filter(g => g.isCompleted).length;
   const completionRate = goals.length > 0 ? Math.round((completedGoalsCount / goals.length) * 100) : 0;
-
   useEffect(() => {
-
     fetchGoals();
   }, [fetchGoals]);
-
   return {
     goals,
     isLoading,

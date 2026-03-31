@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native';
-
 export const featureStyles = StyleSheet.create({
     container: {
         flex: 1,
@@ -70,7 +69,6 @@ export const featureStyles = StyleSheet.create({
     placeholderText: {
         color: '#666',
     },
-    // Task styles
     inputContainer: {
         flexDirection: 'row',
         marginBottom: 20,
@@ -116,7 +114,6 @@ export const featureStyles = StyleSheet.create({
         textDecorationLine: 'line-through',
         color: '#666',
     },
-    // Trial styles
     card: {
         backgroundColor: "#1E1E1E",
         borderRadius: 12,
@@ -231,7 +228,6 @@ export const featureStyles = StyleSheet.create({
         fontSize: 15,
         fontWeight: '600',
     },
-    // Note styles
     noteContainer: {
         backgroundColor: '#1E1E1E',
         borderRadius: 16,
@@ -258,7 +254,6 @@ export const featureStyles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 16,
     },
-    // Leaderboard styles
     leaderboardItem: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -298,13 +293,11 @@ export const featureStyles = StyleSheet.create({
         paddingVertical: 5,
         borderRadius: 10,
     },
-
     xpBadgeText: {
         color: '#6C63FF',
         fontSize: 12,
         fontWeight: 'bold',
     },
-    // New Trial Results and UI
     finishButton: {
         backgroundColor: 'rgba(108, 99, 255, 0.2)',
         paddingHorizontal: 15,
@@ -370,7 +363,6 @@ export const featureStyles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 10,
     },
-    // Lesson & Topic Grid Styles
     lessonCard: {
         backgroundColor: '#1E1E24',
         borderRadius: 20,
@@ -452,4 +444,3 @@ export const featureStyles = StyleSheet.create({
         justifyContent: 'space-between',
     }
 });
-

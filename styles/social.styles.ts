@@ -1,15 +1,11 @@
-import { Dimensions, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { RedesignColors } from '../constants/theme';
-
-const { width } = Dimensions.get('window');
 
 export const socialStyles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: RedesignColors.bgBase,
   },
-
-  // Header
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -58,8 +54,6 @@ export const socialStyles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 'bold',
   },
-
-  // Tab Pill Row
   tabBar: {
     flexDirection: 'row',
     paddingHorizontal: 20,
@@ -86,8 +80,6 @@ export const socialStyles = StyleSheet.create({
   activeTabText: {
     color: RedesignColors.accent,
   },
-
-  // Compose Bar
   createPostContainer: {
     marginHorizontal: 20,
     marginBottom: 16,
@@ -122,8 +114,6 @@ export const socialStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
-  // Post Card
   postCard: {
     marginHorizontal: 20,
     marginBottom: 12,
@@ -204,8 +194,6 @@ export const socialStyles = StyleSheet.create({
   postActionTextLiked: {
     color: '#FF6B8A',
   },
-
-  // Comment section
   commentSection: {
     marginTop: 12,
     paddingTop: 12,
@@ -271,8 +259,6 @@ export const socialStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
-  // Create Post Modal
   createPostModal: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.8)',
@@ -342,8 +328,6 @@ export const socialStyles = StyleSheet.create({
     color: RedesignColors.textSecondary,
     fontSize: 13,
   },
-
-  // Leaderboard
   leaderboardContainer: {
     flex: 1,
   },
@@ -498,8 +482,6 @@ export const socialStyles = StyleSheet.create({
     color: RedesignColors.textMuted,
     fontSize: 10,
   },
-
-  // Friends Section
   friendsContainer: {
     flex: 1,
   },
@@ -660,8 +642,6 @@ export const socialStyles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 12,
   },
-
-  // Messages Section
   messagesContainer: {
     flex: 1,
   },
@@ -720,8 +700,6 @@ export const socialStyles = StyleSheet.create({
     fontSize: 11,
     fontWeight: 'bold',
   },
-
-  // Edit Post/Comment
   editContainer: {
     marginBottom: 14,
   },
@@ -774,8 +752,6 @@ export const socialStyles = StyleSheet.create({
     fontSize: 12,
     fontWeight: 'bold',
   },
-
-  // Search & Hashtags
   feedSearchContainer: {
     paddingHorizontal: 20,
     marginBottom: 16,
@@ -811,8 +787,6 @@ export const socialStyles = StyleSheet.create({
     fontWeight: '500',
     fontSize: 13,
   },
-
-  // Empty State
   emptyState: {
     padding: 20,
     alignItems: 'center',
@@ -820,8 +794,6 @@ export const socialStyles = StyleSheet.create({
   emptyStateText: {
     color: '#888',
   },
-
-  // Image Preview in Create Post
   imagePreviewContainer: {
     position: 'relative',
     margin: 16,
@@ -839,8 +811,6 @@ export const socialStyles = StyleSheet.create({
     borderRadius: 20,
     padding: 4,
   },
-
-  // Layout Helpers
   flex1: {
     flex: 1,
   },
@@ -931,8 +901,6 @@ export const socialStyles = StyleSheet.create({
   h30: {
     height: 30,
   },
-
-  // Chat View
   chatViewContainer: {
     flex: 1,
     backgroundColor: RedesignColors.bgBase,
@@ -1057,8 +1025,6 @@ export const socialStyles = StyleSheet.create({
   chatSendBtnDisabled: {
     opacity: 0.4,
   },
-
-  // Emoji Picker
   emojiPicker: {
     backgroundColor: '#1A1A24',
     padding: 16,
@@ -1082,8 +1048,6 @@ export const socialStyles = StyleSheet.create({
   emojiText: {
     fontSize: 24,
   },
-
-  // Premium Modal
   premiumModal: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.85)',
@@ -1177,8 +1141,6 @@ export const socialStyles = StyleSheet.create({
     color: '#666',
     fontSize: 14,
   },
-
-  // Request counter
   requestCounter: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1205,8 +1167,6 @@ export const socialStyles = StyleSheet.create({
   requestCounterWarning: {
     backgroundColor: '#FF6B6B',
   },
-
-  // Tab Settings Modal
   tabSettingsModal: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.9)',

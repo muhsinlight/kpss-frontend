@@ -6,18 +6,13 @@ import { Modal, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { usePomodoro } from "../../context/PomodoroContext";
 import { useGamification } from "../../hooks/useGamification";
 import { pomodoroStyles as styles } from "../../styles/pomodoro.styles";
-
 export default function PomodoroScreen() {
     const router = useRouter();
     const { timeLeft, isActive, progress, startTimer, pauseTimer, resetTimer, totalDuration, isLoading } = usePomodoro();
     const { updateProgress } = useGamification();
-
     const [modalVisible, setModalVisible] = useState(false);
     const [customH, setCustomH] = useState('0');
     const [customM, setCustomM] = useState('25');
-
-    if (isLoading) return null;
-
     React.useEffect(() => {
         if (timeLeft === 0 && !isActive) {
             const durationInMinutes = Math.round(totalDuration / 60);
@@ -25,17 +20,16 @@ export default function PomodoroScreen() {
                 updateProgress('STUDY_DURATION', durationInMinutes);
             }
         }
-    }, [timeLeft, isActive]);
-    
+    }, [timeLeft, isActive, totalDuration, updateProgress]);
+
+    if (isLoading) return null;
     const hours = Math.floor(timeLeft / 3600);
     const minutes = Math.floor((timeLeft % 3600) / 60);
     const seconds = timeLeft % 60;
-    
     const toggleTimer = () => {
         if (isActive) pauseTimer();
         else startTimer();
     };
-
     const applyCustom = () => {
         const h = parseInt(customH) || 0;
         const m = parseInt(customM) || 0;
@@ -45,13 +39,10 @@ export default function PomodoroScreen() {
             setModalVisible(false);
         }
     };
-
     const progressPercent = Math.round(progress * 100);
-
     const timeDisplay = hours > 0 
         ? `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
         : `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    
     return (
         <View style={styles.container}>
             <Modal
@@ -99,7 +90,6 @@ export default function PomodoroScreen() {
                     </View>
                 </View>
             </Modal>
-
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="arrow-back" size={24} color="#FFF" />
@@ -111,13 +101,11 @@ export default function PomodoroScreen() {
                     </View>
                 )}
             </View>
-            
             <View style={styles.timerContainer}>
                 <View style={styles.progressRing}>
                     <Text style={styles.timer}>{timeDisplay}</Text>
                     <Text style={styles.progressPercent}>{progressPercent}%</Text>
                 </View>
-                
                 <View style={styles.controls}>
                     <TouchableOpacity onPress={toggleTimer} style={[styles.controlButton, isActive && styles.pauseButton]}>
                         <Ionicons name={isActive ? "pause" : "play"} size={48} color="#FFF" />
@@ -127,7 +115,6 @@ export default function PomodoroScreen() {
                     </TouchableOpacity>
                 </View>
             </View>
-
             {!isActive && (
                 <View style={styles.presetsContainer}>
                     <View style={styles.presetsRow}>

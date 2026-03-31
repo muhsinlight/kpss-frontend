@@ -1,7 +1,6 @@
-
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     FlatList,
@@ -25,12 +24,7 @@ export default function TopicsScreen() {
     const [topics, setTopics] = useState<Topic[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        fetchTopics();
-    }, []);
-
-
-    const fetchTopics = async () => {
+    const fetchTopics = useCallback(async () => {
         try {
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/${lessonId}/topics`, {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -44,9 +38,6 @@ export default function TopicsScreen() {
         } catch (error) {
             console.error('Fetch topics error:', error);
         }
-
-
-        // Fallback data
         setTopics([
             { id: 1, name: `${lessonName} - Giriş` },
             { id: 2, name: `${lessonName} - Temel Kavramlar` },
@@ -54,8 +45,11 @@ export default function TopicsScreen() {
             { id: 4, name: 'Genel Tekrar' }
         ]);
         setIsLoading(false);
-    };
+    }, [token, lessonId, lessonName]);
 
+    useEffect(() => {
+        fetchTopics();
+    }, [fetchTopics]);
 
     const renderTopic = ({ item }: { item: Topic }) => (
         <TouchableOpacity 
@@ -82,7 +76,6 @@ export default function TopicsScreen() {
                 </TouchableOpacity>
                 <Text style={styles.title}>{lessonName || 'Konular'}</Text>
             </View>
-
             {isLoading ? (
                 <View style={styles.centerContent}>
                     <ActivityIndicator size="large" color="#4ECDC4" />

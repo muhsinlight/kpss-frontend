@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { Alert } from 'react-native';
 import { useAuth } from './AuthContext';
 import { storage } from './StorageHelper';
-
 export interface Post {
   id: string;
   userId: string;
@@ -15,7 +14,6 @@ export interface Post {
   isLiked: boolean;
   createdAt: Date;
 }
-
 export interface Comment {
   id: string;
   userId: string;
@@ -23,7 +21,6 @@ export interface Comment {
   text: string;
   createdAt: Date;
 }
-
 export interface Friend {
   id: string;
   username: string;
@@ -31,7 +28,6 @@ export interface Friend {
   isOnline: boolean;
   lastSeen?: Date;
 }
-
 export interface FriendRequest {
   id: string;
   fromUserId: string;
@@ -39,7 +35,6 @@ export interface FriendRequest {
   avatar?: string;
   createdAt: Date;
 }
-
 export interface ChatMessage {
   id: string;
   senderId: string;
@@ -49,7 +44,6 @@ export interface ChatMessage {
   createdAt: Date;
   isRead: boolean;
 }
-
 export interface ChatConversation {
   friendId: string;
   friendName: string;
@@ -58,7 +52,6 @@ export interface ChatConversation {
   lastMessage?: string;
   unreadCount: number;
 }
-
 interface SocialContextType {
   posts: Post[];
   createPost: (content: string, image?: string) => void;
@@ -66,20 +59,17 @@ interface SocialContextType {
   commentOnPost: (postId: string, text: string) => void;
   editPost: (postId: string, newContent: string) => void;
   editComment: (postId: string, commentId: string, newText: string) => void;
-
   friends: Friend[];
   friendRequests: FriendRequest[];
   searchUsers: (query: string) => Friend[];
   sendFriendRequest: (userId: string) => void;
   acceptFriendRequest: (requestId: string) => void;
   rejectFriendRequest: (requestId: string) => void;
-
   conversations: ChatConversation[];
   activeChat: string | null;
   setActiveChat: (friendId: string | null) => void;
   sendChatMessage: (friendId: string, text: string, image?: string) => void;
   getConversation: (friendId: string) => ChatConversation | undefined;
-
   aiRequestCount: number;
   maxFreeRequests: number;
   isAiLimited: boolean;
@@ -89,9 +79,7 @@ interface SocialContextType {
   showUpgradeModal: boolean;
   setShowUpgradeModal: (show: boolean) => void;
 }
-
 const SocialContext = createContext<SocialContextType | null>(null);
-
 export function useSocial() {
   const context = useContext(SocialContext);
   if (!context) {
@@ -99,7 +87,6 @@ export function useSocial() {
   }
   return context;
 }
-
 const DEMO_USERS: Friend[] = [
   { id: 'u1', username: 'AhmetYılmaz', isOnline: true },
   { id: 'u2', username: 'AyşeDemir', isOnline: true },
@@ -110,7 +97,6 @@ const DEMO_USERS: Friend[] = [
   { id: 'u7', username: 'EmreKurt', isOnline: false, lastSeen: new Date(Date.now() - 1800000) },
   { id: 'u8', username: 'SedaCan', isOnline: true },
 ];
-
 const DEMO_POSTS: Post[] = [
   {
     id: 'p1',
@@ -183,10 +169,8 @@ const DEMO_POSTS: Post[] = [
     createdAt: new Date(Date.now() - 36000000),
   },
 ];
-
 export function SocialProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
-
   const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
   const [friends, setFriends] = useState<Friend[]>([
     DEMO_USERS[0], DEMO_USERS[1], DEMO_USERS[3],
@@ -195,17 +179,14 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     { id: 'fr1', fromUserId: 'u5', fromUsername: 'AliYıldız', createdAt: new Date() },
     { id: 'fr2', fromUserId: 'u7', fromUsername: 'EmreKurt', createdAt: new Date(Date.now() - 86400000) },
   ]);
-
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [activeChat, setActiveChat] = useState<string | null>(null);
-
   const [aiRequestCount, setAiRequestCount] = useState(0);
   const [lastAiMessageTime, setLastAiMessageTime] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const maxFreeRequests = 10;
   const isAiLimited = aiRequestCount >= maxFreeRequests;
-
   useEffect(() => {
     const loadPersistedData = async () => {
       try {
@@ -215,7 +196,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
           storage.getData('social_conversations'),
           storage.getData(user ? `ai_count_${user.id}` : 'ai_count')
         ]);
-
         if (savedPosts) setPosts(savedPosts);
         if (savedFriends) setFriends(savedFriends);
         if (savedConvos) setConversations(savedConvos);
@@ -226,30 +206,24 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       }
     };
-
     loadPersistedData();
   }, [user]);
-
   useEffect(() => {
     if (isLoading) return;
     storage.saveData('social_posts', posts);
   }, [posts, isLoading]);
-
   useEffect(() => {
     if (isLoading) return;
     storage.saveData('social_friends', friends);
   }, [friends, isLoading]);
-
   useEffect(() => {
     if (isLoading) return;
     storage.saveData('social_conversations', conversations);
   }, [conversations, isLoading]);
-
   useEffect(() => {
     if (isLoading) return;
     storage.saveData(user ? `ai_count_${user.id}` : 'ai_count', aiRequestCount);
   }, [aiRequestCount, user, isLoading]);
-
   const createPost = useCallback((content: string, image?: string) => {
     const BAD_WORDS = ['küfür', 'aptal', 'salak', 'mal', 'gerizekalı', 'amk', 'lan'];
     let censoredContent = content;
@@ -257,7 +231,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
         const regex = new RegExp(`\\b${word}\\b`, 'gi');
         censoredContent = censoredContent.replace(regex, '*'.repeat(word.length));
     });
-
     const newPost: Post = {
       id: `p${Date.now()}`,
       userId: user?.id || 'me',
@@ -271,7 +244,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     };
     setPosts(prev => [newPost, ...prev]);
   }, [user]);
-
   const likePost = useCallback((postId: string) => {
     setPosts(prev => prev.map(p => {
       if (p.id === postId) {
@@ -284,7 +256,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       return p;
     }));
   }, []);
-
   const commentOnPost = useCallback((postId: string, text: string) => {
     const newComment: Comment = {
       id: `c${Date.now()}`,
@@ -300,7 +271,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       return p;
     }));
   }, [user]);
-
   const editPost = useCallback((postId: string, newContent: string) => {
     let censoredContent = newContent;
     const BAD_WORDS = ['küfür', 'aptal', 'salak', 'mal', 'gerizekalı', 'amk', 'lan'];
@@ -310,7 +280,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     });
     setPosts(prev => prev.map(p => p.id === postId ? { ...p, content: censoredContent } : p));
   }, []);
-
   const editComment = useCallback((postId: string, commentId: string, newText: string) => {
     setPosts(prev => prev.map(p => {
       if (p.id === postId) {
@@ -322,7 +291,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       return p;
     }));
   }, []);
-
   const searchUsers = useCallback((query: string) => {
     if (!query.trim()) return [];
     const lowerQuery = query.toLowerCase();
@@ -331,11 +299,9 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       !friends.find(f => f.id === u.id)
     );
   }, [friends]);
-
   const sendFriendRequest = useCallback((userId: string) => {
     Alert.alert('Başarılı', 'Arkadaşlık isteği gönderildi! ✅');
   }, []);
-
   const acceptFriendRequest = useCallback((requestId: string) => {
     const request = friendRequests.find(r => r.id === requestId);
     if (request) {
@@ -346,11 +312,9 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       setFriendRequests(prev => prev.filter(r => r.id !== requestId));
     }
   }, [friendRequests]);
-
   const rejectFriendRequest = useCallback((requestId: string) => {
     setFriendRequests(prev => prev.filter(r => r.id !== requestId));
   }, []);
-
   const sendChatMessage = useCallback((friendId: string, text: string, image?: string) => {
     const newMessage: ChatMessage = {
       id: `m${Date.now()}`,
@@ -360,7 +324,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       createdAt: new Date(),
       isRead: true,
     };
-
     setConversations(prev => {
       const existing = prev.find(c => c.friendId === friendId);
       if (existing) {
@@ -379,7 +342,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
         unreadCount: 0,
       }];
     });
-
     setTimeout(() => {
       const replies = [
         'Harika bir fikir! 🎉',
@@ -405,21 +367,17 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       ));
     }, 2000);
   }, [friends]);
-
   const getConversation = useCallback((friendId: string) => {
     return conversations.find(c => c.friendId === friendId);
   }, [conversations]);
-
   const canSendAiMessage = useCallback(() => {
     if (isAiLimited) {
       setShowUpgradeModal(true);
       return false;
     }
-    
     const now = Date.now();
     const waitTime = 5000;
     const timePassed = now - lastAiMessageTime;
-    
     if (timePassed < waitTime) {
       const remainingSeconds = Math.ceil((waitTime - timePassed) / 1000);
       Alert.alert('Bekleyin', `Lütfen ${remainingSeconds} saniye bekledikten sonra tekrar deneyin.`);
@@ -427,7 +385,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     }
     return true;
   }, [isAiLimited, lastAiMessageTime]);
-
   const incrementAiRequest = useCallback(() => {
     if (aiRequestCount >= maxFreeRequests) {
       setShowUpgradeModal(true);
@@ -437,7 +394,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     setLastAiMessageTime(Date.now());
     return true;
   }, [aiRequestCount, maxFreeRequests]);
-
   return (
     <SocialContext.Provider
       value={{

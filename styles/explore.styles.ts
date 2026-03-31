@@ -127,7 +127,7 @@ export const exploreStyles = StyleSheet.create({
     fontSize: 11,
     marginTop: 2,
   },
-  // Utilities
+
   flex1: {
     flex: 1,
   },

@@ -42,7 +42,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           storage.getData('user'),
           storage.getToken()
         ]);
-        
         if (storedUser && storedToken) {
           setUser(storedUser);
           setToken(storedToken);
@@ -53,23 +52,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       }
     };
-
     loadUser();
   }, []);
 
   useEffect(() => {
     if (isLoading) return;
-
     const inAuthGroup = segments[0] === '(auth)';
     const isAuthenticated = !!user;
 
-    // Redirection logic
     if (!isAuthenticated && !inAuthGroup) {
       router.replace('/(auth)/login');
     } else if (isAuthenticated && inAuthGroup) {
       router.replace('/(tabs)');
     }
-  }, [user, segments, isLoading]);
+  }, [user, segments, isLoading, router]);
 
   const signIn = async (tokenValue: string, userData: User) => {
     try {
@@ -79,7 +75,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ]);
       setToken(tokenValue);
       setUser(userData);
-      // Wait for navigation after state update
       router.replace('/(tabs)');
     } catch (error) {
       console.error('Sign in error', error);

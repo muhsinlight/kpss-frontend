@@ -1,12 +1,6 @@
 import { Dimensions, Platform, StyleSheet } from 'react-native';
 import { RedesignColors } from '../constants/theme';
-
 const { width } = Dimensions.get('window');
-
-/**
- * KPSS App - Redesign UI Design System
- * Focus: Dark Theme, Sleek Cards, Vibrant Accents
- */
 export const homeStyles = StyleSheet.create({
   container: {
     flex: 1,
@@ -17,8 +11,6 @@ export const homeStyles = StyleSheet.create({
     paddingTop: 10,
     paddingBottom: 110,
   },
-  
-  // --- Header ---
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -53,8 +45,6 @@ export const homeStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.07)',
   },
-
-  // --- XP Card ---
   levelCard: {
     backgroundColor: RedesignColors.bgSurface,
     borderRadius: 18,
@@ -97,11 +87,9 @@ export const homeStyles = StyleSheet.create({
   },
   progressFill: {
     height: '100%',
-    backgroundColor: RedesignColors.accent, // We'll use accent for simplicity or LinearGradient if available
+    backgroundColor: RedesignColors.accent, 
     borderRadius: 99,
   },
-
-  // --- Section Titles ---
   sectionTitle: {
     paddingHorizontal: 4,
     fontSize: 17,
@@ -109,8 +97,6 @@ export const homeStyles = StyleSheet.create({
     color: RedesignColors.textPrimary,
     marginBottom: 14,
   },
-
-  // --- Grid Cards ---
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -123,7 +109,7 @@ export const homeStyles = StyleSheet.create({
     aspectRatio: 1.5,
   },
   blobBackground: {
-    display: 'none', // Removed in new design
+    display: 'none', 
   },
   glassContent: {
     flex: 1,
@@ -148,13 +134,11 @@ export const homeStyles = StyleSheet.create({
     color: RedesignColors.textPrimary,
     lineHeight: 17,
   },
-
-  // --- AI Section ---
   aiSection: {
     marginBottom: 20,
   },
   aiCard: {
-    backgroundColor: RedesignColors.bgSurface, // or a gradient
+    backgroundColor: RedesignColors.bgSurface, 
     borderRadius: 18,
     padding: 16,
     paddingHorizontal: 18,
@@ -190,7 +174,7 @@ export const homeStyles = StyleSheet.create({
     marginTop: 2,
   },
   aiButton: {
-    display: 'none', // Changed to whole card click or arrow
+    display: 'none', 
   },
   aiButtonText: {
     display: 'none',
@@ -199,13 +183,9 @@ export const homeStyles = StyleSheet.create({
     fontSize: 18,
     color: RedesignColors.lavender,
   },
-
-  // --- Utils ---
   meshBlob: {
-    display: 'none', // Removed in new design
+    display: 'none', 
   },
-
-  // --- Countdown Card ---
   countdownCard: {
     backgroundColor: RedesignColors.bgSurface,
     borderRadius: 18,
@@ -275,7 +255,6 @@ export const homeStyles = StyleSheet.create({
     color: RedesignColors.textMuted,
     marginBottom: 14,
   },
-
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
@@ -289,8 +268,6 @@ export const homeStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.1)',
   },
-
-  // --- Chat Modal Styles ---
   chatModalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
@@ -533,16 +510,12 @@ export const homeStyles = StyleSheet.create({
     color: RedesignColors.textSecondary,
     fontWeight: '600',
   },
-  
-  // Utility Classes
   flex1: {
     flex: 1,
   },
   countdownSeconds: {
     color: RedesignColors.accent,
   },
-  
-  // New Utilities
   rowHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -558,8 +531,6 @@ export const homeStyles = StyleSheet.create({
   opacity05: {
     opacity: 0.5,
   },
-  
-  // Profile Modal Styles
   profileHeader: {
     alignItems: 'center',
     marginBottom: 25,

@@ -10,7 +10,7 @@ interface LeaderboardTabProps {
 
 export default function LeaderboardTab({ panHandlers }: LeaderboardTabProps) {
   const { user } = useAuth();
-  
+
   return (
     <ScrollView 
         style={styles.leaderboardContainer} 

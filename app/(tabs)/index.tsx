@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Platform,
   ScrollView,
   StatusBar,
   Text,
@@ -12,7 +11,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RedesignColors } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
-import { useSocial } from '../../context/SocialContext';
 import { useGamification } from '../../hooks/useGamification';
 import { homeStyles as styles } from '../../styles/home.styles';
 
@@ -20,17 +18,17 @@ import AiAssistantModal from '../../components/home/AiAssistantModal';
 import FeatureGrid from '../../components/home/FeatureGrid';
 import ProfileModal from '../../components/home/ProfileModal';
 
+const KPSS_DATE = new Date('2026-06-27T09:00:00');
+
 export default function HomeScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { userStats } = useGamification();
-  const { posts, conversations } = useSocial(); 
-  
+
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [chatModalVisible, setChatModalVisible] = useState(false);
 
-  const KPSS_DATE = new Date('2026-06-27T09:00:00');
-  const calcCountdown = () => {
+  const calcCountdown = useCallback(() => {
     const now = new Date();
     const diff = KPSS_DATE.getTime() - now.getTime();
     if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -40,20 +38,19 @@ export default function HomeScreen() {
       minutes: Math.floor((diff / (1000 * 60)) % 60),
       seconds: Math.floor((diff / 1000) % 60),
     };
-  };
+  }, []);
 
   const [countdown, setCountdown] = useState(calcCountdown());
+
   useEffect(() => {
     const timer = setInterval(() => setCountdown(calcCountdown()), 1000);
     return () => clearInterval(timer);
-  }, []);
-
-  const totalUnread = (conversations || []).reduce((sum: number, c: any) => sum + (c.unreadCount || 0), 0);
+  }, [calcCountdown]);
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
-      
+
       <ScrollView 
         style={{ flex: 1 }} 
         contentContainerStyle={styles.scrollContent} 
@@ -93,7 +90,7 @@ export default function HomeScreen() {
               <Ionicons name="time" size={18} color={RedesignColors.teal} />
             </View>
             <View>
-              <Text style={styles.countdownLabel}>KPSS 2026'ya Kalan Süre</Text>
+              <Text style={styles.countdownLabel}>KPSS 2026&apos;ya Kalan Süre</Text>
               <Text style={styles.countdownDate}>27 Haziran 2026</Text>
             </View>
           </View>

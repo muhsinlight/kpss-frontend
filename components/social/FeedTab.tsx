@@ -159,7 +159,7 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
                         </TouchableOpacity>
                     )}
                 </View>
-                
+
                 {editingCommentId === comment.id ? (
                    <View style={styles.mt10}>
                       <TextInput 
@@ -265,7 +265,7 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
             <Ionicons name="image-outline" size={20} color="#4ECDC4" />
           </TouchableOpacity>
         </TouchableOpacity>
-        
+
         {filteredPosts.length > 0 ? (
           filteredPosts.map(post => renderPostCard(post))
         ) : (

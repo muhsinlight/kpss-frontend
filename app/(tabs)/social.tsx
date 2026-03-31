@@ -92,7 +92,7 @@ export default function SocialScreen() {
           <View style={styles.tabSettingsContent}>
             <Text style={styles.tabSettingsTitle}>Sekme Düzeni</Text>
             <Text style={styles.tabSettingsSubtitle}>Sıralamayı değiştirmek için okları kullanın</Text>
-            
+
             <View style={styles.tabSettingsList}>
               {tabOrder.map((tab, index) => (
                 <View key={tab} style={styles.tabSettingsItem}>
