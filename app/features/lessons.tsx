@@ -62,65 +62,31 @@ export default function LessonsScreen() {
 
     const renderLesson = ({ item }: { item: Lesson }) => (
         <TouchableOpacity 
-            style={{
-                backgroundColor: '#1E1E24',
-                borderRadius: 20,
-                padding: 20,
-                marginBottom: 15,
-                width: '48%',
-                aspectRatio: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-                borderWidth: 1,
-                borderColor: '#2A2A35',
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.3,
-                shadowRadius: 8,
-                elevation: 5,
-            }}
+            style={styles.lessonCard}
             onPress={() => router.push({
                 pathname: '/features/topics',
                 params: { lessonId: item.id, lessonName: item.displayName }
             })}
         >
-            <View style={{ 
-                width: 50, 
-                height: 50, 
-                borderRadius: 25, 
-                backgroundColor: 'rgba(108, 99, 255, 0.15)', 
-                justifyContent: 'center', 
-                alignItems: 'center',
-                marginBottom: 12
-            }}>
+            <View style={styles.lessonIconWrap}>
                 <Ionicons name="book" size={24} color="#6C63FF" />
             </View>
-            <Text style={{ 
-                color: '#FFF', 
-                fontSize: 16, 
-                fontWeight: '800', 
-                textAlign: 'center',
-                marginBottom: 4 
-            }}>{item.displayName}</Text>
-            <Text style={{ 
-                color: '#888', 
-                fontSize: 12, 
-                fontWeight: '600' 
-            }}>{item.questionCount} Soru</Text>
+            <Text style={styles.lessonName}>{item.displayName}</Text>
+            <Text style={styles.lessonStats}>{item.questionCount} Soru</Text>
         </TouchableOpacity>
     );
 
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={{ padding: 8 }}>
+                <TouchableOpacity onPress={() => router.back()} style={styles.p8}>
                     <Ionicons name="arrow-back" size={24} color="#FFF" />
                 </TouchableOpacity>
                 <Text style={styles.title}>Ders Notları</Text>
             </View>
 
             {isLoading ? (
-                <View style={{ flex: 1, justifyContent: 'center' }}>
+                <View style={styles.centerContent}>
                     <ActivityIndicator size="large" color="#6C63FF" />
                 </View>
             ) : (
@@ -129,9 +95,9 @@ export default function LessonsScreen() {
                     renderItem={renderLesson}
                     keyExtractor={(item) => item.id.toString()}
                     numColumns={2}
-                    columnWrapperStyle={{ justifyContent: 'space-between' }}
-                    contentContainerStyle={[styles.content, { paddingBottom: 40 }]}
-                    ListEmptyComponent={<Text style={{ color: '#aaa', textAlign: 'center', marginTop: 20 }}>Ders bulunamadı.</Text>}
+                    columnWrapperStyle={styles.columnWrapper}
+                    contentContainerStyle={styles.content}
+                    ListEmptyComponent={<Text style={styles.emptyTextMargin}>Ders bulunamadı.</Text>}
                 />
             )}
         </SafeAreaView>

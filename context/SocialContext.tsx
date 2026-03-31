@@ -64,6 +64,8 @@ interface SocialContextType {
   createPost: (content: string, image?: string) => void;
   likePost: (postId: string) => void;
   commentOnPost: (postId: string, text: string) => void;
+  editPost: (postId: string, newContent: string) => void;
+  editComment: (postId: string, commentId: string, newText: string) => void;
 
   friends: Friend[];
   friendRequests: FriendRequest[];
@@ -204,7 +206,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   const maxFreeRequests = 10;
   const isAiLimited = aiRequestCount >= maxFreeRequests;
 
-  // Load persisted state on mount
   useEffect(() => {
     const loadPersistedData = async () => {
       try {
@@ -229,7 +230,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     loadPersistedData();
   }, [user]);
 
-  // Persist state whenever it changes
   useEffect(() => {
     if (isLoading) return;
     storage.saveData('social_posts', posts);
@@ -251,11 +251,18 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   }, [aiRequestCount, user, isLoading]);
 
   const createPost = useCallback((content: string, image?: string) => {
+    const BAD_WORDS = ['küfür', 'aptal', 'salak', 'mal', 'gerizekalı', 'amk', 'lan'];
+    let censoredContent = content;
+    BAD_WORDS.forEach(word => {
+        const regex = new RegExp(`\\b${word}\\b`, 'gi');
+        censoredContent = censoredContent.replace(regex, '*'.repeat(word.length));
+    });
+
     const newPost: Post = {
       id: `p${Date.now()}`,
       userId: user?.id || 'me',
       username: user?.username || 'Ben',
-      content,
+      content: censoredContent,
       image,
       likes: 0,
       comments: [],
@@ -293,6 +300,28 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       return p;
     }));
   }, [user]);
+
+  const editPost = useCallback((postId: string, newContent: string) => {
+    let censoredContent = newContent;
+    const BAD_WORDS = ['küfür', 'aptal', 'salak', 'mal', 'gerizekalı', 'amk', 'lan'];
+    BAD_WORDS.forEach(word => {
+        const regex = new RegExp(`\\b${word}\\b`, 'gi');
+        censoredContent = censoredContent.replace(regex, '*'.repeat(word.length));
+    });
+    setPosts(prev => prev.map(p => p.id === postId ? { ...p, content: censoredContent } : p));
+  }, []);
+
+  const editComment = useCallback((postId: string, commentId: string, newText: string) => {
+    setPosts(prev => prev.map(p => {
+      if (p.id === postId) {
+        return {
+          ...p,
+          comments: p.comments.map(c => c.id === commentId ? { ...c, text: newText } : c)
+        };
+      }
+      return p;
+    }));
+  }, []);
 
   const searchUsers = useCallback((query: string) => {
     if (!query.trim()) return [];
@@ -416,6 +445,8 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
         createPost,
         likePost,
         commentOnPost,
+        editPost,
+        editComment,
         friends,
         friendRequests,
         searchUsers,

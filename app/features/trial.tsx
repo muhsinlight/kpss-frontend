@@ -6,6 +6,7 @@ import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } fr
 import { RedesignColors } from "../../constants/theme";
 import { useAuth } from "../../context/AuthContext";
 import { useGamification } from "../../hooks/useGamification";
+import { useSocial } from "../../context/SocialContext";
 import { featureStyles as styles } from "../../styles/feature.styles";
 
 interface Question {
@@ -16,10 +17,76 @@ interface Question {
     correctAnswer: string;
 }
 
+export const parseAndRepair = (rawOptions: any): { key: string, value: string }[] => {
+    const cleanup = (val: any) => {
+        if (val == null) return "";
+        // If an option contains common case study preamble separators, trim it
+        const markers = [". soruları aşağıdaki bilgilere", ". soruyu aşağıdaki bilgilere", "soruları yukarıdaki bilgilere"];
+        let cleaned = String(val);
+        for (const m of markers) {
+            const idx = cleaned.indexOf(m);
+            if (idx !== -1) {
+                const beforeText = cleaned.substring(0, idx);
+                const match = beforeText.match(/(\s+\d+.+)$/);
+                if (match) {
+                    cleaned = beforeText.substring(0, beforeText.length - match[0].length);
+                } else {
+                    cleaned = beforeText;
+                }
+            }
+        }
+        return cleaned.trim();
+    };
+
+    if (Array.isArray(rawOptions)) {
+        return rawOptions.map((o: any) => {
+            if (typeof o === 'object' && o !== null) {
+                const k = o.key !== undefined ? String(o.key) : o.id ? String(o.id) : '';
+                const v = o.value !== undefined ? String(o.value) : o.text !== undefined ? String(o.text) : '';
+                if (k || v) {
+                    return { key: k || v, value: cleanup(v || k) };
+                }
+            }
+            return { key: String(o), value: cleanup(o) };
+        });
+    }
+    
+    if (typeof rawOptions === 'object' && rawOptions !== null) {
+        return Object.entries(rawOptions).map(([key, value]) => ({ key, value: cleanup(String(value)) }));
+    }
+
+    if (typeof rawOptions === 'string') {
+        try {
+            const parsed = JSON.parse(rawOptions);
+            return parseAndRepair(parsed);
+        } catch (e) {
+            const pattern = /([A-E][\)|\s\-])/g;
+            if (pattern.test(rawOptions)) {
+                const parts = rawOptions.split(pattern).filter(p => p !== undefined && p !== "");
+                const result = [];
+                let currentKey = "";
+                for (let p of parts) {
+                    const clean = p.trim();
+                    if (/^[A-E][\)|\s\-]$/.test(clean)) {
+                        currentKey = clean.replace(/[\)|\s\-]/g, "");
+                    } else if (currentKey && clean) {
+                        result.push({ key: currentKey, value: cleanup(clean) });
+                        currentKey = "";
+                    }
+                }
+                if (result.length > 0) return result;
+            }
+            return [{ key: rawOptions.substring(0, 1).toUpperCase(), value: cleanup(rawOptions) }];
+        }
+    }
+    return [];
+};
+
 export default function TrialScreen() {
     const router = useRouter();
     const { token } = useAuth();
     const { updateProgress } = useGamification();
+    const { createPost } = useSocial();
 
     const [questions, setQuestions] = useState<Question[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -91,10 +158,17 @@ export default function TrialScreen() {
         let wrong = 0;
 
         questions.forEach(q => {
-            const userAnswer = answers[q.id.toString()];
-            if (userAnswer === q.correctAnswer) {
+            const userAnswerKey = answers[q.id.toString()];
+            if (!userAnswerKey) return;
+            
+            const optionsList = parseAndRepair(q.options);
+            const userOption = optionsList.find(opt => opt.key === userAnswerKey);
+            
+            const isCorrect = q.correctAnswer === userAnswerKey || q.correctAnswer === userOption?.value;
+            
+            if (isCorrect) {
                 correct++;
-            } else if (userAnswer) {
+            } else {
                 wrong++;
             }
         });
@@ -117,6 +191,12 @@ export default function TrialScreen() {
         } else {
             calculateScore();
         }
+    };
+
+    const handleShareResult = () => {
+        const message = `🎉 ${title} denemesini yeni bitirdim!\nDoğru: ${score.correct} ✅\nYanlış: ${score.wrong} ❌\nBoş: ${score.total - score.correct - score.wrong} ➖\n\n#kpss #deneme #${title.replace(/\s+/g, '').toLowerCase()}`;
+        createPost(message);
+        router.push('/(tabs)/social');
     };
 
     if (isLoading) {
@@ -159,80 +239,24 @@ export default function TrialScreen() {
                                 <Text style={styles.resultLabel}>Boş</Text>
                             </View>
                         </View>
-                        <TouchableOpacity style={styles.retryButton} onPress={() => {
-                            setAnswers({});
-                            setShowResults(false);
-                        }}>
-                            <Text style={styles.retryButtonText}>Tekrar Çöz</Text>
-                        </TouchableOpacity>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
+                            <TouchableOpacity style={[styles.retryButton, { flex: 1 }]} onPress={() => {
+                                setAnswers({});
+                                setShowResults(false);
+                            }}>
+                                <Text style={styles.retryButtonText}>Tekrar Çöz</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={[styles.retryButton, { flex: 1, backgroundColor: '#6C63FF' }]} onPress={handleShareResult}>
+                                <Text style={styles.retryButtonText}>Sonucumu Paylaş</Text>
+                            </TouchableOpacity>
+                        </View>
                     </View>
                 )}
 
                 {questions.map((q, index) => {
                     // Handle options parsing (backend sends object or array)
-                    let optionsList: { key: string, value: string }[] = [];
-                    
-                    const parseAndRepair = (rawOptions: any): { key: string, value: string }[] => {
-                        const cleanup = (val: string) => {
-                            // If an option contains common case study preamble separators, trim it
-                            const markers = [". soruları aşağıdaki bilgilere", ". soruyu aşağıdaki bilgilere", "soruları yukarıdaki bilgilere"];
-                            let cleaned = val;
-                            for (const m of markers) {
-                                const idx = cleaned.indexOf(m);
-                                if (idx !== -1) {
-                                    // Try to find the start of the sentence before the marker
-                                    // Usually "52 - 53" etc.
-                                    const beforeText = cleaned.substring(0, idx);
-                                    const match = beforeText.match(/(\s+\d+.+)$/);
-                                    if (match) {
-                                        cleaned = beforeText.substring(0, beforeText.length - match[0].length);
-                                    } else {
-                                        cleaned = beforeText;
-                                    }
-                                }
-                            }
-                            return cleaned.trim();
-                        };
-
-                        if (Array.isArray(rawOptions)) {
-                            return rawOptions.map(o => ({ key: o, value: cleanup(o) }));
-                        }
-                        
-                        if (typeof rawOptions === 'object' && rawOptions !== null) {
-                            return Object.entries(rawOptions).map(([key, value]) => ({ key, value: cleanup(String(value)) }));
-                        }
-
-                        if (typeof rawOptions === 'string') {
-                            // Try JSON
-                            try {
-                                const parsed = JSON.parse(rawOptions);
-                                return parseAndRepair(parsed);
-                            } catch (e) {
-                                // Not JSON, look for common patterns like "A) text B) text"
-                                const pattern = /([A-E][\)|\s\-])/g;
-                                if (pattern.test(rawOptions)) {
-                                    const parts = rawOptions.split(pattern).filter(p => p !== undefined && p !== "");
-                                    const result = [];
-                                    let currentKey = "";
-                                    
-                                    for (let p of parts) {
-                                        const clean = p.trim();
-                                        if (/^[A-E][\)|\s\-]$/.test(clean)) {
-                                            currentKey = clean.replace(/[\)|\s\-]/g, "");
-                                        } else if (currentKey && clean) {
-                                            result.push({ key: currentKey, value: cleanup(clean) });
-                                            currentKey = "";
-                                        }
-                                    }
-                                    if (result.length > 0) return result;
-                                }
-                                return [{ key: rawOptions.substring(0, 1).toUpperCase(), value: cleanup(rawOptions) }];
-                            }
-                        }
-                        return [];
-                    };
-
-                    optionsList = parseAndRepair(q.options);
+                    // Handle options parsing (backend sends object or array)
+                    let optionsList: { key: string, value: string }[] = parseAndRepair(q.options);
 
                     const userAnswerKey = answers[q.id.toString()];
                     const questionText = q.content || q.question;
@@ -243,9 +267,9 @@ export default function TrialScreen() {
                                 <Text style={styles.questionTitle}>Soru {index + 1}</Text>
                                 {showResults && (
                                     <Ionicons 
-                                        name={userAnswerKey === q.correctAnswer ? "checkmark-circle" : "close-circle"} 
+                                        name={q.correctAnswer === userAnswerKey || q.correctAnswer === optionsList.find(opt => opt.key === userAnswerKey)?.value ? "checkmark-circle" : "close-circle"} 
                                         size={20} 
-                                        color={userAnswerKey === q.correctAnswer ? "#4ECDC4" : "#FF6B6B"} 
+                                        color={q.correctAnswer === userAnswerKey || q.correctAnswer === optionsList.find(opt => opt.key === userAnswerKey)?.value ? "#4ECDC4" : "#FF6B6B"} 
                                     />
                                 )}
                             </View>
@@ -253,7 +277,7 @@ export default function TrialScreen() {
                             <View style={styles.options}>
                                 {optionsList.map((opt, i) => {
                                     const isSelected = userAnswerKey === opt.key;
-                                    const isCorrect = q.correctAnswer === opt.key;
+                                    const isCorrect = q.correctAnswer === opt.key || q.correctAnswer === opt.value;
                                     
                                     let buttonStyle = {};
                                     if (showResults) {

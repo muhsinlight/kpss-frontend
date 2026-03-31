@@ -533,4 +533,79 @@ export const homeStyles = StyleSheet.create({
     color: RedesignColors.textSecondary,
     fontWeight: '600',
   },
+  
+  // Utility Classes
+  flex1: {
+    flex: 1,
+  },
+  countdownSeconds: {
+    color: RedesignColors.accent,
+  },
+  
+  // New Utilities
+  rowHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  attachmentName: {
+    color: RedesignColors.textPrimary,
+    fontSize: 13,
+  },
+  marginTop8: {
+    marginTop: 8,
+  },
+  opacity05: {
+    opacity: 0.5,
+  },
+  
+  // Profile Modal Styles
+  profileHeader: {
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+  profileAvatar: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: RedesignColors.bgElevated,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  profileUsername: {
+    fontSize: 24,
+    fontWeight: '900',
+    color: RedesignColors.textPrimary,
+  },
+  profileStatus: {
+    color: RedesignColors.textSecondary,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  profileLogoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 18,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  profileLogoutIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileLogoutText: {
+    fontSize: 17,
+    color: '#FF6B6B',
+    fontWeight: '800',
+  },
+  closeBtn: {
+    alignSelf: 'flex-end',
+    marginBottom: 15,
+  },
 });

@@ -721,6 +721,217 @@ export const socialStyles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
+  // Edit Post/Comment
+  editContainer: {
+    marginBottom: 14,
+  },
+  editInput: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    color: '#fff',
+    padding: 12,
+    borderRadius: 12,
+    fontSize: 14,
+    minHeight: 80,
+    textAlignVertical: 'top',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  editCommentInput: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    color: '#fff',
+    borderRadius: 8,
+    padding: 8,
+    fontSize: 13,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  editActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 14,
+    marginTop: 10,
+  },
+  editActionsSmall: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 12,
+    marginTop: 6,
+  },
+  cancelText: {
+    color: '#aaa',
+    fontWeight: '500',
+  },
+  saveText: {
+    color: '#6C63FF',
+    fontWeight: 'bold',
+  },
+  cancelTextSmall: {
+    color: '#aaa',
+    fontSize: 12,
+  },
+  saveTextSmall: {
+    color: '#6C63FF',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+
+  // Search & Hashtags
+  feedSearchContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 16,
+    marginTop: 10,
+  },
+  feedSearchInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+  },
+  feedSearchInput: {
+    flex: 1,
+    padding: 12,
+    fontSize: 14,
+    color: '#fff',
+  },
+  hashtagList: {
+    marginTop: 12,
+  },
+  hashtagPill: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.05)',
+  },
+  hashtagText: {
+    fontWeight: '500',
+    fontSize: 13,
+  },
+
+  // Empty State
+  emptyState: {
+    padding: 20,
+    alignItems: 'center',
+  },
+  emptyStateText: {
+    color: '#888',
+  },
+
+  // Image Preview in Create Post
+  imagePreviewContainer: {
+    position: 'relative',
+    margin: 16,
+  },
+  imagePreview: {
+    width: '100%',
+    height: 200,
+    borderRadius: 12,
+  },
+  removeImageBtn: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderRadius: 20,
+    padding: 4,
+  },
+
+  // Layout Helpers
+  flex1: {
+    flex: 1,
+  },
+  rowBetween: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  mt10: {
+    marginTop: 10,
+  },
+  mb14: {
+    marginBottom: 14,
+  },
+  relative: {
+    position: 'relative',
+  },
+  onlineBg: {
+    backgroundColor: '#4ECDC4',
+  },
+  offlineBg: {
+    backgroundColor: '#555',
+  },
+  onlineText: {
+    color: '#4ECDC4',
+  },
+  offlineText: {
+    color: '#555',
+  },
+  sectionLabelPH16: {
+    color: '#6C63FF',
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 10,
+    letterSpacing: 0.5,
+    textTransform: 'uppercase',
+    paddingHorizontal: 16,
+  },
+  chatImage: {
+    width: 180,
+    height: 140,
+    borderRadius: 12,
+    marginBottom: 6,
+  },
+  emptyMessagesContainer: {
+    alignItems: 'center',
+    marginTop: 80,
+  },
+  emptyMessagesText: {
+    color: '#555',
+    fontSize: 16,
+    marginTop: 16,
+  },
+  podiumRankGold: {
+    backgroundColor: '#FFD700',
+  },
+  podiumRankSilver: {
+    backgroundColor: '#C0C0C0',
+  },
+  podiumRankBronze: {
+    backgroundColor: '#CD7F32',
+  },
+  podiumBarGold: {
+    height: 80,
+    backgroundColor: 'rgba(255,215,0,0.15)',
+  },
+  podiumBarSilver: {
+    height: 60,
+    backgroundColor: 'rgba(192,192,192,0.2)',
+  },
+  podiumBarBronze: {
+    height: 45,
+    backgroundColor: 'rgba(205,127,50,0.15)',
+  },
+  podiumNameBold: {
+    fontWeight: 'bold',
+  },
+  winnerBadge: {
+    fontSize: 10,
+    color: '#FFD700',
+    marginBottom: 2,
+    fontWeight: 'bold',
+  },
+  podiumScoreWinner: {
+    fontSize: 18,
+    color: '#FFD700',
+  },
+  h30: {
+    height: 30,
+  },
+
   // Chat View
   chatViewContainer: {
     flex: 1,
