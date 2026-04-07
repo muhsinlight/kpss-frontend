@@ -77,6 +77,15 @@ export const parseAndRepair = (rawOptions: any): { key: string, value: string }[
     return [];
 };
 
+const shuffleArray = (array: any[]) => {
+    const newArr = [...array];
+    for (let i = newArr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+    }
+    return newArr;
+};
+
 export default function TrialScreen() {
     const router = useRouter();
     const { token } = useAuth();
@@ -103,7 +112,7 @@ export default function TrialScreen() {
             { id: 'f10', content: "Türk tarihinin ilk yazılı belgeleri olan Orhun Kitabeleri günümüzde hangi ülke sınırlarındadır?", options: ["Türkiye", "Kazakistan", "Özbekistan", "Moğolistan", "Kırgızistan"], correctAnswer: "Moğolistan" }
         ];
         try {
-            const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/quick`, {
+            const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/quick?cache_bust=${Date.now()}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             if (response.ok) {
@@ -116,17 +125,18 @@ export default function TrialScreen() {
                         return (digitCount / txt.length) < 0.3; 
                     });
                     if (validQuestions.length >= 3) {
-                        setQuestions(validQuestions.slice(0, 10));
+                        const shuffled = shuffleArray(validQuestions);
+                        setQuestions(shuffled.slice(0, 10));
                         if (data.name) setTitle(data.name);
                         setIsLoading(false);
                         return;
                     }
                 }
             }
-            setQuestions(qualityFallback);
+            setQuestions(shuffleArray(qualityFallback));
         } catch (error) {
             console.error('Fetch trial error:', error);
-            setQuestions(qualityFallback);
+            setQuestions(shuffleArray(qualityFallback));
         } finally {
             setIsLoading(false);
         }
@@ -268,7 +278,7 @@ export default function TrialScreen() {
                                             disabled={showResults}
                                         >
                                             <Text style={[styles.optionText, isSelected && { color: RedesignColors.accent, fontWeight: 'bold' }]}>
-                                                {opt.key.length === 1 ? `${opt.key}) ` : ''}{opt.value}
+                                                {opt.key.length === 1 && opt.key !== opt.value ? `${opt.key}) ` : ''}{opt.value}
                                             </Text>
                                         </TouchableOpacity>
                                     );
