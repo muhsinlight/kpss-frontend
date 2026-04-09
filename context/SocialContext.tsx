@@ -197,7 +197,13 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
           storage.getData(user ? `ai_count_${user.id}` : 'ai_count')
         ]);
         if (savedPosts) setPosts(savedPosts);
-        if (savedFriends) setFriends(savedFriends);
+        if (savedFriends) {
+          // Deduplicate just in case
+          const uniqueFriends = savedFriends.filter((f: Friend, index: number, self: Friend[]) =>
+            index === self.findIndex((t) => t.id === f.id)
+          );
+          setFriends(uniqueFriends);
+        }
         if (savedConvos) setConversations(savedConvos);
         if (savedAiCount) setAiRequestCount(savedAiCount);
       } catch (error) {
@@ -307,7 +313,10 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     if (request) {
       const newFriend = DEMO_USERS.find(u => u.id === request.fromUserId);
       if (newFriend) {
-        setFriends(prev => [...prev, newFriend]);
+        setFriends(prev => {
+          if (prev.some(f => f.id === newFriend.id)) return prev;
+          return [...prev, newFriend];
+        });
       }
       setFriendRequests(prev => prev.filter(r => r.id !== requestId));
     }

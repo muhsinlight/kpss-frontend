@@ -132,6 +132,38 @@ export default function HomeScreen() {
             <Text style={styles.aiArrow}>›</Text>
           </View>
         </TouchableOpacity>
+
+        <View style={styles.motivationSection}>
+          <View style={styles.motivationCard}>
+            <View style={styles.motivationGradient} />
+            <Text style={styles.motivationQuote}>
+              &quot;Zorluklar, başarının değerini artıran süslerdir.&quot;
+            </Text>
+            <Text style={styles.motivationAuthor}>— Mevlana</Text>
+          </View>
+
+          <View style={styles.tipRow}>
+            <View style={styles.tipCard}>
+              <View style={styles.tipHeader}>
+                <Ionicons name="bulb" size={16} color={RedesignColors.teal} />
+                <Text style={styles.tipTitle}>Günün İpucu</Text>
+              </View>
+              <Text style={styles.tipText}>
+                Pomodoro tekniği ile 25 dk odaklanıp 5 dk mola vermeyi dene.
+              </Text>
+            </View>
+            
+            <View style={styles.tipCard}>
+              <View style={styles.tipHeader}>
+                <Ionicons name="stats-chart" size={16} color={RedesignColors.teal} />
+                <Text style={styles.tipTitle}>Hızlı Özet</Text>
+              </View>
+              <Text style={styles.tipText}>
+                Bugün {userStats.xp} XP topladın. Hedefine çok yakınsın!
+              </Text>
+            </View>
+          </View>
+        </View>
       </ScrollView>
 
       <AiAssistantModal visible={chatModalVisible} onClose={() => setChatModalVisible(false)} />
