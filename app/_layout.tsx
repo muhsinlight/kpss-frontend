@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { AuthProvider, useAuth } from "../context/AuthContext";
 import { PomodoroProvider } from "../context/PomodoroContext";
+import { ProfileProvider } from "../context/ProfileContext";
 import { SocialProvider } from "../context/SocialContext";
 import { ThemeProvider } from "../context/ThemeContext";
 
@@ -46,9 +47,11 @@ export default function RootLayout() {
     <ThemeProvider>
       <AuthProvider>
         <PomodoroProvider>
-          <SocialProvider>
-            <RootLayoutContent />
-          </SocialProvider>
+          <ProfileProvider>
+            <SocialProvider>
+              <RootLayoutContent />
+            </SocialProvider>
+          </ProfileProvider>
         </PomodoroProvider>
       </AuthProvider>
     </ThemeProvider>
