@@ -2,17 +2,8 @@ import * as Haptics from 'expo-haptics';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Alert, AppState, AppStateStatus } from 'react-native';
 import { storage } from './StorageHelper';
+import { PomodoroContextType } from '../types/pomodoro.types';
 
-interface PomodoroContextType {
-  timeLeft: number;
-  isActive: boolean;
-  totalDuration: number;
-  startTimer: () => void;
-  pauseTimer: () => void;
-  resetTimer: (duration?: number) => void;
-  progress: number; 
-  isLoading: boolean;
-}
 
 const PomodoroContext = createContext<PomodoroContextType | null>(null);
 

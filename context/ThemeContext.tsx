@@ -1,11 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-type Theme = 'light' | 'dark';
-interface ThemeContextType {
-  theme: Theme;
-  toggleTheme: () => void;
-  isDark: boolean;
-}
+import { Theme, ThemeContextType } from '../types/theme.types';
 const ThemeContext = createContext<ThemeContextType | null>(null);
 export function useAppTheme() {
   const context = useContext(ThemeContext);

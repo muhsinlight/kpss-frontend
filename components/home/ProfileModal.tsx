@@ -30,12 +30,10 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
       <View style={styles.overlay}>
         <TouchableOpacity style={styles.backdrop} onPress={onClose} />
         <View style={styles.card}>
-          {/* Close */}
           <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
             <Ionicons name="close-circle" size={28} color={RedesignColors.textMuted} />
           </TouchableOpacity>
 
-          {/* Avatar + Name */}
           <View style={styles.header}>
             <View style={styles.avatarWrap}>
               <Text style={styles.avatarEmoji}>{profile.avatarEmoji}</Text>
@@ -49,7 +47,6 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
             )}
           </View>
 
-          {/* Level bar */}
           <View style={styles.levelRow}>
             <View style={styles.levelBadge}>
               <Text style={styles.levelBadgeNum}>{userStats.level}</Text>
@@ -65,7 +62,6 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
             </View>
           </View>
 
-          {/* Quick stats */}
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <Text style={[styles.statVal, { color: RedesignColors.accent }]}>{profile.studyStreak}</Text>
@@ -83,7 +79,6 @@ export default function ProfileModal({ visible, onClose }: ProfileModalProps) {
             </View>
           </View>
 
-          {/* Actions */}
           <TouchableOpacity style={styles.profileBtn} onPress={handleGoToProfile}>
             <Ionicons name="person-circle-outline" size={18} color={RedesignColors.accent} />
             <Text style={styles.profileBtnText}>Profili Görüntüle</Text>

@@ -1,48 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { ProfileContextType, UserProfile } from '../types/profile.types';
 import { useAuth } from './AuthContext';
 import { storage } from './StorageHelper';
-
-export type ExamTarget =
-  | 'KPSS_A'
-  | 'KPSS_B'
-  | 'EKPSS'
-  | 'ALES'
-  | 'YDS'
-  | 'DGS'
-  | 'KPSS_LISANS'
-  | 'OTHER';
-
-export const EXAM_LABELS: Record<ExamTarget, string> = {
-  KPSS_A: 'KPSS A Grubu',
-  KPSS_B: 'KPSS B Grubu',
-  EKPSS: 'EKPSS',
-  ALES: 'ALES',
-  YDS: 'YDS / YÖKDİL',
-  DGS: 'DGS',
-  KPSS_LISANS: 'KPSS Lisans',
-  OTHER: 'Diğer',
-};
-
-export const AVATAR_OPTIONS = [
-  '🦁', '🐺', '🦊', '🐻', '🐼', '🦄', '🐯', '🦅',
-  '🎓', '📚', '🏆', '⚡', '🔥', '🌟', '💪', '🧠',
-];
-
-export interface UserProfile {
-  bio: string;
-  avatarEmoji: string;
-  examTarget: ExamTarget | null;
-  targetScore: string;
-  studyHoursPerDay: string;
-  city: string;
-  occupation: string;
-  joinedAt: string; // ISO date string
-  studyStreak: number;
-  totalStudyMinutes: number;
-  totalQuestionsAnswered: number;
-  medals: string[];
-}
-
+export { AVATAR_OPTIONS, EXAM_LABELS } from '../constants/examTargets';
+export type { ExamTarget } from '../constants/examTargets';
 const DEFAULT_PROFILE: UserProfile = {
   bio: '',
   avatarEmoji: '🎓',
@@ -57,12 +18,6 @@ const DEFAULT_PROFILE: UserProfile = {
   totalQuestionsAnswered: 0,
   medals: [],
 };
-
-interface ProfileContextType {
-  profile: UserProfile;
-  updateProfile: (updates: Partial<UserProfile>) => Promise<void>;
-  isLoading: boolean;
-}
 
 const ProfileContext = createContext<ProfileContextType | null>(null);
 

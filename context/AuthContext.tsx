@@ -1,22 +1,8 @@
 import { useRouter, useSegments } from 'expo-router';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { storage } from './StorageHelper';
+import { User, AuthContextType } from '../types/auth.types';
 
-interface User {
-  id: string;
-  username: string;
-  level?: number;
-  xp?: number;
-  rewardPoints?: number;
-}
-
-interface AuthContextType {
-  signIn: (token: string, user: User) => void;
-  signOut: () => void;
-  user: User | null;
-  token: string | null;
-  isLoading: boolean;
-}
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
