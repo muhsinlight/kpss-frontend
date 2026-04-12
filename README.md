@@ -1,50 +1,67 @@
-# Welcome to your Expo app 👋
+# KPSS Focus: Yapay Zeka Destekli Sınav Hazırlık Platformu
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+KPSS Focus, adayların sınav sürecini daha verimli, planlı ve sosyal bir şekilde yönetmelerini sağlayan, **Expo** ve **React Native** ile geliştirilmiş yeni nesil bir mobil platformdur.
 
-## Get started
+## Öne Çıkan Özellikler
 
-1. Install dependencies
+### Hızlandırılmış Deneme Sınavları
+- **Dinamik Soru Havuzu:** Her girişte yenilenen ve karıştırılan (shuffled) soru setleri.
+- **Anlık Analiz:** Doğru/Yanlış sayıları ve başarı oranı hesaplama.
+- **Paylaşım:** Sınav sonuçlarını sosyal akışta paylaşarak arkadaşlarınla rekabet et.
 
-   ```bash
-   npm install
-   ```
+### Yapay Zeka Destekli Ders Notları
+- **Gemini AI Entegrasyonu:** Müfredata uygun, güncel ve özetlenmiş ders notları.
+- **Sesli Dinleme:** Notları sesli okuma (TTS) desteği ile yolda veya dinlenirken öğrenme.
+- **Doğrulanmış İçerik:** AI tarafından taranmış ve doğrulanmış bilgi akışı.
 
-2. Start the app
+### Pomodoro Çalışma Sayacı
+- **Odak Modu:** Dikkat dağıtıcı unsurları engelleyen çalışma periyotları.
+- **Esnek Özelleştirme:** Çalışma ve mola sürelerini kendine göre ayarla.
+- **İstatistik:** Günlük toplam çalışma süreni takip et.
 
-   ```bash
-   npx expo start
-   ```
+### Sosyal Çalışma Alanı
+- **Akış Sistemi:** Diğer adaylarla soru paylaş, yorum yap ve yardımlaş.
+- **Arkadaşlık:** Ders çalışma arkadaşları edin ve özel mesajlaş (Chat).
+- **Censorship & Güvenlik:** İlan edilen kurallara uygun güvenli bir sosyal ortam.
 
-In the output, you'll find options to open the app in a
+### Oyunlaştırma (Gamification)
+- **Hedef Takibi:** Haftalık ve günlük görevlerinle ilerlemeni izle.
+- **Liderlik Tablosu:** En çok çalışan ve başarılı olan adaylar arasında yer al.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Teknoloji Yığını
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **Framework:** Expo (React Native)
+- **State Management:** React Context API
+- **UI:** Custom Glassmorphism & Modern Dark Theme
+- **Backend Entegrasyonu:** REST API & Gemini AI
+- **Depolama:** AsyncStorage (StorageHelper)
 
-## Get a fresh project
+## Başlangıç
 
-When you're ready, run:
+### 1. Gereksinimler
+- Node.js (LTS sürümü önerilir)
+- Expo Go (Mobil cihazda test için)
 
+### 2. Kurulum
 ```bash
-npm run reset-project
+# Bağımlılıkları yükle
+npm install
+
+# Uygulamayı başlat
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 3. Ortam Değişkenleri
+`.env` dosyanızı oluşturun ve API URL'nizi ekleyin:
+```env
+EXPO_PUBLIC_API_URL=https://api.kpsspod.com
+```
 
-## Learn more
+## Gelecek Planları (Roadmap)
+- [ ] **Offline Mod:** Ders notlarına internet olmadan erişim.
+- [ ] **Video Galeri:** Seçilmiş YouTube ders videolarına hızlı erişim.
+- [ ] **Native TTS:** Mobil cihazlar için yerel sesli okuma desteği.
+- [ ] **Hata Defteri:** Yanlış yapılan soruların otomatik kaydedildiği özel bir bölüm.
 
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+*KPSS Focus ile başarıya odaklan!*
