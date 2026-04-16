@@ -12,6 +12,9 @@ export interface Question {
   question?: string;
   options: any;
   correctAnswer: string;
+  lesson?: string;
+  year?: string;
+  category?: string;
 }
 
 interface QuestionCardProps {
@@ -39,28 +42,38 @@ export default function QuestionCard({
   return (
     <View style={styles.card}>
       <View style={styles.questionHeader}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={styles.questionTitle}>Soru {index + 1}</Text>
-        </View>
-        {showResults && (
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {!isUserCorrect && onAskAi && (
-                <TouchableOpacity 
-                    style={{ marginRight: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(108, 99, 255, 0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }}
-                    onPress={() => onAskAi(q)}
-                >
-                    <Ionicons name="sparkles" size={14} color="#6C63FF" style={{ marginRight: 4 }} />
-                    <Text style={{ color: '#6C63FF', fontSize: 12, fontWeight: '700' }}>AI'ya Sor</Text>
-                </TouchableOpacity>
+            {q.lesson && (
+              <View style={{ backgroundColor: 'rgba(108, 99, 255, 0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
+                <Text style={{ color: '#6C63FF', fontSize: 10, fontWeight: 'bold' }}>{q.lesson.toUpperCase()}</Text>
+              </View>
             )}
+            {q.year && (
+              <Text style={{ color: '#666', fontSize: 10 }}>{q.year}</Text>
+            )}
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {showResults ? (
             <Ionicons
                 name={isUserCorrect ? 'checkmark-circle' : 'close-circle'}
                 size={20}
                 color={isUserCorrect ? '#4ECDC4' : '#FF6B6B'}
             />
-          </View>
-        )}
+          ) : q.category ? (
+            <Text style={{ color: '#555', fontSize: 10, fontStyle: 'italic' }}>{q.category}</Text>
+          ) : null}
+        </View>
       </View>
+      {showResults && !isUserCorrect && onAskAi && (
+        <TouchableOpacity 
+            style={{ marginBottom: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(108, 99, 255, 0.1)', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 }}
+            onPress={() => onAskAi(q)}
+        >
+            <Ionicons name="sparkles" size={14} color="#6C63FF" style={{ marginRight: 6 }} />
+            <Text style={{ color: '#6C63FF', fontSize: 12, fontWeight: '700' }}>Bu soruyu AI ile çöz</Text>
+        </TouchableOpacity>
+      )}
       {/* Question Text with KaTeX */}
       <MathText content={questionText} style={styles.questionText} />
       <View style={styles.options}>

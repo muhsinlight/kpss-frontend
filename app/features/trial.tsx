@@ -57,7 +57,7 @@ export default function TrialScreen() {
 
                     if (validQuestions.length > 0) {
                         const shuffled = shuffleArray<Question>(validQuestions as Question[]);
-                        setQuestions(shuffled.slice(0, 10));
+                        setQuestions(shuffled.slice(0, 20));
                         if (data.name) setTitle(data.name);
                         setIsLoading(false);
                         return;
