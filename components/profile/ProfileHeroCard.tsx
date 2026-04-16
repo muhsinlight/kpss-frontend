@@ -13,6 +13,8 @@ interface ProfileHeroCardProps {
   editBio: string;
   onEditBioChange: (text: string) => void;
   onAvatarPress: () => void;
+  childCode?: string;
+  role?: string;
 }
 
 export default function ProfileHeroCard({
@@ -24,6 +26,8 @@ export default function ProfileHeroCard({
   editBio,
   onEditBioChange,
   onAvatarPress,
+  role,
+  childCode,
 }: ProfileHeroCardProps) {
   return (
     <View style={styles.heroCard}>
@@ -60,7 +64,25 @@ export default function ProfileHeroCard({
       <View style={styles.joinRow}>
         <Ionicons name="calendar-outline" size={13} color={RedesignColors.textMuted} />
         <Text style={styles.joinText}>Katılım: {joinedStr}</Text>
+        <Text style={[styles.joinText, { marginLeft: 10, color: RedesignColors.accent }]}>
+          • {role === 'ADMIN' ? 'Yönetici' : role === 'PARENT' ? 'Ebeveyn' : 'Öğrenci'}
+        </Text>
       </View>
+
+      {role === 'MEMBER' && childCode && (
+        <View style={{ 
+          marginTop: 15, 
+          padding: 10, 
+          backgroundColor: 'rgba(255,140,66,0.1)', 
+          borderRadius: 8,
+          borderWidth: 1,
+          borderColor: 'rgba(255,140,66,0.2)',
+          alignItems: 'center'
+        }}>
+          <Text style={{ color: RedesignColors.textMuted, fontSize: 11, marginBottom: 2 }}>Veli Takip Kodu</Text>
+          <Text style={{ color: RedesignColors.accent, fontWeight: '900', fontSize: 18, letterSpacing: 2 }}>{childCode}</Text>
+        </View>
+      )}
     </View>
   );
 }

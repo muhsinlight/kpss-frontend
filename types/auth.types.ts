@@ -4,11 +4,14 @@ export interface User {
   level?: number;
   xp?: number;
   rewardPoints?: number;
+  role: 'ADMIN' | 'MEMBER' | 'PARENT';
+  childCode?: string;
 }
 
 export interface AuthContextType {
   signIn: (token: string, user: User) => void;
   signOut: () => void;
+  refreshUser: () => Promise<void>;
   user: User | null;
   token: string | null;
   isLoading: boolean;

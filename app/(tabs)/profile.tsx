@@ -18,9 +18,13 @@ import ProfileInfoSection from '../../components/profile/ProfileInfoSection';
 import ProfileMedals from '../../components/profile/ProfileMedals';
 
 export default function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, refreshUser } = useAuth();
   const { profile, updateProfile } = useProfile();
   const { userStats, goals } = useGamification();
+
+  React.useEffect(() => {
+    refreshUser();
+  }, []);
 
   const [editMode, setEditMode] = useState(false);
   const [avatarModal, setAvatarModal] = useState(false);
@@ -99,6 +103,8 @@ export default function ProfileScreen() {
           editBio={editBio}
           onEditBioChange={setEditBio}
           onAvatarPress={() => setAvatarModal(true)}
+          role={user?.role}
+          childCode={user?.childCode}
         />
 
         <ProfileLevelCard
@@ -137,6 +143,16 @@ export default function ProfileScreen() {
         />
 
         <ProfileMedals earnedMedals={profile.medals} />
+
+        {user?.role === 'PARENT' && (
+          <TouchableOpacity 
+            style={[styles.signOutBtn, { backgroundColor: 'rgba(78, 205, 196, 0.08)', borderColor: 'rgba(78, 205, 196, 0.2)', marginBottom: 0 }]} 
+            onPress={() => router.push('/features/parent-shield')}
+          >
+            <Ionicons name="shield-checkmark-outline" size={20} color="#4ECDC4" />
+            <Text style={[styles.signOutText, { color: '#4ECDC4' }]}>Veli Paneli</Text>
+          </TouchableOpacity>
+        )}
 
         <TouchableOpacity style={styles.signOutBtn} onPress={signOut} activeOpacity={0.85}>
           <Ionicons name="log-out-outline" size={20} color="#FF6B6B" />

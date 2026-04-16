@@ -78,11 +78,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const refreshUser = async () => {
+    if (!token) return;
+    try {
+      const API_URL = process.env.EXPO_PUBLIC_API_URL;
+      const response = await fetch(`${API_URL}/users/me`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const result = await response.json();
+      if (response.ok && result.status === 'success') {
+        const userData = result.data;
+        setUser(userData);
+        await storage.saveData('user', userData);
+      }
+    } catch (error) {
+      console.error('Refresh user error', error);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
         signIn,
         signOut,
+        refreshUser,
         user,
         token,
         isLoading,

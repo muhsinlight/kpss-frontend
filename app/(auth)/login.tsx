@@ -27,7 +27,7 @@ export default function Login() {
       });
       const result = await response.json();
       if (response.ok && result.status !== 'error') {
-         await signIn(result.data.access_token, { username, id: result.data.user?.id || 'unknown' } as any);
+         await signIn(result.data.access_token, result.data.user);
          return;
       }
       throw new Error(result.message || 'Sunucu hatası');
