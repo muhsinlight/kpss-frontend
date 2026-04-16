@@ -14,7 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useGamification } from '../../hooks/useGamification';
 import { homeStyles as styles } from '../../styles/home.styles';
 
-import AiAssistantModal from '../../components/home/AiAssistantModal';
+
 import FeatureGrid from '../../components/home/FeatureGrid';
 import ProfileModal from '../../components/home/ProfileModal';
 
@@ -26,7 +26,6 @@ export default function HomeScreen() {
   const { userStats } = useGamification();
 
   const [profileModalVisible, setProfileModalVisible] = useState(false);
-  const [chatModalVisible, setChatModalVisible] = useState(false);
 
   const calcCountdown = useCallback(() => {
     const now = new Date();
@@ -120,18 +119,7 @@ export default function HomeScreen() {
         <Text style={styles.sectionTitle}>Senin Keşif Yolun</Text>
         <FeatureGrid />
 
-        <TouchableOpacity style={styles.aiSection} onPress={() => setChatModalVisible(true)} activeOpacity={0.8}>
-          <View style={styles.aiCard}>
-            <View style={styles.aiIllustration}>
-               <Ionicons name="sparkles" size={20} color="#fff" />
-            </View>
-            <View style={styles.aiContent}>
-               <Text style={styles.aiTitle}>Yapay Zeka Asistanı</Text>
-               <Text style={styles.aiSubtitle}>Hemen danış ve sor →</Text>
-            </View>
-            <Text style={styles.aiArrow}>›</Text>
-          </View>
-        </TouchableOpacity>
+<View style={{ height: 20 }} />
 
         <View style={styles.motivationSection}>
           <View style={styles.motivationCard}>
@@ -166,7 +154,6 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
-      <AiAssistantModal visible={chatModalVisible} onClose={() => setChatModalVisible(false)} />
       <ProfileModal visible={profileModalVisible} onClose={() => setProfileModalVisible(false)} />
     </SafeAreaView>
   );

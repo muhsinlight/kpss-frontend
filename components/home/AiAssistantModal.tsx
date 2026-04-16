@@ -33,21 +33,41 @@ interface Message {
 interface AiAssistantModalProps {
   visible: boolean;
   onClose: () => void;
+  initialQuestion?: string;
 }
 
-export default function AiAssistantModal({ visible, onClose }: AiAssistantModalProps) {
+export default function AiAssistantModal({ visible, onClose, initialQuestion }: AiAssistantModalProps) {
   const { token, signOut } = useAuth();
   const { canSendAiMessage, incrementAiRequest } = useSocial();
 
   const [messages, setMessages] = useState<Message[]>([
-    { text: "Merhaba! Ben KPSS Asistanın. Sınav süreci, ders çalışma planı veya konularla ilgili ne sormak istersin?", sender: 'bot' }
+    { text: "Merhaba! Ben KPSS Soru Çözücü. Çözemediğin soruları bana gönderebilirsin, senin için adım adım açıklayabilirim.", sender: 'bot' }
   ]);
   const [inputText, setInputText] = useState('');
   const [selectedAttachment, setSelectedAttachment] = useState<Message['attachment'] | null>(null);
   const [attachmentModalVisible, setAttachmentModalVisible] = useState(false);
   const [pendingPickerType, setPendingPickerType] = useState<'image' | 'file' | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasSentInitial, setHasSentInitial] = useState(false);
   const chatScrollViewRef = useRef<ScrollView>(null);
+
+  React.useEffect(() => {
+    if (visible && initialQuestion && !hasSentInitial) {
+      setHasSentInitial(true);
+      handleInitialQuestion(initialQuestion);
+    } else if (!visible) {
+      setHasSentInitial(false);
+    }
+  }, [visible, initialQuestion, hasSentInitial]);
+
+  const handleInitialQuestion = async (qText: string) => {
+    // Biraz gecikmeli gönderelim ki modal açılsın
+    setTimeout(() => {
+        setMessages(prev => [...prev, { text: qText, sender: 'user' }]);
+        processSendMessage(qText, null);
+    }, 500);
+  };
+
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -90,6 +110,15 @@ export default function AiAssistantModal({ visible, onClose }: AiAssistantModalP
 
   const sendMessage = async () => {
     if (!inputText.trim() && !selectedAttachment || isLoading) return;
+    const userMessage = inputText.trim();
+    const attachment = selectedAttachment;
+    setInputText('');
+    setSelectedAttachment(null);
+    setMessages(prev => [...prev, { text: userMessage, sender: 'user', attachment: attachment || undefined }]);
+    await processSendMessage(userMessage, attachment);
+  };
+
+  const processSendMessage = async (userMessage: string, attachment: Message['attachment'] | null) => {
     if (!canSendAiMessage()) {
       Alert.alert("Sınır", "Ücretsiz günlük soru hakkınız dolmuştur.");
       return;
@@ -101,12 +130,6 @@ export default function AiAssistantModal({ visible, onClose }: AiAssistantModalP
       return;
     }
 
-    const userMessage = inputText.trim();
-    const attachment = selectedAttachment;
-
-    setInputText('');
-    setSelectedAttachment(null);
-    setMessages(prev => [...prev, { text: userMessage, sender: 'user', attachment: attachment || undefined }]);
     setIsLoading(true);
 
     try {
@@ -161,7 +184,7 @@ export default function AiAssistantModal({ visible, onClose }: AiAssistantModalP
           <View style={styles.chatHeader}>
             <View style={styles.rowHeader}>
               <Ionicons name="sparkles" size={24} color={RedesignColors.lavender} />
-              <Text style={styles.chatHeaderTitle}>Yapay Zeka Asistanı</Text>
+              <Text style={styles.chatHeaderTitle}>KPSS Soru Çözücü</Text>
             </View>
             <TouchableOpacity onPress={onClose}>
               <Ionicons name="close-circle" size={32} color={RedesignColors.textMuted} />
@@ -216,7 +239,7 @@ export default function AiAssistantModal({ visible, onClose }: AiAssistantModalP
               </TouchableOpacity>
               <TextInput
                 style={styles.textInput}
-                placeholder="Asistanına sor veya dosya paylaş..."
+                placeholder="Çözemediğin yerleri sor..."
                 placeholderTextColor={RedesignColors.textMuted}
                 value={inputText}
                 onChangeText={setInputText}

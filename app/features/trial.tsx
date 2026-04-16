@@ -11,6 +11,7 @@ import { featureStyles as styles } from "../../styles/feature.styles";
 import { parseAndRepair, shuffleArray } from "../../utils/parseOptions";
 import QuestionCard, { Question } from "../../components/trial/QuestionCard";
 import ResultsCard from "../../components/trial/ResultsCard";
+import AiAssistantModal from "../../components/home/AiAssistantModal";
 
 
 export default function TrialScreen() {
@@ -24,6 +25,8 @@ export default function TrialScreen() {
     const [showResults, setShowResults] = useState(false);
     const [score, setScore] = useState({ correct: 0, wrong: 0, total: 0 });
     const [title, setTitle] = useState("Deneme Çöz");
+    const [aiModalVisible, setAiModalVisible] = useState(false);
+    const [aiInitialQuestion, setAiInitialQuestion] = useState("");
 
     const fetchTrialData = useCallback(async () => {
         try {
@@ -49,11 +52,10 @@ export default function TrialScreen() {
 
                     const validQuestions = mappedQuestions.filter((q: any) => {
                         const txt = q.content || q.question || "";
-                        if (txt.length < 10) return false;
-                        const digitCount = (txt.match(/\d/g) || []).length;
-                        return (digitCount / txt.length) < 0.3;
+                        return txt.length >= 5; // En az 5 karakter olsun yeter
                     });
-                    if (validQuestions.length >= 3) {
+
+                    if (validQuestions.length > 0) {
                         const shuffled = shuffleArray<Question>(validQuestions as Question[]);
                         setQuestions(shuffled.slice(0, 10));
                         if (data.name) setTitle(data.name);
@@ -119,6 +121,20 @@ export default function TrialScreen() {
         router.push('/(tabs)/social');
     };
 
+    const handleAskAi = (q: Question) => {
+        const optionsList = parseAndRepair(q.options);
+        const alphabetical = ['A', 'B', 'C', 'D', 'E'];
+        const optionsLines = optionsList.map((opt, idx) => {
+            const label = alphabetical[idx] || (idx + 1).toString();
+            return `${label}) ${opt.value}`;
+        });
+        const optionsText = optionsLines.join('\n');
+        
+        const questionPrompt = `Şu soruyu açıklayabilir misin?\n\nSoru: ${q.content || q.question}\n\nŞıklar:\n${optionsText}\n\nDoğru Cevap: ${q.correctAnswer}`;
+        setAiInitialQuestion(questionPrompt);
+        setAiModalVisible(true);
+    };
+
     if (isLoading) {
         return (
             <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
@@ -156,10 +172,16 @@ export default function TrialScreen() {
                         userAnswerKey={answers[q.id.toString()]}
                         showResults={showResults}
                         onAnswer={handleAnswer}
+                        onAskAi={handleAskAi}
                     />
                 ))}
                 <View style={{ height: 40 }} />
             </ScrollView>
+            <AiAssistantModal 
+                visible={aiModalVisible} 
+                onClose={() => { setAiModalVisible(false); setAiInitialQuestion(""); }} 
+                initialQuestion={aiInitialQuestion}
+            />
         </View>
     );
 }

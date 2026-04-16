@@ -19,6 +19,7 @@ interface QuestionCardProps {
   userAnswerKey: string | undefined;
   showResults: boolean;
   onAnswer: (id: string | number, key: string) => void;
+  onAskAi?: (question: Question) => void;
 }
 
 export default function QuestionCard({
@@ -27,30 +28,36 @@ export default function QuestionCard({
   userAnswerKey,
   showResults,
   onAnswer,
+  onAskAi,
 }: QuestionCardProps) {
   const optionsList = parseAndRepair(q.options);
   const questionText = q.content || q.question;
+  const isUserCorrect = q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
+                      q.correctAnswer === optionsList.find((opt) => opt.key === userAnswerKey)?.value;
 
   return (
     <View style={styles.card}>
       <View style={styles.questionHeader}>
-        <Text style={styles.questionTitle}>Soru {index + 1}</Text>
+        <View style={{ flex: 1 }}>
+            <Text style={styles.questionTitle}>Soru {index + 1}</Text>
+        </View>
         {showResults && (
-          <Ionicons
-            name={
-              q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
-              q.correctAnswer === optionsList.find((opt) => opt.key === userAnswerKey)?.value
-                ? 'checkmark-circle'
-                : 'close-circle'
-            }
-            size={20}
-            color={
-              q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
-              q.correctAnswer === optionsList.find((opt) => opt.key === userAnswerKey)?.value
-                ? '#4ECDC4'
-                : '#FF6B6B'
-            }
-          />
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            {!isUserCorrect && onAskAi && (
+                <TouchableOpacity 
+                    style={{ marginRight: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(108, 99, 255, 0.1)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12 }}
+                    onPress={() => onAskAi(q)}
+                >
+                    <Ionicons name="sparkles" size={14} color="#6C63FF" style={{ marginRight: 4 }} />
+                    <Text style={{ color: '#6C63FF', fontSize: 12, fontWeight: '700' }}>AI'ya Sor</Text>
+                </TouchableOpacity>
+            )}
+            <Ionicons
+                name={isUserCorrect ? 'checkmark-circle' : 'close-circle'}
+                size={20}
+                color={isUserCorrect ? '#4ECDC4' : '#FF6B6B'}
+            />
+          </View>
         )}
       </View>
       <Text style={styles.questionText}>{questionText}</Text>
