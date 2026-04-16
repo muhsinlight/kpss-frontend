@@ -4,6 +4,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { RedesignColors } from '../../constants/theme';
 import { parseAndRepair } from '../../utils/parseOptions';
 import { featureStyles as styles } from '../../styles/feature.styles';
+import MathText from '../ui/MathText';
 
 export interface Question {
   id: string | number;
@@ -31,7 +32,7 @@ export default function QuestionCard({
   onAskAi,
 }: QuestionCardProps) {
   const optionsList = parseAndRepair(q.options);
-  const questionText = q.content || q.question;
+  const questionText = q.content || q.question || "";
   const isUserCorrect = q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
                       q.correctAnswer === optionsList.find((opt) => opt.key === userAnswerKey)?.value;
 
@@ -60,7 +61,8 @@ export default function QuestionCard({
           </View>
         )}
       </View>
-      <Text style={styles.questionText}>{questionText}</Text>
+      {/* Question Text with KaTeX */}
+      <MathText content={questionText} style={styles.questionText} />
       <View style={styles.options}>
         {optionsList.map((opt, i) => {
           const isSelected = userAnswerKey === opt.key;
@@ -79,9 +81,14 @@ export default function QuestionCard({
               onPress={() => onAnswer(q.id, opt.key)}
               disabled={showResults}
             >
-              <Text style={[styles.optionText, isSelected && { color: RedesignColors.accent, fontWeight: 'bold' }]}>
-                {opt.key.length === 1 && opt.key !== opt.value ? `${opt.key}) ` : ''}{opt.value}
-              </Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {opt.key.length === 1 && opt.key !== opt.value && (
+                  <Text style={[styles.optionText, isSelected && { color: RedesignColors.accent, fontWeight: 'bold' }]}>
+                    {opt.key}){' '}
+                  </Text>
+                )}
+                <MathText content={opt.value || ""} style={[styles.optionText, { flex: 1 }, isSelected && { color: RedesignColors.accent, fontWeight: 'bold' }]} inline={true} />
+              </View>
             </TouchableOpacity>
           );
         })}
