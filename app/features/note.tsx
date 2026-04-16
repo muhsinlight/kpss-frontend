@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Audio } from 'expo-av';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -27,6 +28,7 @@ interface TopicNote {
         explanation: Record<string, string>;
     };
     isVerified: boolean;
+    audioUrl?: string;
 }
 
 export default function NoteScreen() {
@@ -36,6 +38,8 @@ export default function NoteScreen() {
     const [topic, setTopic] = useState<TopicNote | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSpeaking, setIsSpeaking] = useState(false);
+    const [sound, setSound] = useState<Audio.Sound | null>(null);
+    const [playbackRate, setPlaybackRate] = useState(1.0);
 
     const fetchNote = useCallback(async () => {
         try {
@@ -66,8 +70,11 @@ export default function NoteScreen() {
             if (Platform.OS === 'web') {
                 window.speechSynthesis.cancel();
             }
+            if (sound) {
+                sound.unloadAsync();
+            }
         };
-    }, [fetchNote]);
+    }, [fetchNote, sound]);
 
     const getFormattedText = (content: string | undefined): string => {
         if (!content) return '';
@@ -86,17 +93,81 @@ export default function NoteScreen() {
     const mainContent = topic?.note || topic?.definition || '';
     const displayNote = getFormattedText(mainContent);
 
-    const handleSpeak = () => {
-        const textToSpeak = displayNote + (topic?.summary ? '\n\nÖzet: ' + getFormattedText(topic.summary) : '');
-        if (!textToSpeak) return;
-
-        if (Platform.OS === 'web') {
-            const synth = window.speechSynthesis;
-            if (isSpeaking) {
-                synth.cancel();
-                setIsSpeaking(false);
-                return;
+    const handleSpeak = async () => {
+        // If already speaking, stop it
+        if (isSpeaking) {
+            if (Platform.OS === 'web') {
+                window.speechSynthesis.cancel();
             }
+            if (sound) {
+                await sound.stopAsync();
+                await sound.unloadAsync();
+                setSound(null);
+            }
+            setIsSpeaking(false);
+            return;
+        }
+
+        // 1. Try to use pre-generated Cloudflare R2 audio if available (Mobile & Web)
+        let audioUrl = topic?.audioUrl;
+
+        // If no audio URL yet, try to fetch/generate it from backend
+        if (!audioUrl) {
+            try {
+                const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/topic/${topicId}/audio`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    audioUrl = data.audioUrl;
+                    // Update local topic state so we don't fetch again
+                    if (topic) setTopic({ ...topic, audioUrl });
+                }
+            } catch (error) {
+                console.error('Audio fetch error:', error);
+            }
+        }
+
+        if (audioUrl) {
+            try {
+                // Configure audio for mobile (especially iOS)
+                await Audio.setAudioModeAsync({
+                    allowsRecordingIOS: false,
+                    playsInSilentModeIOS: true,
+                    staysActiveInBackground: true,
+                    playThroughEarpieceAndroid: false,
+                });
+
+                // Use proxy to avoid SSL issues on Android/Native
+                const proxiedUrl = `${process.env.EXPO_PUBLIC_API_URL}/lessons/proxy-audio?url=${encodeURIComponent(audioUrl)}`;
+
+                const { sound: newSound } = await Audio.Sound.createAsync(
+                    { uri: proxiedUrl },
+                    { shouldPlay: true, rate: playbackRate, shouldCorrectPitch: true },
+                    (status) => {
+                        if (status.isLoaded && status.didJustFinish) {
+                            setIsSpeaking(false);
+                        }
+                    }
+                );
+                
+                setSound(newSound);
+                setIsSpeaking(true);
+                return;
+            } catch (error) {
+                console.error('Playback error:', error);
+                if (Platform.OS !== 'web') {
+                    Alert.alert("Hata", "Ses dosyası oynatılamadı.");
+                }
+            }
+        }
+
+        // 2. Fallback to Web Speech Synthesis (only on Web)
+        if (Platform.OS === 'web') {
+            const textToSpeak = displayNote + (topic?.summary ? '\n\nÖzet: ' + getFormattedText(topic.summary) : '');
+            if (!textToSpeak) return;
+
+            const synth = window.speechSynthesis;
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
             utterance.lang = 'tr-TR';
             utterance.rate = 1.0;
@@ -105,7 +176,16 @@ export default function NoteScreen() {
             utterance.onerror = () => setIsSpeaking(false);
             synth.speak(utterance);
         } else {
-            Alert.alert("Bilgi", "Sesli okuma özelliği şu an sadece web tarayıcısında desteklenmektedir.");
+            Alert.alert("Bilgi", "Bu konu için henüz hazır bir ses kaydı bulunmamaktadır.");
+        }
+    };
+
+    const togglePlaybackRate = async () => {
+        const rates = [1.0, 1.25, 1.5, 2.0];
+        const nextRate = rates[(rates.indexOf(playbackRate) + 1) % rates.length];
+        setPlaybackRate(nextRate);
+        if (sound) {
+            await sound.setRateAsync(nextRate, true);
         }
     };
 
@@ -182,15 +262,24 @@ export default function NoteScreen() {
                     </View>
 
                     {displayNote ? (
-                        <TouchableOpacity 
-                            style={[styles.ttsButton, isSpeaking && { backgroundColor: '#FF6B6B' }]} 
-                            onPress={handleSpeak}
-                        >
-                            <Ionicons name={isSpeaking ? "stop-circle" : "volume-high"} size={24} color="#FFF" />
-                            <Text style={styles.ttsButtonText}>
-                                {isSpeaking ? "Dinlemeyi Durdur" : "Notu Dinle (Sesli)"}
-                            </Text>
-                        </TouchableOpacity>
+                        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                            <TouchableOpacity 
+                                style={[styles.ttsButton, { flex: 1 }, isSpeaking && { backgroundColor: '#FF6B6B' }]} 
+                                onPress={handleSpeak}
+                            >
+                                <Ionicons name={isSpeaking ? "stop-circle" : "volume-high"} size={24} color="#FFF" />
+                                <Text style={styles.ttsButtonText}>
+                                    {isSpeaking ? "Durdur" : "Notu Dinle"}
+                                </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity 
+                                style={[styles.ttsButton, { width: 80, backgroundColor: 'rgba(255,255,255,0.1)' }]} 
+                                onPress={togglePlaybackRate}
+                            >
+                                <Text style={[styles.ttsButtonText, { fontSize: 14 }]}>{playbackRate}x</Text>
+                            </TouchableOpacity>
+                        </View>
                     ) : null}
 
                     <View style={{ marginTop: 30, padding: 20, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12 }}>
