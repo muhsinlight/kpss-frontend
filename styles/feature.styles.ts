@@ -135,9 +135,12 @@ export const featureStyles = StyleSheet.create({
         gap: 10,
     },
     optionButton: {
-        padding: 15,
-        backgroundColor: "#333",
-        borderRadius: 8,
+        padding: 18,
+        backgroundColor: "#222",
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: "#333",
+        marginBottom: 8,
     },
     optionText: {
         color: "#FFF",

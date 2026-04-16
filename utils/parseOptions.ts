@@ -23,23 +23,29 @@ export const parseAndRepair = (rawOptions: any): { key: string; value: string }[
   };
 
   if (Array.isArray(rawOptions)) {
-    return rawOptions.map((o: any) => {
-      if (typeof o === 'object' && o !== null) {
-        const k = o.key !== undefined ? String(o.key) : o.id ? String(o.id) : '';
-        const v = o.value !== undefined ? String(o.value) : o.text !== undefined ? String(o.text) : '';
-        if (k || v) {
-          return { key: k || v, value: cleanup(v || k) };
+    return rawOptions
+      .map((o: any) => {
+        if (typeof o === 'object' && o !== null) {
+          // New backend structure: { label, content }
+          // Fallback legacy structure: { key, value } or { id, text }
+          const k = o.label || o.key || o.id || '';
+          const v = o.content || o.value || o.text || '';
+          if (k || v) {
+            return { key: String(k || v), value: cleanup(v || k) };
+          }
         }
-      }
-      return { key: String(o), value: cleanup(o) };
-    });
+        return { key: String(o), value: cleanup(o) };
+      })
+      .filter((opt) => opt.value !== '');
   }
 
-  if (typeof rawOptions === 'object' && rawOptions !== null) {
-    return Object.entries(rawOptions).map(([key, value]) => ({
-      key,
-      value: cleanup(String(value)),
-    }));
+  if (typeof rawOptions === 'object' && rawOptions !== null && !Array.isArray(rawOptions)) {
+    return Object.entries(rawOptions)
+      .map(([key, value]) => ({
+        key,
+        value: cleanup(value),
+      }))
+      .filter((opt) => opt.value !== '');
   }
 
   if (typeof rawOptions === 'string') {

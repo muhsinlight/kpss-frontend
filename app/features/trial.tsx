@@ -33,7 +33,21 @@ export default function TrialScreen() {
             if (response.ok) {
                 const data = await response.json();
                 if (data.questions && data.questions.length > 0) {
-                    const validQuestions = data.questions.filter((q: any) => {
+                    const mappedQuestions = data.questions.map((q: any) => {
+                        // Eğer options alanı yoksa veya boşsa ve legacy optionA/B/C... alanları varsa
+                        if ((!q.options || (Array.isArray(q.options) && q.options.length === 0)) && (q.optionA || q.optionB || q.optionC || q.optionD || q.optionE)) {
+                            q.options = {
+                                A: q.optionA,
+                                B: q.optionB,
+                                C: q.optionC,
+                                D: q.optionD,
+                                E: q.optionE
+                            };
+                        }
+                        return q;
+                    });
+
+                    const validQuestions = mappedQuestions.filter((q: any) => {
                         const txt = q.content || q.question || "";
                         if (txt.length < 10) return false;
                         const digitCount = (txt.match(/\d/g) || []).length;
@@ -74,7 +88,7 @@ export default function TrialScreen() {
             if (!userAnswerKey) return;
             const optionsList = parseAndRepair(q.options);
             const userOption = optionsList.find(opt => opt.key === userAnswerKey);
-            const isCorrect = q.correctAnswer === userAnswerKey || q.correctAnswer === userOption?.value;
+            const isCorrect = q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() || q.correctAnswer === userOption?.value;
             if (isCorrect) {
                 correct++;
             } else {

@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { useAuth } from './AuthContext';
-import { storage } from './StorageHelper';
+import { AUTO_REPLIES, BAD_WORDS, DEMO_POSTS, DEMO_USERS } from '../constants/socialData';
 import {
   ChatConversation,
   ChatMessage,
@@ -11,7 +10,8 @@ import {
   Post,
   SocialContextType,
 } from '../types/social.types';
-import { AUTO_REPLIES, BAD_WORDS, DEMO_POSTS, DEMO_USERS } from '../constants/socialData';
+import { useAuth } from './AuthContext';
+import { storage } from './StorageHelper';
 
 const SocialContext = createContext<SocialContextType | null>(null);
 
@@ -50,8 +50,8 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
-  const maxFreeRequests = 10;
-  const isAiLimited = aiRequestCount >= maxFreeRequests;
+  const maxFreeRequests = 40;
+  const isAiLimited = false;
 
   useEffect(() => {
     const loadPersistedData = async () => {
@@ -215,7 +215,7 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   );
 
   const canSendAiMessage = useCallback(() => {
-    if (isAiLimited) { setShowUpgradeModal(true); return false; }
+    // Limit kontrolü kaldırıldı
     const timePassed = Date.now() - lastAiMessageTime;
     if (timePassed < 5000) {
       Alert.alert('Bekleyin', `Lütfen ${Math.ceil((5000 - timePassed) / 1000)} saniye bekleyin.`);
@@ -225,7 +225,7 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   }, [isAiLimited, lastAiMessageTime]);
 
   const incrementAiRequest = useCallback(() => {
-    if (aiRequestCount >= maxFreeRequests) { setShowUpgradeModal(true); return false; }
+    // Limit kontrolü kaldırıldı
     setAiRequestCount((prev) => prev + 1);
     setLastAiMessageTime(Date.now());
     return true;
@@ -246,5 +246,5 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export type { Post, Comment, Friend, FriendRequest, ChatMessage, ChatConversation };
+export type { ChatConversation, ChatMessage, Comment, Friend, FriendRequest, Post };
 

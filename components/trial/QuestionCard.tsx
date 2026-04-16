@@ -9,7 +9,7 @@ export interface Question {
   id: string | number;
   content?: string;
   question?: string;
-  options: string[] | { [key: string]: string };
+  options: any;
   correctAnswer: string;
 }
 
@@ -38,14 +38,14 @@ export default function QuestionCard({
         {showResults && (
           <Ionicons
             name={
-              q.correctAnswer === userAnswerKey ||
+              q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
               q.correctAnswer === optionsList.find((opt) => opt.key === userAnswerKey)?.value
                 ? 'checkmark-circle'
                 : 'close-circle'
             }
             size={20}
             color={
-              q.correctAnswer === userAnswerKey ||
+              q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
               q.correctAnswer === optionsList.find((opt) => opt.key === userAnswerKey)?.value
                 ? '#4ECDC4'
                 : '#FF6B6B'
@@ -57,7 +57,7 @@ export default function QuestionCard({
       <View style={styles.options}>
         {optionsList.map((opt, i) => {
           const isSelected = userAnswerKey === opt.key;
-          const isCorrect = q.correctAnswer === opt.key || q.correctAnswer === opt.value;
+          const isCorrect = q.correctAnswer?.toUpperCase() === opt.key?.toUpperCase() || q.correctAnswer === opt.value;
           let buttonStyle = {};
           if (showResults) {
             if (isCorrect) buttonStyle = { backgroundColor: 'rgba(78, 205, 196, 0.2)', borderColor: '#4ECDC4' };
