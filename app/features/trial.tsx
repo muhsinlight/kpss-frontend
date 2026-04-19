@@ -83,25 +83,59 @@ export default function TrialScreen() {
     };
 
     const calculateScore = async () => {
-        let correct = 0;
-        let wrong = 0;
-        questions.forEach(q => {
-            const userAnswerKey = answers[q.id.toString()];
-            if (!userAnswerKey) return;
-            const optionsList = parseAndRepair(q.options);
-            const userOption = optionsList.find(opt => opt.key === userAnswerKey);
-            const isCorrect = q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() || q.correctAnswer === userOption?.value;
-            if (isCorrect) {
-                correct++;
+        try {
+            // Send to backend for evaluation and stats tracking
+            const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/0/evaluate`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ answers })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                setScore({ 
+                    correct: result.correctCount, 
+                    wrong: result.incorrectCount, 
+                    total: result.totalQuestions 
+                });
+                
+                if (result.correctCount > 0) {
+                    updateProgress('SOLVE_QUESTION', result.correctCount);
+                }
             } else {
-                wrong++;
+                // Fallback to local calculation if backend fails
+                let correct = 0;
+                let wrong = 0;
+                questions.forEach(q => {
+                    const userAnswerKey = answers[q.id.toString()];
+                    if (!userAnswerKey) return;
+                    const optionsList = parseAndRepair(q.options);
+                    const userOption = optionsList.find(opt => opt.key === userAnswerKey);
+                    const isCorrect = q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() || q.correctAnswer === userOption?.value;
+                    if (isCorrect) correct++; else wrong++;
+                });
+                setScore({ correct, wrong, total: questions.length });
+                if (correct > 0) updateProgress('SOLVE_QUESTION', correct);
             }
-        });
-        setScore({ correct, wrong, total: questions.length });
-        setShowResults(true);
-        if (correct > 0) {
-            updateProgress('SOLVE_QUESTION', correct);
+        } catch (error) {
+            console.error('Evaluation error:', error);
+            // Local fallback
+            let correct = 0;
+            let wrong = 0;
+            questions.forEach(q => {
+                const userAnswerKey = answers[q.id.toString()];
+                if (!userAnswerKey) return;
+                const optionsList = parseAndRepair(q.options);
+                const userOption = optionsList.find(opt => opt.key === userAnswerKey);
+                const isCorrect = q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() || q.correctAnswer === userOption?.value;
+                if (isCorrect) correct++; else wrong++;
+            });
+            setScore({ correct, wrong, total: questions.length });
         }
+        setShowResults(true);
     };
 
     const finishExam = () => {

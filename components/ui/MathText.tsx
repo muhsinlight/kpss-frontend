@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View, Dimensions } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 
 interface MathTextProps {
@@ -9,57 +9,36 @@ interface MathTextProps {
   inline?: boolean;
 }
 
-export default function MathText({ content, style, fontSize = 18, inline = false }: MathTextProps) {
+export default function MathText({ content, style, fontSize = 16, inline = false }: MathTextProps) {
   if (!content) return null;
 
-  const [webviewHeight, setWebviewHeight] = React.useState(60);
+  const [webviewHeight, setWebviewHeight] = useState(fontSize * 2);
+  const [isLoaded, setIsLoaded] = useState(false);
 
-  // Strengthen detection for exponents (^), subscripts (_), braces ({}), backslashes (\) or dollar signs ($)
+  // LaTeX detection: check for common commands or delimiters
   const hasLatex = /[\\$|^|_{}]/.test(content);
 
-  const { 
-    marginBottom, 
-    marginTop, 
-    marginVertical, 
-    marginHorizontal, 
-    paddingRight, 
-    paddingLeft,
-    color = '#FFFFFF',
-  } = StyleSheet.flatten(style || {});
+  const flatStyle = StyleSheet.flatten(style || {});
+  const color = flatStyle.color || '#F0F2FF';
 
   if (!hasLatex) {
     return <Text style={style}>{content}</Text>;
   }
 
-  // 1. First, strip any global delimiters that wrap the entire string
-  let cleanContent = content.trim();
-  if (cleanContent.startsWith('$$') && cleanContent.endsWith('$$')) {
-      cleanContent = cleanContent.substring(2, cleanContent.length - 2).trim();
-  } else if (cleanContent.startsWith('$') && cleanContent.endsWith('$')) {
-      cleanContent = cleanContent.substring(1, cleanContent.length - 1).trim();
-  }
-
-  // 2. Pre-process content to auto-wrap only specific math symbols in $ if missing
-  let processedContent = cleanContent;
-  if (!processedContent.includes('$')) {
-      // For short strings that are purely or mostly math (common in options), wrap the WHOLE thing
-      const isShortMath = processedContent.length < 20 && /[\\^|_]/.test(processedContent);
-      
-      if (isShortMath) {
-          processedContent = `$$${processedContent}$$`;
+  // Pre-processing
+  let processedContent = content.trim();
+  
+  // If the content doesn't have any delimiters but has LaTeX symbols, wrap it
+  if (!processedContent.includes('$') && !processedContent.includes('\\(')) {
+      // Use inline $ for short content or explicitly inline props to avoid massive block spacing
+      if (inline || processedContent.length < 50) {
+          processedContent = `$${processedContent}$`;
       } else {
-          // Handle fractions: \frac{...}{...}
-          processedContent = processedContent.replace(/\\frac\{[^{}]*\}\{[^{}]*\}/g, '$$$&$$');
-          
-          // Handle exponents and subscripts: x^2, x_{12}, 2^x
-          processedContent = processedContent.replace(/(\w|\))(\^|_)((\w|\d)+|\{[^{}]*\})/g, '$$$&$$');
-          
-          // Handle specific common commands: \cdot, \times, \pm, \sqrt, \circ
-          processedContent = processedContent.replace(/(\\cdot|\\times|\\pm|\\sqrt\{[^{}]*\}|\\sqrt|\\circ)/g, '$$$&$$');
+          // Wrap common LaTeX commands if they are raw
+          processedContent = processedContent.replace(/\\frac/g, '$\\frac');
+          // This is a bit risky but helped before
+          if (!processedContent.startsWith('$')) processedContent = `$${processedContent}$`;
       }
-      
-      // Ensure we don't have double $$ if they contain $
-      processedContent = processedContent.replace(/\$\$+/g, '$');
   }
 
   const html = `
@@ -72,26 +51,36 @@ export default function MathText({ content, style, fontSize = 18, inline = false
       <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
       <style>
-        body {
-          font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-          font-size: ${fontSize}px;
-          color: ${color};
-          background-color: transparent;
+        * { box-sizing: border-box; }
+        body, html {
           margin: 0;
           padding: 0;
-          display: flex;
-          align-items: center;
-          line-height: 1.5;
+          background-color: transparent;
           overflow: hidden;
         }
         #container {
-            width: 100%;
+          font-family: -apple-system, system-ui, sans-serif;
+          font-size: ${fontSize}px;
+          color: ${color};
+          line-height: 1.4;
+          padding: 2px 0;
+          display: inline-block;
+          width: 100%;
+          word-wrap: break-word;
         }
+        .katex { font-size: 1.1em !important; }
+        .katex-display { margin: 0.5em 0 !important; }
       </style>
     </head>
     <body>
       <div id="container">${processedContent}</div>
       <script>
+        function updateHeight() {
+          const container = document.getElementById('container');
+          const height = container.offsetHeight;
+          window.ReactNativeWebView.postMessage(height.toString());
+        }
+
         document.addEventListener("DOMContentLoaded", function() {
           renderMathInElement(document.body, {
             delimiters: [
@@ -100,15 +89,20 @@ export default function MathText({ content, style, fontSize = 18, inline = false
               {left: "\\\\(", right: "\\\\)", display: false},
               {left: "\\\\[", right: "\\\\]", display: true}
             ],
-            throwOnError : false
+            throwOnError : false,
+            errorColor: "${color}" // Make error text same color as normal text
           });
+          
+          // Initial measurement
+          setTimeout(updateHeight, 50);
+          setTimeout(updateHeight, 300); // Second pass for math rendering completion
         });
-        
-        // Measure and send height
-        setTimeout(() => {
-            const height = document.body.scrollHeight;
-            window.ReactNativeWebView.postMessage(height.toString());
-        }, 300);
+
+        // Watch for size changes
+        const resizeObserver = new ResizeObserver(() => {
+          updateHeight();
+        });
+        resizeObserver.observe(document.body);
       </script>
     </body>
     </html>
@@ -117,20 +111,27 @@ export default function MathText({ content, style, fontSize = 18, inline = false
   return (
     <View style={[
       styles.container, 
-      { marginBottom, marginTop, marginVertical, marginHorizontal, paddingRight, paddingLeft, height: webviewHeight }
+      { 
+        height: webviewHeight,
+        marginBottom: flatStyle.marginBottom,
+        marginTop: flatStyle.marginTop,
+        marginVertical: flatStyle.marginVertical,
+      }
     ]}>
       <WebView
         originWhitelist={['*']}
         onMessage={(event) => {
           const height = Number(event.nativeEvent.data);
-          if (height > 0) {
-            setWebviewHeight(height + 20); // Added small buffer
+          if (height > 0 && Math.abs(height - webviewHeight) > 2) {
+            setWebviewHeight(height + 4); 
+            setIsLoaded(true);
           }
         }}
         source={{ html }}
-        style={styles.webview}
+        style={[styles.webview, { opacity: isLoaded ? 1 : 0 }]}
         scrollEnabled={false}
         backgroundColor="transparent"
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
@@ -138,12 +139,10 @@ export default function MathText({ content, style, fontSize = 18, inline = false
 
 const styles = StyleSheet.create({
   container: {
-    justifyContent: 'center',
     backgroundColor: 'transparent',
     overflow: 'hidden',
   },
   webview: {
-    flex: 1,
     backgroundColor: 'transparent',
   },
 });
