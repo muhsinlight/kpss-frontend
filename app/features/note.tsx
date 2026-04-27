@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Audio } from 'expo-av';
+import { useAudioPlayer, createAudioPlayer } from 'expo-audio';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -38,7 +38,7 @@ export default function NoteScreen() {
     const [topic, setTopic] = useState<TopicNote | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSpeaking, setIsSpeaking] = useState(false);
-    const [sound, setSound] = useState<Audio.Sound | null>(null);
+    const [player, setPlayer] = useState<any>(null);
     const [playbackRate, setPlaybackRate] = useState(1.0);
 
     const fetchNote = useCallback(async () => {
@@ -70,11 +70,11 @@ export default function NoteScreen() {
             if (Platform.OS === 'web') {
                 window.speechSynthesis.cancel();
             }
-            if (sound) {
-                sound.unloadAsync();
+            if (player) {
+                player.pause();
             }
         };
-    }, [fetchNote, sound]);
+    }, [fetchNote, player]);
 
     const getFormattedText = (content: string | undefined): string => {
         if (!content) return '';
@@ -99,10 +99,9 @@ export default function NoteScreen() {
             if (Platform.OS === 'web') {
                 window.speechSynthesis.cancel();
             }
-            if (sound) {
-                await sound.stopAsync();
-                await sound.unloadAsync();
-                setSound(null);
+            if (player) {
+                player.pause();
+                setPlayer(null);
             }
             setIsSpeaking(false);
             return;
@@ -130,28 +129,21 @@ export default function NoteScreen() {
 
         if (audioUrl) {
             try {
-                // Configure audio for mobile (especially iOS)
-                await Audio.setAudioModeAsync({
-                    allowsRecordingIOS: false,
-                    playsInSilentModeIOS: true,
-                    staysActiveInBackground: true,
-                    playThroughEarpieceAndroid: false,
-                });
-
                 // Use proxy to avoid SSL issues on Android/Native
                 const proxiedUrl = `${process.env.EXPO_PUBLIC_API_URL}/lessons/proxy-audio?url=${encodeURIComponent(audioUrl)}`;
 
-                const { sound: newSound } = await Audio.Sound.createAsync(
-                    { uri: proxiedUrl },
-                    { shouldPlay: true, rate: playbackRate, shouldCorrectPitch: true },
-                    (status) => {
-                        if (status.isLoaded && status.didJustFinish) {
-                            setIsSpeaking(false);
-                        }
-                    }
-                );
+                const newPlayer = createAudioPlayer(proxiedUrl);
+                newPlayer.playbackRate = playbackRate;
                 
-                setSound(newSound);
+                newPlayer.addListener('playbackStatusUpdate', (status) => {
+                    if (status.didJustFinish) {
+                        setIsSpeaking(false);
+                        setPlayer(null);
+                    }
+                });
+
+                newPlayer.play();
+                setPlayer(newPlayer);
                 setIsSpeaking(true);
                 return;
             } catch (error) {
@@ -184,8 +176,8 @@ export default function NoteScreen() {
         const rates = [1.0, 1.25, 1.5, 2.0];
         const nextRate = rates[(rates.indexOf(playbackRate) + 1) % rates.length];
         setPlaybackRate(nextRate);
-        if (sound) {
-            await sound.setRateAsync(nextRate, true);
+        if (player) {
+            player.playbackRate = nextRate;
         }
     };
 

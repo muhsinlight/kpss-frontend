@@ -27,6 +27,18 @@ export default function MathText({ content, style, fontSize = 16, inline = false
 
   // Pre-processing
   let processedContent = content.trim();
+
+  // Sanitize corrupted Turkish characters often seen in OCR/Old PDF data
+  const sanitizeTurkish = (text: string) => {
+    return text
+      .replace(/ğğğ/g, 'ğ').replace(/ııı/g, 'ı').replace(/şşş/g, 'ş')
+      .replace(/ççç/g, 'ç').replace(/ööö/g, 'ö').replace(/üüü/g, 'ü')
+      .replace(/ĞĞĞ/g, 'Ğ').replace(/İİİ/g, 'İ').replace(/ŞŞŞ/g, 'Ş')
+      .replace(/ÇÇÇ/g, 'Ç').replace(/ÖÖÖ/g, 'Ö').replace(/ÜÜÜ/g, 'Ü');
+  };
+
+  processedContent = sanitizeTurkish(processedContent);
+
   
   // If the content doesn't have any delimiters but has LaTeX symbols, wrap it
   if (!processedContent.includes('$') && !processedContent.includes('\\(')) {
@@ -34,10 +46,13 @@ export default function MathText({ content, style, fontSize = 16, inline = false
       if (inline || processedContent.length < 50) {
           processedContent = `$${processedContent}$`;
       } else {
-          // Wrap common LaTeX commands if they are raw
-          processedContent = processedContent.replace(/\\frac/g, '$\\frac');
-          // This is a bit risky but helped before
-          if (!processedContent.startsWith('$')) processedContent = `$${processedContent}$`;
+          // Wrap common LaTeX commands if they are raw and not inside delimiters
+          if (processedContent.includes('\\frac') || processedContent.includes('\\sqrt')) {
+             processedContent = processedContent.replace(/(\\frac{[^}]*}{[^}]*})/g, '$$$1$$');
+             processedContent = processedContent.replace(/(\\sqrt{[^}]*})/g, '$$$1$$');
+          }
+          // Final fallback for raw symbols if still no delimiters
+          if (!processedContent.includes('$')) processedContent = `$${processedContent}$`;
       }
   }
 

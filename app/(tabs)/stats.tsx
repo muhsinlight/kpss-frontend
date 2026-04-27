@@ -86,6 +86,25 @@ export default function StatsScreen() {
           <Text style={styles.subtitle}>Gelişimini verilerle takip et</Text>
         </View>
 
+        {/* Level Card */}
+        {stats?.userLevel && (
+          <View style={styles.levelCard}>
+            <View style={styles.levelHeader}>
+              <View style={styles.levelBadge}>
+                <Text style={styles.levelText}>{stats.userLevel.level}</Text>
+              </View>
+              <View style={styles.levelInfo}>
+                <Text style={styles.levelTitle}>Seviye {stats.userLevel.level}</Text>
+                <Text style={styles.xpText}>{stats.userLevel.xp} / {stats.userLevel.nextLevelXp} XP</Text>
+              </View>
+              <Ionicons name="trophy" size={24} color="#FFD700" />
+            </View>
+            <View style={styles.xpBarBg}>
+              <View style={[styles.xpBarFill, { width: `${(stats.userLevel.xp / stats.userLevel.nextLevelXp) * 100}%` }]} />
+            </View>
+          </View>
+        )}
+
         {/* Overview Stats */}
         <View style={styles.overviewContainer}>
           <View style={styles.overviewBox}>

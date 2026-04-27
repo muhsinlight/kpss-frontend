@@ -1,16 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Modal, PanResponder, SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, PanResponder, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSocial } from '../../context/SocialContext';
 import { socialStyles as styles } from '../../styles/social.styles';
 
+import StudyRoomsTab from '@/components/social/StudyRoomsTab';
 import FeedTab from '../../components/social/FeedTab';
 import FriendsTab from '../../components/social/FriendsTab';
 import LeaderboardTab from '../../components/social/LeaderboardTab';
 import MessagesTab from '../../components/social/MessagesTab';
 
-type TabType = 'feed' | 'messages' | 'friends' | 'leaderboard';
+type TabType = 'feed' | 'messages' | 'friends' | 'leaderboard' | 'study-rooms';
 
 export default function SocialScreen() {
   const router = useRouter();
@@ -19,7 +21,7 @@ export default function SocialScreen() {
   const [activeTab, setActiveTab] = useState<TabType>('feed');
   const [showTabSettings, setShowTabSettings] = useState(false);
 
-  const DEFAULT_TAB_ORDER: TabType[] = ['feed', 'messages', 'friends', 'leaderboard'];
+  const DEFAULT_TAB_ORDER: TabType[] = ['feed', 'study-rooms', 'messages', 'friends', 'leaderboard'];
   const [tabOrder, setTabOrder] = useState<TabType[]>(DEFAULT_TAB_ORDER);
 
   const moveTab = (index: number, direction: 'up' | 'down') => {
@@ -76,7 +78,7 @@ export default function SocialScreen() {
              }}
           >
             <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
-              {tab === 'feed' ? 'Akış' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
+              {tab === 'feed' ? 'Akış' : tab === 'study-rooms' ? 'Ders Odaları' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
             </Text>
           </TouchableOpacity>
         ))}
@@ -86,6 +88,7 @@ export default function SocialScreen() {
       {activeTab === 'leaderboard' && <LeaderboardTab panHandlers={panResponder.panHandlers} />}
       {activeTab === 'friends' && <FriendsTab panHandlers={panResponder.panHandlers} setActiveTab={setActiveTab} />}
       {activeTab === 'messages' && <MessagesTab panHandlers={panResponder.panHandlers} />}
+      {activeTab === 'study-rooms' && <StudyRoomsTab panHandlers={panResponder.panHandlers} />}
 
       <Modal visible={showTabSettings} animationType="fade" transparent>
         <View style={styles.tabSettingsModal}>
@@ -97,12 +100,12 @@ export default function SocialScreen() {
               {tabOrder.map((tab, index) => (
                 <View key={tab} style={styles.tabSettingsItem}>
                   <Ionicons 
-                    name={tab === 'feed' ? 'newspaper' : tab === 'messages' ? 'chatbubbles' : tab === 'friends' ? 'people' : 'trophy'} 
+                    name={tab === 'feed' ? 'newspaper' : tab === 'study-rooms' ? 'school' : tab === 'messages' ? 'chatbubbles' : tab === 'friends' ? 'people' : 'trophy'} 
                     size={20} 
                     color="#6C63FF" 
                   />
                   <Text style={styles.tabSettingsItemText}>
-                    {tab === 'feed' ? 'Akış' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
+                    {tab === 'feed' ? 'Akış' : tab === 'study-rooms' ? 'Ders Odaları' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
                   </Text>
                   <View style={styles.tabSettingsActions}>
                     {index > 0 && (
