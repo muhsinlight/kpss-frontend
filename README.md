@@ -1,67 +1,74 @@
-# KPSS Focus: Yapay Zeka Destekli Sınav Hazırlık Platformu
+# 📱 KPSS Focus Mobile - AI Powered Study Platform
 
-KPSS Focus, adayların sınav sürecini daha verimli, planlı ve sosyal bir şekilde yönetmelerini sağlayan, **Expo** ve **React Native** ile geliştirilmiş yeni nesil bir mobil platformdur.
+KPSS Focus, adayların sınav hazırlık sürecini en üst düzey verimlilik, akıllı takip ve sosyal etkileşimle yönetmelerini sağlayan, **Expo** ve **React Native** teknolojileriyle geliştirilmiş yeni nesil bir mobil öğrenme platformudur.
 
-## Öne Çıkan Özellikler
+---
 
-### Hızlandırılmış Deneme Sınavları
-- **Dinamik Soru Havuzu:** Her girişte yenilenen ve karıştırılan (shuffled) soru setleri.
-- **Anlık Analiz:** Doğru/Yanlış sayıları ve başarı oranı hesaplama.
-- **Paylaşım:** Sınav sonuçlarını sosyal akışta paylaşarak arkadaşlarınla rekabet et.
+## ✨ Öne Çıkan Gelişmiş Özellikler
 
-### Yapay Zeka Destekli Ders Notları
-- **Gemini AI Entegrasyonu:** Müfredata uygun, güncel ve özetlenmiş ders notları.
-- **Sesli Dinleme:** Notları sesli okuma (TTS) desteği ile yolda veya dinlenirken öğrenme.
-- **Doğrulanmış İçerik:** AI tarafından taranmış ve doğrulanmış bilgi akışı.
+### 📖 Merkezi Ders & Not Ekosistemi
+- **Ders İçi Entegrasyon:** Her ders ve konu için özel ayrılmış not alanları.
+- **Hibrit Not Alma:** Metin tabanlı notların yanı sıra, ders çalışırken anlık ses kaydı alabilme özelliği.
+- **AI Sesli Özetler:** Ders notlarını tek tuşla profesyonel seslendirme (TTS) ile dinleyebilme.
 
-### Pomodoro Çalışma Sayacı
-- **Odak Modu:** Dikkat dağıtıcı unsurları engelleyen çalışma periyotları.
-- **Esnek Özelleştirme:** Çalışma ve mola sürelerini kendine göre ayarla.
-- **İstatistik:** Günlük toplam çalışma süreni takip et.
+### 🏫 Sosyal Çalışma Odaları (Real-Time Hub)
+- **YouTube Senkronizasyonu:** Oda arkadaşlarınızla aynı ders videosunu saniyesi saniyesine aynı anda izleyerek interaktif ders çalışma deneyimi.
+- **Canlı Sohbet & Motivasyon:** Çalışma esnasında diğer adaylarla anlık yardımlaşma ve soru-cevap.
+- **Oda Yönetimi:** Kendi çalışma odanı oluştur, şifrele ve arkadaşlarını davet et.
 
-### Sosyal Çalışma Alanı
-- **Akış Sistemi:** Diğer adaylarla soru paylaş, yorum yap ve yardımlaş.
-- **Arkadaşlık:** Ders çalışma arkadaşları edin ve özel mesajlaş (Chat).
-- **Censorship & Güvenlik:** İlan edilen kurallara uygun güvenli bir sosyal ortam.
+### 🧩 Yapay Zeka Destekli Öğrenme
+- **Adaptif Quiz (Adaptive Quiz):** Başarı oranınıza göre zorluk seviyesini otomatik ayarlayan akıllı testler.
+- **Akıllı Pratik (Smart Practice):** Yapay zeka tarafından eksik olduğunuz konulardan seçilen özel soru setleri.
+- **AI Çözüm Desteği:** Yapamadığınız her soru için anlık, adım adım yapay zeka çözümleri.
 
-### Oyunlaştırma (Gamification)
-- **Hedef Takibi:** Haftalık ve günlük görevlerinle ilerlemeni izle.
-- **Liderlik Tablosu:** En çok çalışan ve başarılı olan adaylar arasında yer al.
+### 🛡️ Veli Kontrol Paneli (Parent Shield)
+- **Şeffaf İlerleme:** Velilerin, öğrencinin çalışma sürelerini, çözdüğü soru sayılarını ve günlük aktiflik durumunu takip edebildiği özel panel.
+- **Takip Kodu Sistemi:** Güvenli takip kodu ile profil eşleştirme.
 
-## Teknoloji Yığını
+### ⏱️ Verimlilik & Oyunlaştırma
+- **Pomodoro Sayacı:** Özelleştirilebilir odaklanma süreleri ve detaylı odaklanma istatistikleri.
+- **Görev Yönetimi (Tasks):** Günlük hedefler belirleme ve tamamlama takibi.
+- **Global Leaderboard:** XP tabanlı sıralama ile diğer adaylar arasında tatlı rekabet.
 
-- **Framework:** Expo (React Native)
-- **State Management:** React Context API
-- **UI:** Custom Glassmorphism & Modern Dark Theme
-- **Backend Entegrasyonu:** REST API & Gemini AI
-- **Depolama:** AsyncStorage (StorageHelper)
+---
 
-## Başlangıç
+## 🛠 Teknoloji Yığını ve Mimari
 
-### 1. Gereksinimler
-- Node.js (LTS sürümü önerilir)
-- Expo Go (Mobil cihazda test için)
+- **Framework:** [Expo](https://expo.dev/) (React Native) - Cross-platform (iOS & Android).
+- **Navigation:** [Expo Router](https://docs.expo.dev/router/introduction/) - Dosya tabanlı, tip güvenli yönlendirme.
+- **State & Data:** [TanStack Query (React Query) v5](https://tanstack.com/query/latest) - Efektif önbellekleme ve veri senkronizasyonu.
+- **Real-Time:** [Socket.io-client](https://socket.io/) - Canlı oda ve video senkronizasyonu için.
+- **Animations:** [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/) - Akıcı UI geçişleri ve etkileşimli bileşenler.
+- **UI Design:** Glassmorphism temelli modern Dark Mode tasarımı.
+- **Forms:** [React Hook Form](https://react-hook-form.com/) & [Yup](https://github.com/jquense/yup) validasyonu.
 
-### 2. Kurulum
+---
+
+## 🚀 Başlangıç ve Kurulum
+
+### 1. Ön Gereksinimler
+- **Node.js** (LTS sürümü)
+- **Expo Go** uygulaması (Mobil cihazınızda test etmek için)
+
+### 2. Kurulum Adımları
 ```bash
-# Bağımlılıkları yükle
+# Bağımlılıkları yükleyin
 npm install
 
-# Uygulamayı başlat
+# Uygulamayı başlatın
 npx expo start
 ```
 
-### 3. Ortam Değişkenleri
-`.env` dosyanızı oluşturun ve API URL'nizi ekleyin:
+### 3. Ortam Değişkenleri (.env)
+Kendi backend URL'nizi tanımlayın:
 ```env
-EXPO_PUBLIC_API_URL=https://api.kpsspod.com
+EXPO_PUBLIC_API_URL=http://your-backend-api-url:3000
 ```
 
-## Gelecek Planları (Roadmap)
-- [ ] **Offline Mod:** Ders notlarına internet olmadan erişim.
-- [ ] **Video Galeri:** Seçilmiş YouTube ders videolarına hızlı erişim.
-- [ ] **Native TTS:** Mobil cihazlar için yerel sesli okuma desteği.
-- [ ] **Hata Defteri:** Yanlış yapılan soruların otomatik kaydedildiği özel bir bölüm.
+---
+
+## 📈 Proje Vizyonu
+KPSS Focus, sadece bir soru bankası değil; adayın tüm hazırlık sürecini verilerle optimize eden bir **Eğitim Koçu** olmayı hedefler. Geliştirilmeye devam eden Offline Mod ve AI Soru Tahminleme özellikleri yakında eklenecektir.
 
 ---
-*KPSS Focus ile başarıya odaklan!*
+*Başarıya odaklan, KPSS Focus ile fark yarat!*
