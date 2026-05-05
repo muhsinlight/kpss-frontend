@@ -9,7 +9,9 @@ import {
     ScrollView,
     Text,
     TouchableOpacity,
-    View
+    View,
+    Modal,
+    TextInput
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
@@ -40,6 +42,10 @@ export default function NoteScreen() {
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [player, setPlayer] = useState<any>(null);
     const [playbackRate, setPlaybackRate] = useState(1.0);
+    const [showCreateNote, setShowCreateNote] = useState(false);
+    const [noteTitle, setNoteTitle] = useState(`${topicName} - `);
+    const [noteContent, setNoteContent] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
 
     const fetchNote = useCallback(async () => {
         try {
@@ -172,6 +178,34 @@ export default function NoteScreen() {
         }
     };
 
+    const handleCreateNote = async () => {
+        if (!noteTitle.trim() || !noteContent.trim()) return;
+        setIsSaving(true);
+        try {
+            const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/notes`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    title: noteTitle.trim(),
+                    content: noteContent.trim(),
+                }),
+            });
+            if (res.ok) {
+                setShowCreateNote(false);
+                setNoteTitle(`${topicName} - `);
+                setNoteContent('');
+                Alert.alert('Başarılı', 'Notunuz kaydedildi.');
+            }
+        } catch (e) {
+            Alert.alert('Hata', 'Not kaydedilemedi.');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
     const togglePlaybackRate = async () => {
         const rates = [1.0, 1.25, 1.5, 2.0];
         const nextRate = rates[(rates.indexOf(playbackRate) + 1) % rates.length];
@@ -183,11 +217,14 @@ export default function NoteScreen() {
 
     return (
         <SafeAreaView style={styles.container}>
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()}>
-                    <Ionicons name="arrow-back" size={24} color="#FFF" />
+            <View style={[styles.header, { marginBottom: 10 }]}>
+                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                    <Ionicons name="chevron-back" size={28} color="#FFF" />
                 </TouchableOpacity>
-                <Text style={styles.title} numberOfLines={1}>{topicName || 'Ders Notu'}</Text>
+                <View style={{ flex: 1 }}>
+                    <Text style={[styles.title, { fontSize: 20 }]} numberOfLines={1}>{topicName || 'Ders Notu'}</Text>
+                    <Text style={{ color: '#888', fontSize: 12 }}>Konu Anlatımı & Özet</Text>
+                </View>
             </View>
             
             {isLoading ? (
@@ -196,19 +233,22 @@ export default function NoteScreen() {
                 </View>
             ) : (
                 <ScrollView contentContainerStyle={styles.content}>
-                    <View style={styles.noteContainer}>
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
-                            <Text style={[styles.subtitle, { marginBottom: 0 }]}>Konu Özeti</Text>
+                    <View style={[styles.noteContainer, { backgroundColor: 'rgba(255,255,255,0.03)', borderTopWidth: 2, borderTopColor: '#6C63FF' }]}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                            <View>
+                                <Text style={[styles.subtitle, { marginBottom: 2, color: '#6C63FF' }]}>Konu Özeti</Text>
+                                <View style={{ height: 2, width: 30, backgroundColor: '#6C63FF', borderRadius: 1 }} />
+                            </View>
                             {topic?.isVerified && (
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(78, 205, 196, 0.1)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 }}>
                                     <Ionicons name="checkmark-circle" size={16} color="#4ECDC4" />
-                                    <Text style={{ color: '#4ECDC4', fontSize: 12 }}>AI Doğrulandı</Text>
+                                    <Text style={{ color: '#4ECDC4', fontSize: 11, fontWeight: '700' }}>AI DOĞRULANDI</Text>
                                 </View>
                             )}
                         </View>
                         
                         {/* Main Note / Definition */}
-                        <Text style={styles.noteText}>{displayNote || 'İçerik bulunamadı.'}</Text>
+                        <Text style={[styles.noteText, { color: '#FFF', fontSize: 17, lineHeight: 28 }]}>{displayNote || 'İçerik bulunamadı.'}</Text>
 
                         {/* Math Specific: Key Points */}
                         {topic?.keyPoints && topic.keyPoints.length > 0 && (
@@ -281,6 +321,47 @@ export default function NoteScreen() {
                     </View>
                 </ScrollView>
             )}
+
+            {/* FAB */}
+            <TouchableOpacity 
+                style={styles.fab} 
+                onPress={() => setShowCreateNote(true)}
+            >
+                <Ionicons name="add" size={30} color="#FFF" />
+            </TouchableOpacity>
+
+            {/* Create Note Modal */}
+            <Modal visible={showCreateNote} transparent animationType="fade">
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContent}>
+                        <Text style={styles.modalTitle}>Hızlı Not Ekle</Text>
+                        <TextInput
+                            style={styles.modalInput}
+                            placeholder="Not başlığı"
+                            placeholderTextColor="#555D7A"
+                            value={noteTitle}
+                            onChangeText={setNoteTitle}
+                        />
+                        <TextInput
+                            style={[styles.modalInput, styles.modalTextArea]}
+                            placeholder="Notunuzu yazın..."
+                            placeholderTextColor="#555D7A"
+                            value={noteContent}
+                            onChangeText={setNoteContent}
+                            multiline
+                            numberOfLines={6}
+                        />
+                        <View style={styles.modalActions}>
+                            <TouchableOpacity style={styles.modalCancel} onPress={() => setShowCreateNote(false)}>
+                                <Text style={styles.modalCancelText}>İptal</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.modalConfirm} onPress={handleCreateNote} disabled={isSaving}>
+                                {isSaving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.modalConfirmText}>Kaydet</Text>}
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 }

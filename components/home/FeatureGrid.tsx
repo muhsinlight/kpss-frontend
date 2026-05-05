@@ -47,6 +47,18 @@ export default function FeatureGrid() {
         color={RedesignColors.lavender} 
         onPress={() => router.push('/features/tasks')} 
       />
+      <FeatureBox 
+        title="Notlarım" 
+        icon="journal" 
+        color="#4ECDC4" 
+        onPress={() => router.push('/features/my-notes')} 
+      />
+      <FeatureBox 
+        title="AI Akıllı Pratik" 
+        icon="scan" 
+        color="#FF8C42" 
+        onPress={() => router.push('/features/smart-practice')} 
+      />
     </View>
   );
 }

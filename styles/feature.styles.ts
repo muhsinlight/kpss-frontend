@@ -445,5 +445,79 @@ export const featureStyles = StyleSheet.create({
     },
     columnWrapper: {
         justifyContent: 'space-between',
-    }
+    },
+    // FAB & Modal
+    fab: {
+        position: 'absolute',
+        bottom: 30,
+        right: 20,
+        width: 60,
+        height: 60,
+        borderRadius: 20,
+        backgroundColor: '#6C63FF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: '#6C63FF',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.5,
+        shadowRadius: 15,
+        elevation: 10,
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.85)',
+        justifyContent: 'center',
+        padding: 24,
+    },
+    modalContent: {
+        backgroundColor: '#16182A',
+        borderRadius: 32,
+        padding: 28,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.08)',
+    },
+    modalTitle: {
+        color: '#fff',
+        fontSize: 20,
+        fontWeight: 'bold',
+        marginBottom: 20,
+    },
+    modalInput: {
+        backgroundColor: '#0F0F1E',
+        borderRadius: 12,
+        padding: 16,
+        color: '#fff',
+        fontSize: 15,
+        borderWidth: 1,
+        borderColor: '#2A2A4A',
+        marginBottom: 12,
+    },
+    modalTextArea: {
+        minHeight: 120,
+        textAlignVertical: 'top',
+    },
+    modalActions: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        gap: 12,
+        marginTop: 12,
+    },
+    modalCancel: {
+        paddingHorizontal: 20,
+        paddingVertical: 12,
+    },
+    modalCancelText: {
+        color: '#8E94B0',
+        fontWeight: 'bold',
+    },
+    modalConfirm: {
+        backgroundColor: '#6C63FF',
+        paddingHorizontal: 24,
+        paddingVertical: 12,
+        borderRadius: 12,
+    },
+    modalConfirmText: {
+        color: '#fff',
+        fontWeight: 'bold',
+    },
 });

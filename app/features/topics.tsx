@@ -6,7 +6,10 @@ import {
     FlatList,
     Text,
     TouchableOpacity,
-    View
+    View,
+    Modal,
+    TextInput,
+    Alert
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
@@ -23,6 +26,10 @@ export default function TopicsScreen() {
     const { token } = useAuth();
     const [topics, setTopics] = useState<Topic[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [showCreateNote, setShowCreateNote] = useState(false);
+    const [noteTitle, setNoteTitle] = useState(`${lessonName} - `);
+    const [noteContent, setNoteContent] = useState('');
+    const [isSaving, setIsSaving] = useState(false);
 
     const fetchTopics = useCallback(async () => {
         try {
@@ -46,6 +53,34 @@ export default function TopicsScreen() {
         ]);
         setIsLoading(false);
     }, [token, lessonId, lessonName]);
+
+    const handleCreateNote = async () => {
+        if (!noteTitle.trim() || !noteContent.trim()) return;
+        setIsSaving(true);
+        try {
+            const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/notes`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    title: noteTitle.trim(),
+                    content: noteContent.trim(),
+                }),
+            });
+            if (res.ok) {
+                setShowCreateNote(false);
+                setNoteTitle(`${lessonName} - `);
+                setNoteContent('');
+                Alert.alert('Başarılı', 'Notunuz kaydedildi.');
+            }
+        } catch (e) {
+            Alert.alert('Hata', 'Not kaydedilemedi.');
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
     useEffect(() => {
         fetchTopics();
@@ -91,6 +126,47 @@ export default function TopicsScreen() {
                     ListEmptyComponent={<Text style={styles.emptyTextMargin}>Konu bulunamadı.</Text>}
                 />
             )}
+
+            {/* FAB */}
+            <TouchableOpacity 
+                style={styles.fab} 
+                onPress={() => setShowCreateNote(true)}
+            >
+                <Ionicons name="add" size={30} color="#FFF" />
+            </TouchableOpacity>
+
+            {/* Create Note Modal */}
+            <Modal visible={showCreateNote} transparent animationType="fade">
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContent}>
+                        <Text style={styles.modalTitle}>Hızlı Not Ekle</Text>
+                        <TextInput
+                            style={styles.modalInput}
+                            placeholder="Not başlığı"
+                            placeholderTextColor="#555D7A"
+                            value={noteTitle}
+                            onChangeText={setNoteTitle}
+                        />
+                        <TextInput
+                            style={[styles.modalInput, styles.modalTextArea]}
+                            placeholder="Notunuzu yazın..."
+                            placeholderTextColor="#555D7A"
+                            value={noteContent}
+                            onChangeText={setNoteContent}
+                            multiline
+                            numberOfLines={6}
+                        />
+                        <View style={styles.modalActions}>
+                            <TouchableOpacity style={styles.modalCancel} onPress={() => setShowCreateNote(false)}>
+                                <Text style={styles.modalCancelText}>İptal</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity style={styles.modalConfirm} onPress={handleCreateNote} disabled={isSaving}>
+                                {isSaving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.modalConfirmText}>Kaydet</Text>}
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </SafeAreaView>
     );
 }
