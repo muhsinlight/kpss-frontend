@@ -16,62 +16,86 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import { featureStyles as styles } from '../../styles/feature.styles';
+import { TopicNote } from '../../types/lessons.types';
 
-interface TopicNote {
-    id: number;
-    name: string;
-    note?: string; // Standard topic
-    definition?: string; // MathTopic
-    keyPoints?: string[]; // MathTopic
-    summary?: string; // MathTopic
-    example?: {
-        question: string;
-        options: string[];
-        explanation: Record<string, string>;
-    };
-    isVerified: boolean;
-    audioUrl?: string;
-}
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm, Controller } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { noteSchema } from '../../utils/validation';
 
 export default function NoteScreen() {
     const router = useRouter();
     const { topicId, topicName } = useLocalSearchParams();
     const { token } = useAuth();
-    const [topic, setTopic] = useState<TopicNote | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const queryClient = useQueryClient();
+
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [player, setPlayer] = useState<any>(null);
     const [playbackRate, setPlaybackRate] = useState(1.0);
     const [showCreateNote, setShowCreateNote] = useState(false);
-    const [noteTitle, setNoteTitle] = useState(`${topicName} - `);
-    const [noteContent, setNoteContent] = useState('');
-    const [isSaving, setIsSaving] = useState(false);
 
-    const fetchNote = useCallback(async () => {
-        try {
+    // TanStack Query for fetching note
+    const { data: topic, isLoading, error } = useQuery<TopicNote>({
+        queryKey: ['topic-note', topicId],
+        queryFn: async () => {
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/topic/${topicId}/note`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
-            if (response.ok) {
-                const result = await response.json();
-                setTopic(result);
-                setIsLoading(false);
-                return;
+            if (!response.ok) {
+                // Fallback for demo/test purposes as in original code
+                return {
+                    id: Number(topicId),
+                    name: topicName as string || 'Konu Özeti',
+                    note: `${topicName} konusu için özet hazırlanıyor veya şu an sunucuya erişilemiyor. Lütfen internet bağlantınızı kontrol edip tekrar deneyiniz. Bu bir test görünümüdür.`,
+                    isVerified: false
+                };
             }
-        } catch (error) {
-            console.error('Fetch note error:', error);
+            return await response.json();
+        },
+        enabled: !!token && !!topicId,
+    });
+
+    // React Hook Form with Yup for note creation
+    const { control, handleSubmit, reset, formState: { errors } } = useForm({
+        resolver: yupResolver(noteSchema),
+        defaultValues: {
+            title: `${topicName} - `,
+            content: '',
+            lesson: 'KPSS', // Hidden or auto-filled
+            topic: topicName as string,
         }
-        setTopic({
-            id: Number(topicId),
-            name: topicName as string || 'Konu Özeti',
-            note: `${topicName} konusu için özet hazırlanıyor veya şu an sunucuya erişilemiyor. Lütfen internet bağlantınızı kontrol edip tekrar deneyiniz. Bu bir test görünümüdür.`,
-            isVerified: false
-        });
-        setIsLoading(false);
-    }, [token, topicId, topicName]);
+    });
+
+    // TanStack Mutation for creating note
+    const createNoteMutation = useMutation({
+        mutationFn: async (data: any) => {
+            const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/notes`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data),
+            });
+            if (!res.ok) throw new Error('Not kaydedilemedi.');
+            return await res.json();
+        },
+        onSuccess: () => {
+            setShowCreateNote(false);
+            reset();
+            Alert.alert('Başarılı', 'Notunuz kaydedildi.');
+            queryClient.invalidateQueries({ queryKey: ['user-notes'] });
+        },
+        onError: (err: Error) => {
+            Alert.alert('Hata', err.message);
+        }
+    });
+
+    const handleCreateNote = (data: any) => {
+        createNoteMutation.mutate(data);
+    };
 
     useEffect(() => {
-        fetchNote();
         return () => {
             if (Platform.OS === 'web') {
                 window.speechSynthesis.cancel();
@@ -80,19 +104,16 @@ export default function NoteScreen() {
                 player.pause();
             }
         };
-    }, [fetchNote, player]);
+    }, [player]);
 
     const getFormattedText = (content: string | undefined): string => {
         if (!content) return '';
         try {
-            // Check if it's a JSON stringified array (your previous format)
             const parsed = JSON.parse(content);
             if (Array.isArray(parsed)) {
                 return parsed.join('\n\n');
             }
-        } catch (e) {
-            // Regular text
-        }
+        } catch (e) {}
         return content;
     };
 
@@ -100,11 +121,8 @@ export default function NoteScreen() {
     const displayNote = getFormattedText(mainContent);
 
     const handleSpeak = async () => {
-        // If already speaking, stop it
         if (isSpeaking) {
-            if (Platform.OS === 'web') {
-                window.speechSynthesis.cancel();
-            }
+            if (Platform.OS === 'web') window.speechSynthesis.cancel();
             if (player) {
                 player.pause();
                 setPlayer(null);
@@ -113,10 +131,7 @@ export default function NoteScreen() {
             return;
         }
 
-        // 1. Try to use pre-generated Cloudflare R2 audio if available (Mobile & Web)
         let audioUrl = topic?.audioUrl;
-
-        // If no audio URL yet, try to fetch/generate it from backend
         if (!audioUrl) {
             try {
                 const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/topic/${topicId}/audio`, {
@@ -125,8 +140,6 @@ export default function NoteScreen() {
                 if (response.ok) {
                     const data = await response.json();
                     audioUrl = data.audioUrl;
-                    // Update local topic state so we don't fetch again
-                    if (topic) setTopic({ ...topic, audioUrl });
                 }
             } catch (error) {
                 console.error('Audio fetch error:', error);
@@ -135,36 +148,27 @@ export default function NoteScreen() {
 
         if (audioUrl) {
             try {
-                // Use proxy to avoid SSL issues on Android/Native
                 const proxiedUrl = `${process.env.EXPO_PUBLIC_API_URL}/lessons/proxy-audio?url=${encodeURIComponent(audioUrl)}`;
-
                 const newPlayer = createAudioPlayer(proxiedUrl);
                 newPlayer.playbackRate = playbackRate;
-                
                 newPlayer.addListener('playbackStatusUpdate', (status) => {
                     if (status.didJustFinish) {
                         setIsSpeaking(false);
                         setPlayer(null);
                     }
                 });
-
                 newPlayer.play();
                 setPlayer(newPlayer);
                 setIsSpeaking(true);
                 return;
             } catch (error) {
                 console.error('Playback error:', error);
-                if (Platform.OS !== 'web') {
-                    Alert.alert("Hata", "Ses dosyası oynatılamadı.");
-                }
             }
         }
 
-        // 2. Fallback to Web Speech Synthesis (only on Web)
         if (Platform.OS === 'web') {
             const textToSpeak = displayNote + (topic?.summary ? '\n\nÖzet: ' + getFormattedText(topic.summary) : '');
             if (!textToSpeak) return;
-
             const synth = window.speechSynthesis;
             const utterance = new SpeechSynthesisUtterance(textToSpeak);
             utterance.lang = 'tr-TR';
@@ -175,34 +179,6 @@ export default function NoteScreen() {
             synth.speak(utterance);
         } else {
             Alert.alert("Bilgi", "Bu konu için henüz hazır bir ses kaydı bulunmamaktadır.");
-        }
-    };
-
-    const handleCreateNote = async () => {
-        if (!noteTitle.trim() || !noteContent.trim()) return;
-        setIsSaving(true);
-        try {
-            const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/notes`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    title: noteTitle.trim(),
-                    content: noteContent.trim(),
-                }),
-            });
-            if (res.ok) {
-                setShowCreateNote(false);
-                setNoteTitle(`${topicName} - `);
-                setNoteContent('');
-                Alert.alert('Başarılı', 'Notunuz kaydedildi.');
-            }
-        } catch (e) {
-            Alert.alert('Hata', 'Not kaydedilemedi.');
-        } finally {
-            setIsSaving(false);
         }
     };
 
@@ -221,9 +197,9 @@ export default function NoteScreen() {
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                     <Ionicons name="chevron-back" size={28} color="#FFF" />
                 </TouchableOpacity>
-                <View style={{ flex: 1 }}>
+                <View style={styles.noteHeaderInfo}>
                     <Text style={[styles.title, { fontSize: 20 }]} numberOfLines={1}>{topicName || 'Ders Notu'}</Text>
-                    <Text style={{ color: '#888', fontSize: 12 }}>Konu Anlatımı & Özet</Text>
+                    <Text style={styles.noteHeaderSubtitle}>Konu Anlatımı & Özet</Text>
                 </View>
             </View>
             
@@ -233,26 +209,26 @@ export default function NoteScreen() {
                 </View>
             ) : (
                 <ScrollView contentContainerStyle={styles.content}>
-                    <View style={[styles.noteContainer, { backgroundColor: 'rgba(255,255,255,0.03)', borderTopWidth: 2, borderTopColor: '#6C63FF' }]}>
+                    <View style={styles.noteContentCard}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                             <View>
-                                <Text style={[styles.subtitle, { marginBottom: 2, color: '#6C63FF' }]}>Konu Özeti</Text>
-                                <View style={{ height: 2, width: 30, backgroundColor: '#6C63FF', borderRadius: 1 }} />
+                                <Text style={styles.noteSubtitleText}>Konu Özeti</Text>
+                                <View style={styles.noteSubtitleUnderline} />
                             </View>
                             {topic?.isVerified && (
-                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(78, 205, 196, 0.1)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 }}>
+                                <View style={styles.verifiedBadge}>
                                     <Ionicons name="checkmark-circle" size={16} color="#4ECDC4" />
-                                    <Text style={{ color: '#4ECDC4', fontSize: 11, fontWeight: '700' }}>AI DOĞRULANDI</Text>
+                                    <Text style={styles.verifiedBadgeText}>AI DOĞRULANDI</Text>
                                 </View>
                             )}
                         </View>
                         
                         {/* Main Note / Definition */}
-                        <Text style={[styles.noteText, { color: '#FFF', fontSize: 17, lineHeight: 28 }]}>{displayNote || 'İçerik bulunamadı.'}</Text>
+                        <Text style={styles.mainNoteText}>{displayNote || 'İçerik bulunamadı.'}</Text>
 
                         {/* Math Specific: Key Points */}
                         {topic?.keyPoints && topic.keyPoints.length > 0 && (
-                            <View style={{ marginTop: 20, padding: 15, backgroundColor: 'rgba(78, 205, 196, 0.1)', borderRadius: 10 }}>
+                            <View style={styles.mathKeyPoints}>
                                 <Text style={{ color: '#4ECDC4', fontWeight: 'bold', marginBottom: 10 }}>Püf Noktalar</Text>
                                 {topic.keyPoints.map((point, idx) => (
                                     <View key={idx} style={{ flexDirection: 'row', gap: 8, marginBottom: 5 }}>
@@ -265,7 +241,7 @@ export default function NoteScreen() {
 
                         {/* Math Specific: Example */}
                         {topic?.example && (
-                            <View style={{ marginTop: 20, padding: 15, backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: 10, borderLeftWidth: 3, borderLeftColor: '#6C63FF' }}>
+                            <View style={styles.mathExample}>
                                 <Text style={{ color: '#6C63FF', fontWeight: 'bold', marginBottom: 10 }}>Örnek Soru</Text>
                                 <Text style={{ color: '#FFF', marginBottom: 10 }}>{topic.example.question}</Text>
                                 {topic.example.options && Array.isArray(topic.example.options) && topic.example.options.map((opt, idx) => (
@@ -314,8 +290,8 @@ export default function NoteScreen() {
                         </View>
                     ) : null}
 
-                    <View style={{ marginTop: 30, padding: 20, backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 12 }}>
-                        <Text style={{ color: '#666', fontSize: 13, fontStyle: 'italic', textAlign: 'center' }}>
+                    <View style={styles.systemInfoBox}>
+                        <Text style={styles.systemInfoText}>
                             {topic?.isVerified ? "Bu içerik müfredata uygun olarak doğrulanmıştır." : "Bu not KPSS müfredatına uygun olarak AI tarafından üretilmiştir."}
                         </Text>
                     </View>
@@ -335,28 +311,54 @@ export default function NoteScreen() {
                 <View style={styles.modalOverlay}>
                     <View style={styles.modalContent}>
                         <Text style={styles.modalTitle}>Hızlı Not Ekle</Text>
-                        <TextInput
-                            style={styles.modalInput}
-                            placeholder="Not başlığı"
-                            placeholderTextColor="#555D7A"
-                            value={noteTitle}
-                            onChangeText={setNoteTitle}
+                        
+                        <Controller
+                            control={control}
+                            name="title"
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <TextInput
+                                    style={[styles.modalInput, errors.title && { borderColor: '#FF6B6B' }]}
+                                    placeholder="Not başlığı"
+                                    placeholderTextColor="#555D7A"
+                                    onBlur={onBlur}
+                                    onChangeText={onChange}
+                                    value={value}
+                                />
+                            )}
                         />
-                        <TextInput
-                            style={[styles.modalInput, styles.modalTextArea]}
-                            placeholder="Notunuzu yazın..."
-                            placeholderTextColor="#555D7A"
-                            value={noteContent}
-                            onChangeText={setNoteContent}
-                            multiline
-                            numberOfLines={6}
+                        {errors.title && <Text style={{ color: '#FF6B6B', fontSize: 12, marginBottom: 10 }}>{errors.title.message}</Text>}
+
+                        <Controller
+                            control={control}
+                            name="content"
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <TextInput
+                                    style={[styles.modalInput, styles.modalTextArea, errors.content && { borderColor: '#FF6B6B' }]}
+                                    placeholder="Notunuzu yazın..."
+                                    placeholderTextColor="#555D7A"
+                                    onBlur={onBlur}
+                                    onChangeText={onChange}
+                                    value={value}
+                                    multiline
+                                    numberOfLines={6}
+                                />
+                            )}
                         />
+                        {errors.content && <Text style={{ color: '#FF6B6B', fontSize: 12, marginBottom: 10 }}>{errors.content.message}</Text>}
+
                         <View style={styles.modalActions}>
-                            <TouchableOpacity style={styles.modalCancel} onPress={() => setShowCreateNote(false)}>
+                            <TouchableOpacity style={styles.modalCancel} onPress={() => {
+                                setShowCreateNote(false);
+                                reset();
+                            }}>
                                 <Text style={styles.modalCancelText}>İptal</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity style={styles.modalConfirm} onPress={handleCreateNote} disabled={isSaving}>
-                                {isSaving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.modalConfirmText}>Kaydet</Text>}
+                            <TouchableOpacity 
+                                style={styles.modalConfirm} 
+                                onPress={handleSubmit(handleCreateNote)} 
+                                disabled={createNoteMutation.isPending}
+                            >
+                                {createNoteMutation.isPending ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.modalConfirmText}>Kaydet</Text>}
                             </TouchableOpacity>
                         </View>
                     </View>

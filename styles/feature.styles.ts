@@ -520,4 +520,77 @@ export const featureStyles = StyleSheet.create({
         color: '#fff',
         fontWeight: 'bold',
     },
+    // ─── Topic Note Enhancements ───────────────
+    noteHeaderInfo: {
+        flex: 1,
+    },
+    noteHeaderSubtitle: {
+        color: '#888',
+        fontSize: 12,
+    },
+    noteContentCard: {
+        backgroundColor: 'rgba(255,255,255,0.03)',
+        borderTopWidth: 2,
+        borderTopColor: '#6C63FF',
+        borderRadius: 16,
+        padding: 20,
+        marginTop: 10,
+    },
+    noteSubtitleText: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        color: '#6C63FF',
+        marginBottom: 2,
+    },
+    noteSubtitleUnderline: {
+        height: 2,
+        width: 30,
+        backgroundColor: '#6C63FF',
+        borderRadius: 1,
+    },
+    verifiedBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 12,
+    },
+    verifiedBadgeText: {
+        color: '#4ECDC4',
+        fontSize: 11,
+        fontWeight: '700',
+    },
+    mainNoteText: {
+        color: '#FFF',
+        fontSize: 17,
+        lineHeight: 28,
+    },
+    mathKeyPoints: {
+        marginTop: 20,
+        padding: 15,
+        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+        borderRadius: 10,
+    },
+    mathExample: {
+        marginTop: 20,
+        padding: 15,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: 10,
+        borderLeftWidth: 3,
+        borderLeftColor: '#6C63FF',
+    },
+    systemInfoBox: {
+        marginTop: 30,
+        padding: 20,
+        backgroundColor: 'rgba(255,255,255,0.03)',
+        borderRadius: 12,
+    },
+    systemInfoText: {
+        color: '#666',
+        fontSize: 13,
+        fontStyle: 'italic',
+        textAlign: 'center',
+    },
 });

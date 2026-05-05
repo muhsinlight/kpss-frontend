@@ -59,6 +59,12 @@ export default function FeatureGrid() {
         color="#FF8C42" 
         onPress={() => router.push('/features/smart-practice')} 
       />
+      <FeatureBox 
+        title="AI Adaptif Sınav" 
+        icon="rocket" 
+        color="#4ECDC4" 
+        onPress={() => router.push('/features/adaptive-quiz' as any)} 
+      />
     </View>
   );
 }

@@ -708,4 +708,43 @@ export const notesStyles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '600',
   },
+  systemNoteContainer: {
+    marginBottom: 20,
+    padding: 12,
+    backgroundColor: 'rgba(78, 205, 196, 0.05)',
+    borderRadius: 12,
+    borderLeftWidth: 3,
+    borderLeftColor: '#4ECDC4',
+  },
+  systemNoteLabel: {
+    color: '#4ECDC4',
+    fontWeight: 'bold',
+    fontSize: 12,
+    marginBottom: 4,
+  },
+  systemNoteText: {
+    color: '#8E94B0',
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  answeredCountText: {
+    color: '#8E94B0',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  // ─── Error States ───────────────────────────
+  errorContainer: {
+    flex: 1,
+    backgroundColor: '#0F0F1E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  errorText: {
+    color: '#fff',
+    marginTop: 16,
+    textAlign: 'center',
+    fontSize: 15,
+    lineHeight: 22,
+  },
 });

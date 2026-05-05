@@ -9,6 +9,8 @@ import { PomodoroProvider } from "../context/PomodoroContext";
 import { ProfileProvider } from "../context/ProfileContext";
 import { SocialProvider } from "../context/SocialContext";
 import { ThemeProvider } from "../context/ThemeContext";
+import { QueryProvider } from "../context/QueryContext";
+
 
 SplashScreen.preventAutoHideAsync();
 
@@ -44,16 +46,18 @@ function RootLayoutContent() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <PomodoroProvider>
-          <ProfileProvider>
-            <SocialProvider>
-              <RootLayoutContent />
-            </SocialProvider>
-          </ProfileProvider>
-        </PomodoroProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <QueryProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <PomodoroProvider>
+            <ProfileProvider>
+              <SocialProvider>
+                <RootLayoutContent />
+              </SocialProvider>
+            </ProfileProvider>
+          </PomodoroProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </QueryProvider>
   );
 }
