@@ -13,10 +13,11 @@ import { RedesignColors } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 import { useGamification } from '../../hooks/useGamification';
 import { homeStyles as styles } from '../../styles/home.styles';
-
-
 import FeatureGrid from '../../components/home/FeatureGrid';
 import ProfileModal from '../../components/home/ProfileModal';
+import { useQuery } from '@tanstack/react-query';
+
+const API = process.env.EXPO_PUBLIC_API_URL;
 
 const KPSS_DATE = new Date('2026-06-27T09:00:00');
 
@@ -26,6 +27,44 @@ export default function HomeScreen() {
   const { userStats } = useGamification();
 
   const [profileModalVisible, setProfileModalVisible] = useState(false);
+  const { token } = useAuth();
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [isRevealed, setIsRevealed] = useState(false);
+
+  const { data: quickQuestion, isLoading: isQuestionLoading } = useQuery({
+    queryKey: ['quick-question-home'],
+    queryFn: async () => {
+      const response = await fetch(`${API}/trial-exams/quick`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (data.questions && data.questions.length > 0) {
+        const q = data.questions[0];
+        return {
+          ...q,
+          options: Array.isArray(q.options) 
+            ? q.options.map((o: any, idx: number) => ({
+                id: o.id || String(idx),
+                label: o.label || String.fromCharCode(65 + idx),
+                content: typeof o === 'string' ? o : (o.content || o.text || String(o))
+              }))
+            : Object.entries(q.options || {}).map(([key, val]) => ({
+                id: key,
+                label: key,
+                content: typeof val === 'string' ? val : (val as any).content || String(val)
+              }))
+        };
+      }
+      return null;
+    },
+    enabled: !!token,
+  });
+
+  const handleOptionSelect = (idx: number) => {
+    if (isRevealed) return;
+    setSelectedOption(idx);
+    setIsRevealed(true);
+  };
 
   const calcCountdown = useCallback(() => {
     const now = new Date();
@@ -115,6 +154,72 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
+        
+        {quickQuestion && (
+          <View style={[styles.countdownCard, { marginTop: 15, padding: 20 }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 15 }}>
+              <View style={[styles.countdownIconWrap, { backgroundColor: 'rgba(108, 99, 255, 0.2)', marginRight: 12 }]}>
+                <Ionicons name="flash" size={20} color="#6C63FF" />
+              </View>
+              <Text style={[styles.countdownLabel, { color: '#6C63FF', fontSize: 16, fontWeight: '700' }]}>Hızlı Soru Pratiği</Text>
+            </View>
+
+            <Text style={{ color: '#fff', fontSize: 15, marginBottom: 15, lineHeight: 22 }}>
+              {quickQuestion.content || quickQuestion.question}
+            </Text>
+
+            <View style={{ gap: 10 }}>
+              {quickQuestion.options.map((opt: any, idx: number) => {
+                const isCorrect = quickQuestion.correctAnswer === opt.label || quickQuestion.correctAnswer === opt.content;
+                const isSelected = selectedOption === idx;
+                
+                let bgColor = 'rgba(255, 255, 255, 0.05)';
+                let borderColor = 'rgba(255, 255, 255, 0.1)';
+                
+                if (isRevealed) {
+                  if (isCorrect) {
+                    bgColor = 'rgba(78, 205, 196, 0.2)';
+                    borderColor = '#4ECDC4';
+                  } else if (isSelected) {
+                    bgColor = 'rgba(255, 107, 107, 0.2)';
+                    borderColor = '#FF6B6B';
+                  }
+                } else if (isSelected) {
+                  borderColor = '#6C63FF';
+                  bgColor = 'rgba(108, 99, 255, 0.1)';
+                }
+
+                return (
+                  <TouchableOpacity 
+                    key={opt.id}
+                    onPress={() => handleOptionSelect(idx)}
+                    style={{
+                      padding: 12,
+                      borderRadius: 10,
+                      backgroundColor: bgColor,
+                      borderWidth: 1,
+                      borderColor: borderColor,
+                    }}
+                    disabled={isRevealed}
+                  >
+                    <Text style={{ color: isRevealed && isCorrect ? '#4ECDC4' : '#fff' }}>
+                      {opt.label}) {opt.content}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {isRevealed && (
+              <TouchableOpacity 
+                style={{ marginTop: 15, alignSelf: 'flex-end' }}
+                onPress={() => router.push('/features/adaptive-quiz')}
+              >
+                <Text style={{ color: '#6C63FF', fontWeight: '600' }}>Daha Fazla Çöz →</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
 
         <Text style={styles.sectionTitle}>Senin Keşif Yolun</Text>
         <FeatureGrid />

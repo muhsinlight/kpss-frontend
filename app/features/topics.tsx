@@ -26,9 +26,6 @@ export default function TopicsScreen() {
     const { token } = useAuth();
     const [topics, setTopics] = useState<Topic[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [showCreateNote, setShowCreateNote] = useState(false);
-    const [noteTitle, setNoteTitle] = useState(`${lessonName} - `);
-    const [noteContent, setNoteContent] = useState('');
     const [isSaving, setIsSaving] = useState(false);
 
     const fetchTopics = useCallback(async () => {
@@ -38,7 +35,8 @@ export default function TopicsScreen() {
             });
             if (response.ok) {
                 const result = await response.json();
-                setTopics(result);
+                const rawData = Array.isArray(result) ? result : (result.data || []);
+                setTopics(rawData);
                 setIsLoading(false);
                 return;
             }
@@ -54,54 +52,48 @@ export default function TopicsScreen() {
         setIsLoading(false);
     }, [token, lessonId, lessonName]);
 
-    const handleCreateNote = async () => {
-        if (!noteTitle.trim() || !noteContent.trim()) return;
-        setIsSaving(true);
-        try {
-            const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/notes`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    title: noteTitle.trim(),
-                    content: noteContent.trim(),
-                }),
-            });
-            if (res.ok) {
-                setShowCreateNote(false);
-                setNoteTitle(`${lessonName} - `);
-                setNoteContent('');
-                Alert.alert('Başarılı', 'Notunuz kaydedildi.');
-            }
-        } catch (e) {
-            Alert.alert('Hata', 'Not kaydedilemedi.');
-        } finally {
-            setIsSaving(false);
-        }
-    };
 
     useEffect(() => {
         fetchTopics();
     }, [fetchTopics]);
 
-    const renderTopic = ({ item }: { item: Topic }) => (
-        <TouchableOpacity 
-            style={styles.topicCard}
-            onPress={() => router.push({
-                pathname: '/features/note',
-                params: { topicId: item.id, topicName: item.name }
-            })}
-        >
-            <View style={styles.topicIconWrap}>
-                <Ionicons name="document-text" size={18} color="#4ECDC4" />
-            </View>
-            <Text style={styles.topicName} numberOfLines={2}>
-                {item.name}
-            </Text>
-        </TouchableOpacity>
-    );
+    const renderTopic = ({ item }: { item: any }) => {
+        if (item.isVirtual) {
+            return (
+                <TouchableOpacity 
+                    style={[styles.topicCard, { backgroundColor: 'rgba(108, 99, 255, 0.1)', borderColor: '#6C63FF' }]}
+                    onPress={() => router.push({
+                        pathname: '/features/lesson-user-notes',
+                        params: { lessonName: lessonName }
+                    })}
+                >
+                    <View style={[styles.topicIconWrap, { backgroundColor: 'rgba(108, 99, 255, 0.2)' }]}>
+                        <Ionicons name="folder" size={20} color="#6C63FF" />
+                    </View>
+                    <Text style={[styles.topicName, { color: '#6C63FF' }]} numberOfLines={2}>
+                        Kendi Notlarım
+                    </Text>
+                </TouchableOpacity>
+            );
+        }
+
+        return (
+            <TouchableOpacity 
+                style={styles.topicCard}
+                onPress={() => router.push({
+                    pathname: '/features/note',
+                    params: { topicId: item.id, topicName: item.name }
+                })}
+            >
+                <View style={styles.topicIconWrap}>
+                    <Ionicons name="document-text" size={18} color="#4ECDC4" />
+                </View>
+                <Text style={styles.topicName} numberOfLines={2}>
+                    {item.name}
+                </Text>
+            </TouchableOpacity>
+        );
+    };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -117,7 +109,7 @@ export default function TopicsScreen() {
                 </View>
             ) : (
                 <FlatList
-                    data={topics}
+                    data={[{ id: 'virtual-folder', name: 'Kendi Notlarım', isVirtual: true }, ...topics]}
                     renderItem={renderTopic}
                     keyExtractor={(item) => item.id.toString()}
                     numColumns={2}
@@ -127,46 +119,6 @@ export default function TopicsScreen() {
                 />
             )}
 
-            {/* FAB */}
-            <TouchableOpacity 
-                style={styles.fab} 
-                onPress={() => setShowCreateNote(true)}
-            >
-                <Ionicons name="add" size={30} color="#FFF" />
-            </TouchableOpacity>
-
-            {/* Create Note Modal */}
-            <Modal visible={showCreateNote} transparent animationType="fade">
-                <View style={styles.modalOverlay}>
-                    <View style={styles.modalContent}>
-                        <Text style={styles.modalTitle}>Hızlı Not Ekle</Text>
-                        <TextInput
-                            style={styles.modalInput}
-                            placeholder="Not başlığı"
-                            placeholderTextColor="#555D7A"
-                            value={noteTitle}
-                            onChangeText={setNoteTitle}
-                        />
-                        <TextInput
-                            style={[styles.modalInput, styles.modalTextArea]}
-                            placeholder="Notunuzu yazın..."
-                            placeholderTextColor="#555D7A"
-                            value={noteContent}
-                            onChangeText={setNoteContent}
-                            multiline
-                            numberOfLines={6}
-                        />
-                        <View style={styles.modalActions}>
-                            <TouchableOpacity style={styles.modalCancel} onPress={() => setShowCreateNote(false)}>
-                                <Text style={styles.modalCancelText}>İptal</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity style={styles.modalConfirm} onPress={handleCreateNote} disabled={isSaving}>
-                                {isSaving ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.modalConfirmText}>Kaydet</Text>}
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </View>
-            </Modal>
         </SafeAreaView>
     );
 }

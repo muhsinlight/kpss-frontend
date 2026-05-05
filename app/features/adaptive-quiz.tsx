@@ -19,24 +19,78 @@ import { QuizData, QuizQuestion, QuizState } from '../../types/quiz.types';
 
 const API = process.env.EXPO_PUBLIC_API_URL;
 
-export default function AdaptiveQuizScreen() {
+export default function QuickPracticeScreen() {
   const router = useRouter();
   const { token } = useAuth();
   const queryClient = useQueryClient();
 
   const [quizState, setQuizState] = useState<QuizState>({});
+  const [quizMode, setQuizMode] = useState<'adaptive' | 'random'>('adaptive');
 
   const { data: quizData, isLoading, error, refetch } = useQuery<QuizData>({
     queryKey: ['adaptive-quiz'],
     queryFn: async () => {
-      const response = await fetch(`${API}/quiz/adaptive`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
+      try {
+        // First try adaptive (mistake-based) questions
+        const response = await fetch(`${API}/quiz/adaptive`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        const data = await response.json();
+        
+        if (data.status === 'success' && data.data?.questions?.length > 0) {
+          setQuizMode('adaptive');
+          // Ensure options are correctly formatted
+          const mappedQuestions = data.data.questions.map((q: any) => ({
+            ...q,
+            options: Array.isArray(q.options)
+              ? q.options.map((o: any, idx: number) => ({
+                  id: o.id || String(idx),
+                  label: o.label || String.fromCharCode(65 + idx),
+                  content: typeof o === 'string' ? o : (o.content || o.text || String(o))
+                }))
+              : Object.entries(q.options || {}).map(([key, val]) => ({
+                  id: key,
+                  label: key,
+                  content: typeof val === 'string' ? val : (val as any).content || String(val)
+                }))
+          }));
+          return { ...data.data, questions: mappedQuestions };
+        }
+      } catch (e) {
+        console.log('Adaptive quiz fetch failed, trying random...');
+      }
+
+      // Fallback to random questions if adaptive fails or has no questions
+      const randomResponse = await fetch(`${API}/trial-exams/quick`, {
+        headers: { 'Authorization': `Bearer ${token}` },
       });
-      const data = await response.json();
-      if (data.status !== 'success') throw new Error(data.message || 'Sınav yüklenemedi.');
-      return data.data;
+      const randomData = await randomResponse.json();
+      
+        if (randomData.questions && randomData.questions.length > 0) {
+        setQuizMode('random');
+        // Map trial questions to quiz format if needed
+        const questions = randomData.questions.slice(0, 5).map((q: any) => ({
+          id: q.id,
+          content: q.content || q.question,
+          lesson: q.lesson || 'Karma',
+          topic: q.topic || 'Genel',
+          correctAnswer: q.correctAnswer,
+          options: Array.isArray(q.options) 
+            ? q.options.map((o: any, idx: number) => ({
+                id: o.id || String(idx),
+                label: o.label || String.fromCharCode(65 + idx),
+                content: typeof o === 'string' ? o : (o.content || o.text || String(o))
+              }))
+            : Object.entries(q.options || {}).map(([key, val]) => ({
+                id: key,
+                label: key,
+                content: typeof val === 'string' ? val : (val as any).content || String(val)
+              }))
+        }));
+        return { questions };
+      }
+      
+      throw new Error('Şu an soru yüklenemedi. Lütfen sonra tekrar deneyiniz.');
     },
     enabled: !!token,
   });
@@ -53,12 +107,11 @@ export default function AdaptiveQuizScreen() {
         },
         body: JSON.stringify({ results }),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || 'Sonuçlar kaydedilemedi.');
-      return data;
+      if (!response.ok) throw new Error('Sonuçlar kaydedilemedi.');
+      return await response.json();
     },
     onSuccess: () => {
-      Alert.alert('Tebrikler!', 'Sonuçların kaydedildi ve çalışma planın güncellendi.', [
+      Alert.alert('Tebrikler!', 'Pratik tamamlandı! Performans verilerin güncellendi.', [
         { text: 'Tamam', onPress: () => router.back() }
       ]);
       queryClient.invalidateQueries({ queryKey: ['user-performance'] });
@@ -86,7 +139,8 @@ export default function AdaptiveQuizScreen() {
     const q = questions[questionIdx];
     if (!q) return false;
     const label = getOptionLabel(optionIdx);
-    return q.correctAnswer === label;
+    // Handle both Label based comparison (A, B, C) and direct content if necessary
+    return q.correctAnswer === label || q.correctAnswer === q.options[optionIdx]?.content;
   };
 
   const getOptionStyle = (questionIdx: number, optionIdx: number) => {
@@ -114,7 +168,7 @@ export default function AdaptiveQuizScreen() {
     return (
       <View style={[styles.spContainer, { justifyContent: 'center', alignItems: 'center' }]}>
         <ActivityIndicator size="large" color="#6C63FF" />
-        <Text style={styles.errorText}>Zayıf olduğun konular analiz ediliyor...</Text>
+        <Text style={styles.errorText}>Sorular hazırlanıyor...</Text>
       </View>
     );
   }
@@ -137,14 +191,22 @@ export default function AdaptiveQuizScreen() {
         <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="close" size={28} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.spHeaderTitle}>AI Adaptif Sınav</Text>
-        <Text style={styles.answeredCountText}>{answeredCount}/5</Text>
+        <Text style={styles.spHeaderTitle}>
+          {quizMode === 'adaptive' ? 'Yanlış Giderme' : 'Hızlı Pratik'}
+        </Text>
+        <Text style={styles.answeredCountText}>{answeredCount}/{questions.length}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.spScrollContent}>
-        <View style={styles.systemNoteContainer}>
-            <Text style={styles.systemNoteLabel}>SİSTEM NOTU:</Text>
-            <Text style={styles.systemNoteText}>Bu 5 soru, geçmiş performansına göre en çok zorlandığın konulardan seçildi.</Text>
+        <View style={[styles.systemNoteContainer, { backgroundColor: quizMode === 'adaptive' ? 'rgba(78, 205, 196, 0.1)' : 'rgba(108, 99, 255, 0.1)' }]}>
+            <Text style={[styles.systemNoteLabel, { color: quizMode === 'adaptive' ? '#4ECDC4' : '#6C63FF' }]}>
+              {quizMode === 'adaptive' ? 'ANALİZ SONUCU:' : 'GÜNLÜK PRATİK:'}
+            </Text>
+            <Text style={styles.systemNoteText}>
+              {quizMode === 'adaptive' 
+                ? 'Bu sorular, geçmişte yanlış yaptığın veya zorlandığın konulardan seçildi.' 
+                : 'Zayıf olduğun konu bulunamadı, senin için günün rastgele sorularını seçtik.'}
+            </Text>
         </View>
 
         {questions.map((q: QuizQuestion, qIdx: number) => (
@@ -161,19 +223,19 @@ export default function AdaptiveQuizScreen() {
                 onPress={() => handleOptionSelect(qIdx, oIdx)}
                 disabled={quizState[qIdx]?.revealed}
               >
-                <Text style={styles.quizOptionText}>{opt.label}) {opt.content}</Text>
+                <Text style={styles.quizOptionText}>{opt.label || getOptionLabel(oIdx)}) {opt.content}</Text>
               </TouchableOpacity>
             ))}
           </View>
         ))}
 
-        {answeredCount === 5 && (
+        {answeredCount === questions.length && (
           <TouchableOpacity 
             style={[styles.sendBtn, { marginTop: 20 }]} 
             onPress={handleSubmit}
             disabled={submitMutation.isPending}
           >
-            {submitMutation.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.sendBtnText}>Sınavı Tamamla ve Verileri Güncelle</Text>}
+            {submitMutation.isPending ? <ActivityIndicator color="#fff" /> : <Text style={styles.sendBtnText}>Pratiği Tamamla</Text>}
           </TouchableOpacity>
         )}
       </ScrollView>

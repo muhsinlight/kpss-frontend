@@ -48,20 +48,14 @@ export default function FeatureGrid() {
         onPress={() => router.push('/features/tasks')} 
       />
       <FeatureBox 
-        title="Notlarım" 
-        icon="journal" 
-        color="#4ECDC4" 
-        onPress={() => router.push('/features/my-notes')} 
-      />
-      <FeatureBox 
         title="AI Akıllı Pratik" 
         icon="scan" 
         color="#FF8C42" 
         onPress={() => router.push('/features/smart-practice')} 
       />
       <FeatureBox 
-        title="AI Adaptif Sınav" 
-        icon="rocket" 
+        title="Yanlış Giderme" 
+        icon="alert-circle" 
         color="#4ECDC4" 
         onPress={() => router.push('/features/adaptive-quiz' as any)} 
       />
