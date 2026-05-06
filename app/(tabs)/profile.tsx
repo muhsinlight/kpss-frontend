@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +19,7 @@ import ProfileInfoSection from '../../components/profile/ProfileInfoSection';
 import ProfileMedals from '../../components/profile/ProfileMedals';
 
 export default function ProfileScreen() {
+  const router = useRouter();
   const { user, signOut, refreshUser } = useAuth();
   const { profile, updateProfile } = useProfile();
   const { userStats, goals } = useGamification();
@@ -105,6 +107,7 @@ export default function ProfileScreen() {
           onAvatarPress={() => setAvatarModal(true)}
           role={user?.role}
           childCode={user?.childCode}
+          isPremium={user?.isPremium}
         />
 
         <ProfileLevelCard
@@ -143,6 +146,49 @@ export default function ProfileScreen() {
         />
 
         <ProfileMedals earnedMedals={profile.medals} />
+        
+        <View style={{ margin: 16, padding: 20, backgroundColor: RedesignColors.bgSurface, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
+            <View>
+              <Text style={{ color: '#fff', fontSize: 18, fontWeight: '900' }}>Abonelik Paketi</Text>
+              <Text style={{ color: RedesignColors.textSecondary, fontSize: 13 }}>Hesap Durumu</Text>
+            </View>
+            <View style={{ 
+              backgroundColor: user?.isPremium ? 'rgba(78, 205, 196, 0.1)' : 'rgba(255,140,66,0.1)', 
+              paddingHorizontal: 12, 
+              paddingVertical: 6, 
+              borderRadius: 12 
+            }}>
+              <Text style={{ 
+                color: user?.isPremium ? '#4ECDC4' : RedesignColors.accent, 
+                fontWeight: '800', 
+                fontSize: 12 
+              }}>
+                {user?.isPremium ? 'PREMIUM' : 'STANDART'}
+              </Text>
+            </View>
+          </View>
+          
+          <Text style={{ color: RedesignColors.textMuted, fontSize: 14, lineHeight: 20, marginBottom: 15 }}>
+            {user?.isPremium 
+              ? 'Yapay zeka destekli yüksek kaliteli sesler ve sınırsız analiz özellikleri aktif.' 
+              : 'Standart pakettesin. Yüksek kaliteli AI sesleri ve sınırsız soru çözümü için yükselt.'}
+          </Text>
+          
+          {!user?.isPremium && (
+            <TouchableOpacity 
+              style={{ 
+                backgroundColor: RedesignColors.accent, 
+                padding: 16, 
+                borderRadius: 16, 
+                alignItems: 'center' 
+              }}
+              activeOpacity={0.8}
+            >
+              <Text style={{ color: '#000', fontWeight: '900', fontSize: 15 }}>Premium&apos;a Yükselt</Text>
+            </TouchableOpacity>
+          )}
+        </View>
 
         {user?.role === 'PARENT' && (
           <TouchableOpacity 

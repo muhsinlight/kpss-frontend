@@ -21,11 +21,12 @@ import { useQuery } from '@tanstack/react-query';
 export default function NoteScreen() {
     const router = useRouter();
     const { topicId, topicName } = useLocalSearchParams();
-    const { token } = useAuth();
+    const { token, user } = useAuth();
 
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [player, setPlayer] = useState<any>(null);
     const [playbackRate, setPlaybackRate] = useState(1.0);
+    const [audioTier, setAudioTier] = useState<'standard' | 'premium' | null>(null);
 
     // TanStack Query for fetching note
     const { data: topic, isLoading } = useQuery<TopicNote>({
@@ -92,6 +93,7 @@ export default function NoteScreen() {
                 if (response.ok) {
                     const data = await response.json();
                     audioUrl = data.audioUrl;
+                    setAudioTier(data.tier);
                 }
             } catch (error) {
                 console.error('Audio fetch error:', error);
@@ -227,6 +229,11 @@ export default function NoteScreen() {
                                 <Text style={styles.ttsButtonText}>
                                     {isSpeaking ? "Durdur" : "Notu Dinle"}
                                 </Text>
+                                {(user?.isPremium || audioTier === 'premium') && (
+                                    <View style={{ backgroundColor: '#FFD700', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, marginLeft: 8 }}>
+                                        <Text style={{ color: '#000', fontSize: 10, fontWeight: 'bold' }}>PRO</Text>
+                                    </View>
+                                )}
                             </TouchableOpacity>
 
                             <TouchableOpacity 
@@ -240,7 +247,9 @@ export default function NoteScreen() {
 
                     <View style={styles.systemInfoBox}>
                         <Text style={styles.systemInfoText}>
-                            {topic?.isVerified ? "Bu içerik müfredata uygun olarak doğrulanmıştır." : "Bu not KPSS müfredatına uygun olarak AI tarafından üretilmiştir."}
+                            {user?.isPremium 
+                                ? "✨ Premium üyesiniz. En yüksek kalitede AI ses motoru (Fish Speech) kullanılmaktadır." 
+                                : (topic?.isVerified ? "Bu içerik müfredata uygun olarak doğrulanmıştır." : "Bu not KPSS müfredatına uygun olarak AI tarafından üretilmiştir.")}
                         </Text>
                     </View>
                 </ScrollView>

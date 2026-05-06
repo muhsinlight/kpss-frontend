@@ -23,11 +23,10 @@ const KPSS_DATE = new Date('2026-06-27T09:00:00');
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const { userStats } = useGamification();
 
   const [profileModalVisible, setProfileModalVisible] = useState(false);
-  const { token } = useAuth();
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [isRevealed, setIsRevealed] = useState(false);
 
@@ -154,6 +153,36 @@ export default function HomeScreen() {
             </View>
           </View>
         </View>
+        
+        {!user?.isPremium && (
+          <TouchableOpacity 
+            style={{ 
+              marginHorizontal: 20, 
+              marginTop: 15, 
+              padding: 20, 
+              borderRadius: 24, 
+              overflow: 'hidden',
+              backgroundColor: '#1A1A2E',
+              borderWidth: 1,
+              borderColor: 'rgba(255, 215, 0, 0.3)',
+            }}
+            activeOpacity={0.9}
+          >
+            <View style={{ position: 'absolute', top: -50, right: -50, width: 150, height: 150, borderRadius: 75, backgroundColor: 'rgba(255, 215, 0, 0.1)' }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+              <View style={{ backgroundColor: 'rgba(255, 215, 0, 0.2)', padding: 8, borderRadius: 12, marginRight: 12 }}>
+                <Ionicons name="diamond" size={20} color="#FFD700" />
+              </View>
+              <Text style={{ color: '#FFD700', fontSize: 18, fontWeight: '900' }}>Premium&apos;a Geç</Text>
+            </View>
+            <Text style={{ color: '#E0E0E0', fontSize: 14, lineHeight: 20, marginBottom: 15 }}>
+              Fish Speech AI ile <Text style={{ fontWeight: 'bold', color: '#fff' }}>gerçekçi insan sesiyle</Text> ders notlarını dinle, sınırsız analiz özelliğini keşfet!
+            </Text>
+            <View style={{ backgroundColor: '#FFD700', paddingVertical: 12, borderRadius: 14, alignItems: 'center' }}>
+              <Text style={{ color: '#000', fontWeight: '900', fontSize: 14 }}>Ayrıcalıkları Keşfet</Text>
+            </View>
+          </TouchableOpacity>
+        )}
         
         {quickQuestion && (
           <View style={[styles.countdownCard, { marginTop: 15, padding: 20 }]}>

@@ -15,6 +15,7 @@ interface ProfileHeroCardProps {
   onAvatarPress: () => void;
   childCode?: string;
   role?: string;
+  isPremium?: boolean;
 }
 
 export default function ProfileHeroCard({
@@ -28,6 +29,7 @@ export default function ProfileHeroCard({
   onAvatarPress,
   role,
   childCode,
+  isPremium,
 }: ProfileHeroCardProps) {
   return (
     <View style={styles.heroCard}>
@@ -44,6 +46,21 @@ export default function ProfileHeroCard({
       </TouchableOpacity>
 
       <Text style={styles.heroName}>{username}</Text>
+      {isPremium && (
+        <View style={{
+          backgroundColor: '#FFD700',
+          paddingHorizontal: 8,
+          paddingVertical: 2,
+          borderRadius: 4,
+          marginTop: 4,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 4
+        }}>
+          <Ionicons name="star" size={12} color="#000" />
+          <Text style={{ color: '#000', fontSize: 10, fontWeight: '900' }}>PREMIUM</Text>
+        </View>
+      )}
 
       {editMode ? (
         <TextInput

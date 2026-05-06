@@ -6,6 +6,7 @@ export interface User {
   rewardPoints?: number;
   role: 'ADMIN' | 'MEMBER' | 'PARENT';
   childCode?: string;
+  isPremium: boolean;
 }
 
 export interface AuthContextType {
