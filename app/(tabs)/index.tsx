@@ -59,6 +59,17 @@ export default function HomeScreen() {
     enabled: !!token,
   });
 
+  const { data: news, isLoading: isNewsLoading } = useQuery({
+    queryKey: ['kpss-news'],
+    queryFn: async () => {
+      const response = await fetch(`${API}/news`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      return await response.json();
+    },
+    enabled: !!token,
+  });
+
   const handleOptionSelect = (idx: number) => {
     if (isRevealed) return;
     setSelectedOption(idx);
@@ -255,36 +266,47 @@ export default function HomeScreen() {
 
 <View style={{ height: 20 }} />
 
-        <View style={styles.motivationSection}>
-          <View style={styles.motivationCard}>
-            <View style={styles.motivationGradient} />
-            <Text style={styles.motivationQuote}>
-              &quot;Zorluklar, başarının değerini artıran süslerdir.&quot;
-            </Text>
-            <Text style={styles.motivationAuthor}>— Mevlana</Text>
+        <View style={{ marginTop: 25, marginBottom: 20 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15, paddingHorizontal: 4 }}>
+            <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>Günün Gelişmeleri</Text>
+            <TouchableOpacity onPress={() => router.push('/features/lessons')}>
+               <Text style={{ color: RedesignColors.accent, fontWeight: '700', fontSize: 13 }}>Tümünü Gör</Text>
+            </TouchableOpacity>
           </View>
-
-          <View style={styles.tipRow}>
-            <View style={styles.tipCard}>
-              <View style={styles.tipHeader}>
-                <Ionicons name="bulb" size={16} color={RedesignColors.teal} />
-                <Text style={styles.tipTitle}>Günün İpucu</Text>
-              </View>
-              <Text style={styles.tipText}>
-                Pomodoro tekniği ile 25 dk odaklanıp 5 dk mola vermeyi dene.
-              </Text>
-            </View>
-            
-            <View style={styles.tipCard}>
-              <View style={styles.tipHeader}>
-                <Ionicons name="stats-chart" size={16} color={RedesignColors.teal} />
-                <Text style={styles.tipTitle}>Hızlı Özet</Text>
-              </View>
-              <Text style={styles.tipText}>
-                Bugün {userStats.xp} XP topladın. Hedefine çok yakınsın!
-              </Text>
-            </View>
-          </View>
+          
+          <ScrollView 
+            horizontal 
+            showsHorizontalScrollIndicator={false} 
+            contentContainerStyle={{ paddingHorizontal: 4, gap: 12 }}
+          >
+            {isNewsLoading ? (
+              [1, 2].map((i) => (
+                <View key={i} style={[styles.motivationCard, { width: 280, height: 160, opacity: 0.5 }]} />
+              ))
+            ) : (
+              news?.map((item: any) => (
+                <TouchableOpacity 
+                  key={item.id} 
+                  style={[styles.motivationCard, { width: 300, minHeight: 180, padding: 20 }]}
+                  activeOpacity={0.9}
+                  onPress={() => item.link ? router.push(item.link) : null}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
+                    <View style={{ backgroundColor: 'rgba(255, 140, 66, 0.15)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                      <Text style={{ color: RedesignColors.accent, fontSize: 10, fontWeight: '800', textTransform: 'uppercase' }}>{item.category}</Text>
+                    </View>
+                    <Text style={{ color: RedesignColors.textMuted, fontSize: 11, fontWeight: '600' }}>{item.date}</Text>
+                  </View>
+                  <Text style={[styles.motivationQuote, { fontSize: 16, fontStyle: 'normal', marginBottom: 8 }]} numberOfLines={2}>
+                    {item.title}
+                  </Text>
+                  <Text style={[styles.tipText, { fontSize: 13, lineHeight: 20 }]} numberOfLines={3}>
+                    {item.content}
+                  </Text>
+                </TouchableOpacity>
+              ))
+            )}
+          </ScrollView>
         </View>
       </ScrollView>
 
