@@ -6,10 +6,7 @@ import {
     FlatList,
     Text,
     TouchableOpacity,
-    View,
-    Modal,
-    TextInput,
-    Alert
+    View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
@@ -29,26 +26,20 @@ export default function TopicsScreen() {
     const [isSaving, setIsSaving] = useState(false);
 
     const fetchTopics = useCallback(async () => {
+        const apiUrl = process.env.EXPO_PUBLIC_API_URL;
         try {
-            const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/${lessonId}/topics`, {
+            const response = await fetch(`${apiUrl}/lessons/${lessonId}/topics`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
+            
             if (response.ok) {
                 const result = await response.json();
                 const rawData = Array.isArray(result) ? result : (result.data || []);
                 setTopics(rawData);
-                setIsLoading(false);
-                return;
             }
         } catch (error) {
-            console.error('Fetch topics error:', error);
+            // Silence
         }
-        setTopics([
-            { id: 1, name: `${lessonName} - Giriş` },
-            { id: 2, name: `${lessonName} - Temel Kavramlar` },
-            { id: 3, name: `${lessonName} - İleri Seviye` },
-            { id: 4, name: 'Genel Tekrar' }
-        ]);
         setIsLoading(false);
     }, [token, lessonId, lessonName]);
 

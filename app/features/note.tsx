@@ -39,7 +39,7 @@ export default function NoteScreen() {
                 return {
                     id: Number(topicId),
                     name: topicName as string || 'Konu Özeti',
-                    note: `${topicName} konusu için özet hazırlanıyor veya şu an sunucuya erişilemiyor. Lütfen internet bağlantınızı kontrol edip tekrar deneyiniz. Bu bir test görünümüdür.`,
+                    note: '',
                     isVerified: false
                 };
             }
@@ -85,38 +85,44 @@ export default function NoteScreen() {
         }
 
         let audioUrl = topic?.audioUrl;
+
         if (!audioUrl) {
             try {
                 const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/topic/${topicId}/audio`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
+                
                 if (response.ok) {
                     const data = await response.json();
                     audioUrl = data.audioUrl;
                     setAudioTier(data.tier);
                 }
             } catch (error) {
-                console.error('Audio fetch error:', error);
+                // Silence
             }
         }
 
         if (audioUrl) {
             try {
                 const proxiedUrl = `${process.env.EXPO_PUBLIC_API_URL}/lessons/proxy-audio?url=${encodeURIComponent(audioUrl)}`;
+                
                 const newPlayer = createAudioPlayer(proxiedUrl);
-                newPlayer.playbackRate = playbackRate;
+                newPlayer.setPlaybackRate(playbackRate);
+                
                 newPlayer.addListener('playbackStatusUpdate', (status: any) => {
                     if (status.didJustFinish) {
                         setIsSpeaking(false);
                         setPlayer(null);
                     }
                 });
+                
                 newPlayer.play();
                 setPlayer(newPlayer);
                 setIsSpeaking(true);
                 return;
             } catch (error) {
-                console.error('Playback error:', error);
+                Alert.alert("Hata", "Ses dosyası oynatılamadı. Lütfen tekrar deneyiniz.");
+                return;
             }
         }
 
@@ -132,7 +138,7 @@ export default function NoteScreen() {
             utterance.onerror = () => setIsSpeaking(false);
             synth.speak(utterance);
         } else {
-            Alert.alert("Bilgi", "Bu konu için henüz hazır bir ses kaydı bulunmamaktadır.");
+            Alert.alert("Bilgi", "Bu konu için şu an hazır bir ses kaydı bulunamadı. Lütfen daha sonra tekrar deneyiniz.");
         }
     };
 
@@ -141,7 +147,7 @@ export default function NoteScreen() {
         const nextRate = rates[(rates.indexOf(playbackRate) + 1) % rates.length];
         setPlaybackRate(nextRate);
         if (player) {
-            player.playbackRate = nextRate;
+            player.setPlaybackRate(nextRate);
         }
     };
 
