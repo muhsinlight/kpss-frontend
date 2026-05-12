@@ -12,23 +12,24 @@ interface MathTextProps {
 export default function MathText({ content, style, fontSize = 16, inline = false }: MathTextProps) {
   if (!content) return null;
 
-  const [webviewHeight, setWebviewHeight] = useState(fontSize * 2);
+  const [webviewHeight, setWebviewHeight] = useState(fontSize * 1.5);
   const [isLoaded, setIsLoaded] = useState(false);
 
   // LaTeX detection: check for common commands or delimiters
-  const hasLatex = /[\\$|^|_{}]/.test(content);
+  const hasLatexDelimiters = /[\$]|\\\(|\\\[/.test(content);
+  const hasLatexCommands = /\\[a-zA-Z]+(?![a-zA-Z0-9])/.test(content) && !/\\[nrt]/.test(content);
+  const hasMathSymbols = /[|^_{}]/.test(content);
+  
+  const shouldRenderLatex = hasLatexDelimiters || hasLatexCommands || hasMathSymbols;
 
   const flatStyle = StyleSheet.flatten(style || {});
   const color = flatStyle.color || '#F0F2FF';
 
-  if (!hasLatex) {
-    return <Text style={style}>{content}</Text>;
+  if (!shouldRenderLatex) {
+    return <Text style={style}>{content.trim().replace(/\n\s*\n\s*\n+/g, '\n\n')}</Text>;
   }
 
   // Pre-processing
-  let processedContent = content.trim();
-
-  // Sanitize corrupted Turkish characters often seen in OCR/Old PDF data
   const sanitizeTurkish = (text: string) => {
     return text
       .replace(/ğğğ/g, 'ğ').replace(/ııı/g, 'ı').replace(/şşş/g, 'ş')
@@ -37,23 +38,22 @@ export default function MathText({ content, style, fontSize = 16, inline = false
       .replace(/ÇÇÇ/g, 'Ç').replace(/ÖÖÖ/g, 'Ö').replace(/ÜÜÜ/g, 'Ü');
   };
 
-  processedContent = sanitizeTurkish(processedContent);
+  let processedContent = sanitizeTurkish(content)
+    .replace(/\n\s*\n\s*\n+/g, '\n\n') // Limit excessive newlines
+    .trim();
 
-  
-  // If the content doesn't have any delimiters but has LaTeX symbols, wrap it
+  // Selective wrapping: ONLY wrap parts that look like raw LaTeX commands
+  // This prevents wrapping the entire sentence in $ which causes italics/no-spaces
   if (!processedContent.includes('$') && !processedContent.includes('\\(')) {
-      // Use inline $ for short content or explicitly inline props to avoid massive block spacing
-      if (inline || processedContent.length < 50) {
-          processedContent = `$${processedContent}$`;
-      } else {
-          // Wrap common LaTeX commands if they are raw and not inside delimiters
-          if (processedContent.includes('\\frac') || processedContent.includes('\\sqrt')) {
-             processedContent = processedContent.replace(/(\\frac{[^}]*}{[^}]*})/g, '$$$1$$');
-             processedContent = processedContent.replace(/(\\sqrt{[^}]*})/g, '$$$1$$');
-          }
-          // Final fallback for raw symbols if still no delimiters
-          if (!processedContent.includes('$')) processedContent = `$${processedContent}$`;
-      }
+    // If it's a short math-heavy string, wrap it entirely
+    if (processedContent.length < 30 && (hasLatexCommands || hasMathSymbols)) {
+       processedContent = `$${processedContent}$`;
+    } else {
+       // Wrap individual commands like \frac{...}{...} or symbols like \circ
+       processedContent = processedContent.replace(/(\\[a-zA-Z]+({[^{}]*})*)/g, '$$$1$$');
+       processedContent = processedContent.replace(/([a-zA-Z0-9]+[\^_]{[^{}]*})/g, '$$$1$$');
+       processedContent = processedContent.replace(/([a-zA-Z0-9]+[\^_][a-zA-Z0-9])/g, '$$$1$$');
+    }
   }
 
   const html = `
@@ -71,33 +71,44 @@ export default function MathText({ content, style, fontSize = 16, inline = false
           margin: 0;
           padding: 0;
           background-color: transparent;
-          overflow: hidden;
+          height: auto !important;
+          min-height: 0 !important;
+        }
+        #measure-container {
+          display: block;
+          width: 100%;
+          padding: 0;
+          margin: 0;
         }
         #container {
           font-family: -apple-system, system-ui, sans-serif;
           font-size: ${fontSize}px;
           color: ${color};
           line-height: 1.4;
-          padding: 2px 0;
-          display: inline-block;
+          padding: 0;
+          margin: 0;
+          display: block;
           width: 100%;
           word-wrap: break-word;
+          white-space: pre-wrap;
         }
-        .katex { font-size: 1.1em !important; }
-        .katex-display { margin: 0.5em 0 !important; }
+        .katex { font-size: 1.05em !important; }
+        .katex-display { margin: 0.4em 0 !important; }
       </style>
     </head>
     <body>
-      <div id="container">${processedContent}</div>
+      <div id="measure-container">
+        <div id="container">${processedContent}</div>
+      </div>
       <script>
         function updateHeight() {
-          const container = document.getElementById('container');
-          const height = container.offsetHeight;
+          const container = document.getElementById('measure-container');
+          const height = container.getBoundingClientRect().height;
           window.ReactNativeWebView.postMessage(height.toString());
         }
 
         document.addEventListener("DOMContentLoaded", function() {
-          renderMathInElement(document.body, {
+          renderMathInElement(document.getElementById('container'), {
             delimiters: [
               {left: "$$", right: "$$", display: true},
               {left: "$", right: "$", display: false},
@@ -105,19 +116,18 @@ export default function MathText({ content, style, fontSize = 16, inline = false
               {left: "\\\\[", right: "\\\\]", display: true}
             ],
             throwOnError : false,
-            errorColor: "${color}" // Make error text same color as normal text
+            errorColor: "${color}"
           });
           
-          // Initial measurement
-          setTimeout(updateHeight, 50);
-          setTimeout(updateHeight, 300); // Second pass for math rendering completion
+          updateHeight();
+          setTimeout(updateHeight, 100);
+          setTimeout(updateHeight, 500);
         });
 
-        // Watch for size changes
         const resizeObserver = new ResizeObserver(() => {
           updateHeight();
         });
-        resizeObserver.observe(document.body);
+        resizeObserver.observe(document.getElementById('measure-container'));
       </script>
     </body>
     </html>
@@ -136,9 +146,9 @@ export default function MathText({ content, style, fontSize = 16, inline = false
       <WebView
         originWhitelist={['*']}
         onMessage={(event) => {
-          const height = Number(event.nativeEvent.data);
-          if (height > 0 && Math.abs(height - webviewHeight) > 2) {
-            setWebviewHeight(height + 4); 
+          const height = Math.ceil(Number(event.nativeEvent.data));
+          if (height > 0 && Math.abs(height - webviewHeight) > 1) {
+            setWebviewHeight(height); 
             setIsLoaded(true);
           }
         }}
@@ -147,6 +157,8 @@ export default function MathText({ content, style, fontSize = 16, inline = false
         scrollEnabled={false}
         backgroundColor="transparent"
         showsVerticalScrollIndicator={false}
+        javaScriptEnabled={true}
+        domStorageEnabled={true}
       />
     </View>
   );

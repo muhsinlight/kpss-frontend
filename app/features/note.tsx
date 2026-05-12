@@ -33,7 +33,7 @@ export default function NoteScreen() {
         queryKey: ['topic-note', topicId],
         queryFn: async () => {
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/lessons/topic/${topicId}/note`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {}
             });
             if (!response.ok) {
                 return {
@@ -45,7 +45,7 @@ export default function NoteScreen() {
             }
             return await response.json();
         },
-        enabled: !!token && !!topicId,
+        enabled: !!topicId,
     });
 
     useEffect(() => {

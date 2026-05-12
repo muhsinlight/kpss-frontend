@@ -16,6 +16,8 @@ import { notesStyles as styles } from '../../styles/notes.styles';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { QuizData, QuizQuestion, QuizState } from '../../types/quiz.types';
+import { parseAndRepair } from '../../utils/parseOptions';
+import { formatQuestionText } from '../../utils/formatQuestionText';
 
 const API = process.env.EXPO_PUBLIC_API_URL;
 
@@ -39,8 +41,48 @@ export default function QuickPracticeScreen() {
         
         if (data.status === 'success' && data.data?.questions?.length > 0) {
           setQuizMode('adaptive');
+          
+          const validAdaptive = data.data.questions.filter((q: any) => {
+              const txt = q.content || q.question || "";
+              if (txt.length < 15) return false;
+              if (/\\u[0-9a-fA-F]{3,4}/.test(txt)) return false;
+              const singleLetterPattern = /(?:^|\s)[a-zA-ZçğıöşüÇĞİÖŞÜ](?:\s+[a-zA-ZçğıöşüÇĞİÖŞÜ]){4,}(?:\s|$)/;
+              if (singleLetterPattern.test(txt)) return false;
+
+              const hasLatex = txt.includes('\\frac') || txt.includes('\\sqrt') || txt.includes('\\int') || txt.includes('\\sum') || txt.includes('\\lim');
+              if (hasLatex) return false;
+
+              const lowerTxt = txt.toLowerCase();
+              const contextWords = [
+                  "yukarıdaki", "buna göre", "aşağıdaki", "unsurlardan", 
+                  "özelliklerden hangileri", "buna bakarak", "bu parça", 
+                  "parçaya göre", "parçada", "bu metne", "metne göre", 
+                  "metinde", "bu diyalog", "bu tablo",
+                  "sıkıştırıldığında", "sıkıştırma", "sıkğırğ", "tanımlanıyor", 
+                  "tanımlanan", "kurala göre", "kuralına göre"
+              ];
+              if (contextWords.some(w => lowerTxt.includes(w)) && txt.length < 160) {
+                  return false;
+              }
+
+              const cleanedStart = lowerTxt.replace(/^\s*(?:\d+[\)\.\-]?\s*)+/, '').trim();
+              const directRootPhrases = ['bu parçaya', 'bu parçada', 'parçaya göre', 'parçada', 'bu metne', 'bu metinde', 'metne göre', 'metinde'];
+              if (directRootPhrases.some(p => cleanedStart.startsWith(p))) {
+                  return false;
+              }
+
+              const optsList = parseAndRepair(q.options);
+              if (optsList.length < 5) return false;
+
+              for (const opt of optsList) {
+                  if (singleLetterPattern.test(opt.value)) return false;
+              }
+
+              return true;
+          });
+
           // Ensure options are correctly formatted
-          const mappedQuestions = data.data.questions.map((q: any) => ({
+          const mappedQuestions = validAdaptive.map((q: any) => ({
             ...q,
             options: Array.isArray(q.options)
               ? q.options.map((o: any, idx: number) => ({
@@ -68,8 +110,48 @@ export default function QuickPracticeScreen() {
       
         if (randomData.questions && randomData.questions.length > 0) {
         setQuizMode('random');
+        
+        const filteredRandom = randomData.questions.filter((q: any) => {
+            const txt = q.content || q.question || "";
+            if (txt.length < 15) return false;
+            if (/\\u[0-9a-fA-F]{3,4}/.test(txt)) return false;
+            const singleLetterPattern = /(?:^|\s)[a-zA-ZçğıöşüÇĞİÖŞÜ](?:\s+[a-zA-ZçğıöşüÇĞİÖŞÜ]){4,}(?:\s|$)/;
+            if (singleLetterPattern.test(txt)) return false;
+
+            const hasLatex = txt.includes('\\frac') || txt.includes('\\sqrt') || txt.includes('\\int') || txt.includes('\\sum') || txt.includes('\\lim');
+            if (hasLatex) return false;
+
+            const lowerTxt = txt.toLowerCase();
+            const contextWords = [
+                "yukarıdaki", "buna göre", "aşağıdaki", "unsurlardan", 
+                "özelliklerden hangileri", "buna bakarak", "bu parça", 
+                "parçaya göre", "parçada", "bu metne", "metne göre", 
+                "metinde", "bu diyalog", "bu tablo",
+                "sıkıştırıldığında", "sıkıştırma", "sıkğırğ", "tanımlanıyor", 
+                "tanımlanan", "kurala göre", "kuralına göre"
+            ];
+            if (contextWords.some(w => lowerTxt.includes(w)) && txt.length < 160) {
+                return false;
+            }
+
+            const cleanedStart = lowerTxt.replace(/^\s*(?:\d+[\)\.\-]?\s*)+/, '').trim();
+            const directRootPhrases = ['bu parçaya', 'bu parçada', 'parçaya göre', 'parçada', 'bu metne', 'bu metinde', 'metne göre', 'metinde'];
+            if (directRootPhrases.some(p => cleanedStart.startsWith(p))) {
+                return false;
+            }
+
+            const optsList = parseAndRepair(q.options);
+            if (optsList.length < 5) return false;
+
+            for (const opt of optsList) {
+                if (singleLetterPattern.test(opt.value)) return false;
+            }
+
+            return true;
+        });
+
         // Map trial questions to quiz format if needed
-        const questions = randomData.questions.slice(0, 5).map((q: any) => ({
+        const questions = filteredRandom.slice(0, 5).map((q: any) => ({
           id: q.id,
           content: q.content || q.question,
           lesson: q.lesson || 'Karma',
@@ -214,7 +296,7 @@ export default function QuickPracticeScreen() {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 }}>
                 <Text style={styles.quizNumber}>{q.lesson} - {q.topic}</Text>
             </View>
-            <Text style={styles.quizQuestion}>{q.content}</Text>
+            {formatQuestionText(q.content)}
 
             {q.options.map((opt: any, oIdx: number) => (
               <TouchableOpacity

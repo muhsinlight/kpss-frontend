@@ -129,18 +129,19 @@ export const featureStyles = StyleSheet.create({
     questionText: {
         fontSize: 18,
         color: "#FFF",
-        marginBottom: 20,
+        marginBottom: 12,
     },
     options: {
-        gap: 10,
+        gap: 0,
     },
     optionButton: {
-        padding: 18,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
         backgroundColor: "#222",
-        borderRadius: 12,
+        borderRadius: 10,
         borderWidth: 1,
         borderColor: "#333",
-        marginBottom: 8,
+        marginBottom: 4,
     },
     optionText: {
         color: "#FFF",

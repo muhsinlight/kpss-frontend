@@ -32,14 +32,28 @@ export default function Login() {
         },
         body: JSON.stringify(data),
       });
-      const result = await response.json();
-      if (response.ok && result.status !== 'error') {
-         await signIn(result.data.access_token, result.data.user);
-         return;
+      
+      let result: any;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error('Sunucudan geçersiz yanıt alındı.');
       }
-      throw new Error(result.message || 'Kullanıcı adı veya şifre hatalı.');
+
+      if (!response.ok || result.status === 'error') {
+        throw new Error(result.message || 'Kullanıcı adı veya şifre hatalı.');
+      }
+
+      const tokenValue = result.data?.access_token;
+      const userData = result.data?.user;
+
+      if (!tokenValue || !userData) {
+        throw new Error('Giriş bilgileri eksik döndü. Lütfen tekrar deneyin.');
+      }
+
+      await signIn(tokenValue, userData);
     } catch (err: any) {
-      Alert.alert('Giriş Hatası', err.message);
+      Alert.alert('Giriş Hatası', err.message || 'Bir hata oluştu.');
     } finally {
       setLoading(false);
     }

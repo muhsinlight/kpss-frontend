@@ -34,7 +34,7 @@ export default function HomeScreen() {
     queryKey: ['quick-question-home'],
     queryFn: async () => {
       const response = await fetch(`${API}/trial-exams/quick`, {
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
       });
       const data = await response.json();
       if (data.questions && data.questions.length > 0) {
@@ -56,18 +56,19 @@ export default function HomeScreen() {
       }
       return null;
     },
-    enabled: !!token,
   });
 
   const { data: news, isLoading: isNewsLoading } = useQuery({
     queryKey: ['kpss-news'],
     queryFn: async () => {
       const response = await fetch(`${API}/news`, {
-        headers: { 'Authorization': `Bearer ${token}` },
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {},
       });
-      return await response.json();
+      if (!response.ok) throw new Error('Haberler alınamadı');
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
     },
-    enabled: !!token,
+    placeholderData: (prev) => prev,
   });
 
   const handleOptionSelect = (idx: number) => {
@@ -279,12 +280,12 @@ export default function HomeScreen() {
             showsHorizontalScrollIndicator={false} 
             contentContainerStyle={{ paddingHorizontal: 4, gap: 12 }}
           >
-            {isNewsLoading ? (
+            {isNewsLoading && !news ? (
               [1, 2].map((i) => (
                 <View key={i} style={[styles.motivationCard, { width: 280, height: 160, opacity: 0.5 }]} />
               ))
             ) : (
-              news?.map((item: any) => (
+              Array.isArray(news) && news.map((item: any) => (
                 <TouchableOpacity 
                   key={item.id} 
                   style={[styles.motivationCard, { width: 300, minHeight: 180, padding: 20 }]}

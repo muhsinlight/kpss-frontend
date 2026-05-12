@@ -2,9 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { RedesignColors } from '../../constants/theme';
-import { parseAndRepair } from '../../utils/parseOptions';
+import { parseAndRepair, safeRenderText, shuffleArray } from '../../utils/parseOptions';
+import { formatQuestionText } from '../../utils/formatQuestionText';
 import { featureStyles as styles } from '../../styles/feature.styles';
-import MathText from '../ui/MathText';
+
+// ─────────────────────────────────────────────────────────────
+// Tipler
+// ─────────────────────────────────────────────────────────────
 
 export interface Question {
   id: string | number;
@@ -26,6 +30,29 @@ interface QuestionCardProps {
   onAskAi?: (question: Question) => void;
 }
 
+// ─────────────────────────────────────────────────────────────
+// Şık renk hesaplaması
+// ─────────────────────────────────────────────────────────────
+
+function getOptionStyle(
+  showResults: boolean,
+  isSelected: boolean,
+  isCorrect: boolean,
+): object {
+  if (!showResults) {
+    return isSelected
+      ? { backgroundColor: 'rgba(108,99,255,0.2)', borderColor: '#6C63FF' }
+      : {};
+  }
+  if (isCorrect) return { backgroundColor: 'rgba(78,205,196,0.2)', borderColor: '#4ECDC4' };
+  if (isSelected) return { backgroundColor: 'rgba(255,107,107,0.2)', borderColor: '#FF6B6B' };
+  return {};
+}
+
+// ─────────────────────────────────────────────────────────────
+// Bileşen
+// ─────────────────────────────────────────────────────────────
+
 export default function QuestionCard({
   question: q,
   index,
@@ -34,78 +61,132 @@ export default function QuestionCard({
   onAnswer,
   onAskAi,
 }: QuestionCardProps) {
-  const optionsList = parseAndRepair(q.options);
-  const questionText = q.content || q.question || "";
-  const isUserCorrect = q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
-                      q.correctAnswer === optionsList.find((opt) => opt.key === userAnswerKey)?.value;
+  // Şıkları bir kez karıştır, soru değişince yenile
+  const [shuffledOptions, setShuffledOptions] = React.useState<
+    { key: string; value: string }[]
+  >([]);
+
+  React.useEffect(() => {
+    const parsed = parseAndRepair(q.options);
+    setShuffledOptions(shuffleArray(parsed));
+  }, [q.id]);
+
+  // Güvenli soru metni
+  const rawText = q.content ?? q.question ?? '';
+
+  // Render için aktif şık listesi
+  const options =
+    shuffledOptions.length > 0 ? shuffledOptions : parseAndRepair(q.options);
+
+  // Doğruluk kontrolü: hem key eşleşmesi hem value eşleşmesi dene
+  const isUserCorrect =
+    !!userAnswerKey &&
+    (q.correctAnswer?.toUpperCase() === userAnswerKey?.toUpperCase() ||
+      options.find((o) => o.key === userAnswerKey)?.value === q.correctAnswer);
+
+  // Ders etiket rengi
+  const lessonLabel = q.lesson?.toUpperCase() ?? '';
 
   return (
     <View style={styles.card}>
+      {/* ── Üst başlık ── */}
       <View style={styles.questionHeader}>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={styles.questionTitle}>Soru {index + 1}</Text>
-            {q.lesson && (
-              <View style={{ backgroundColor: 'rgba(108, 99, 255, 0.1)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 }}>
-                <Text style={{ color: '#6C63FF', fontSize: 10, fontWeight: 'bold' }}>{q.lesson.toUpperCase()}</Text>
-              </View>
-            )}
-            {q.year && (
-              <Text style={{ color: '#666', fontSize: 10 }}>{q.year}</Text>
-            )}
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Text style={styles.questionTitle}>Soru {index + 1}</Text>
+
+          {!!lessonLabel && (
+            <View
+              style={{
+                backgroundColor: 'rgba(108,99,255,0.12)',
+                paddingHorizontal: 6,
+                paddingVertical: 2,
+                borderRadius: 4,
+              }}
+            >
+              <Text style={{ color: '#6C63FF', fontSize: 10, fontWeight: 'bold' }}>
+                {lessonLabel}
+              </Text>
+            </View>
+          )}
+
+          {!!q.year && (
+            <Text style={{ color: '#666', fontSize: 10 }}>{q.year}</Text>
+          )}
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          {showResults ? (
-            <Ionicons
-                name={isUserCorrect ? 'checkmark-circle' : 'close-circle'}
-                size={20}
-                color={isUserCorrect ? '#4ECDC4' : '#FF6B6B'}
-            />
-          ) : q.category ? (
-            <Text style={{ color: '#555', fontSize: 10, fontStyle: 'italic' }}>{q.category}</Text>
-          ) : null}
-        </View>
+
+        {showResults && (
+          <Ionicons
+            name={isUserCorrect ? 'checkmark-circle' : 'close-circle'}
+            size={20}
+            color={isUserCorrect ? '#4ECDC4' : '#FF6B6B'}
+          />
+        )}
       </View>
-      {showResults && !isUserCorrect && onAskAi && (
-        <TouchableOpacity 
-            style={{ marginBottom: 12, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(108, 99, 255, 0.1)', alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12 }}
-            onPress={() => onAskAi(q)}
+
+      {/* ── AI çöz butonu (yanlış cevap, results ekranında) ── */}
+      {showResults && !isUserCorrect && !!onAskAi && (
+        <TouchableOpacity
+          style={{
+            marginBottom: 12,
+            flexDirection: 'row',
+            alignItems: 'center',
+            alignSelf: 'flex-start',
+            backgroundColor: 'rgba(108,99,255,0.1)',
+            paddingHorizontal: 10,
+            paddingVertical: 6,
+            borderRadius: 12,
+          }}
+          onPress={() => onAskAi(q)}
         >
-            <Ionicons name="sparkles" size={14} color="#6C63FF" style={{ marginRight: 6 }} />
-            <Text style={{ color: '#6C63FF', fontSize: 12, fontWeight: '700' }}>Bu soruyu AI ile çöz</Text>
+          <Ionicons name="sparkles" size={14} color="#6C63FF" style={{ marginRight: 6 }} />
+          <Text style={{ color: '#6C63FF', fontSize: 12, fontWeight: '700' }}>
+            Bu soruyu AI ile çöz
+          </Text>
         </TouchableOpacity>
       )}
-      {/* Question Text with KaTeX */}
-      <MathText content={questionText} style={styles.questionText} />
+
+      {/* ── Soru metni (öncüller otomatik dikey formatlanır) ── */}
+      {formatQuestionText(rawText)}
+
+      {/* ── Şıklar ── */}
       <View style={styles.options}>
-        {optionsList.map((opt, i) => {
+        {options.map((opt, i) => {
+          const label = String.fromCharCode(65 + i); // A, B, C, D, E
           const isSelected = userAnswerKey === opt.key;
-          const isCorrect = q.correctAnswer?.toUpperCase() === opt.key?.toUpperCase() || q.correctAnswer === opt.value;
-          let buttonStyle = {};
-          if (showResults) {
-            if (isCorrect) buttonStyle = { backgroundColor: 'rgba(78, 205, 196, 0.2)', borderColor: '#4ECDC4' };
-            else if (isSelected) buttonStyle = { backgroundColor: 'rgba(255, 107, 107, 0.2)', borderColor: '#FF6B6B' };
-          } else if (isSelected) {
-            buttonStyle = { backgroundColor: 'rgba(108, 99, 255, 0.2)', borderColor: '#6C63FF' };
-          }
+          const isCorrect =
+            q.correctAnswer?.toUpperCase() === opt.key?.toUpperCase() ||
+            q.correctAnswer === opt.value;
+
           return (
             <TouchableOpacity
-              key={i}
-              style={[styles.optionButton, buttonStyle]}
+              key={opt.key + i}
+              style={[
+                styles.optionButton,
+                getOptionStyle(showResults, isSelected, isCorrect),
+              ]}
               onPress={() => onAnswer(q.id, opt.key)}
               disabled={showResults}
+              activeOpacity={0.75}
             >
-              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                {opt.key.length === 1 && opt.key !== opt.value && (
-                  <Text style={[styles.optionText, isSelected && { color: RedesignColors.accent, fontWeight: 'bold' }]}>
-                    {opt.key}){' '}
-                  </Text>
-                )}
-                <MathText content={opt.value || ""} style={[styles.optionText, { flex: 1 }, isSelected && { color: RedesignColors.accent, fontWeight: 'bold' }]} inline={true} />
-              </View>
+              <Text
+                style={[
+                  styles.optionText,
+                  isSelected && { color: RedesignColors.accent, fontWeight: 'bold' },
+                ]}
+              >
+                {label}) {safeRenderText(opt.value)}
+              </Text>
             </TouchableOpacity>
           );
         })}
       </View>
+
+      {/* ── Şık yoksa uyarı ── */}
+      {options.length === 0 && (
+        <Text style={{ color: '#FF6B6B', fontSize: 12, marginTop: 8 }}>
+          Bu sorunun şıkları yüklenemedi.
+        </Text>
+      )}
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useAuth } from '../../context/AuthContext';
 import { authStyles } from '../../styles/auth.styles';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
@@ -11,6 +12,7 @@ import { registerSchema } from '../../utils/validation';
 
 export default function Register() {
   const router = useRouter();
+  const { signIn } = useAuth();
   const [loading, setLoading] = useState(false);
 
   const { control, handleSubmit, formState: { errors } } = useForm<{
@@ -29,27 +31,42 @@ export default function Register() {
   const onRegister = async (data: any) => {
     setLoading(true);
     try {
-      const response = await fetch(`${API_URL}/auth/register`, {
+      // 1. Kayıt ol
+      const regResponse = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      const result = await response.json();
-      if (!response.ok || result.status === 'error') {
-        throw new Error(result.message || 'Kayıt olunamadı.');
+
+      let regResult: any;
+      try { regResult = await regResponse.json(); } catch { throw new Error('Sunucudan geçersiz yanıt alındı.'); }
+      if (!regResponse.ok || regResult.status === 'error') {
+        throw new Error(regResult.message || 'Kayıt olunamadı.');
       }
-      if (Platform.OS === 'web') {
-        window.alert('Kayıt başarıyla oluşturuldu. Giriş yapabilirsiniz.');
-        router.push('/(auth)/login');
+
+      // 2. Aynı bilgilerle otomatik login yap
+      const loginResponse = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: data.username, password: data.password }),
+      });
+
+      let loginResult: any;
+      try { loginResult = await loginResponse.json(); } catch { throw new Error('Giriş yapılamadı.'); }
+
+      const tokenValue = loginResult.data?.access_token;
+      const userData = loginResult.data?.user;
+
+      if (tokenValue && userData) {
+        await signIn(tokenValue, userData);
       } else {
-        Alert.alert('Başarılı', 'Kayıt başarıyla oluşturuldu. Giriş yapabilirsiniz.', [
-          { text: 'Tamam', onPress: () => router.push('/(auth)/login') }
+        // Fallback: login başarısız olursa login sayfasına yönlendir
+        Alert.alert('Başarılı', 'Kayıt oluşturuldu. Giriş yapabilirsiniz.', [
+          { text: 'Tamam', onPress: () => router.replace('/(auth)/login') }
         ]);
       }
     } catch (error: any) {
-      Alert.alert('Kayıt Hatası', error.message);
+      Alert.alert('Kayıt Hatası', error.message || 'Bir hata oluştu.');
     } finally {
       setLoading(false);
     }

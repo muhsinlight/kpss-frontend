@@ -61,7 +61,7 @@ export default function LessonsScreen() {
         const apiUrl = process.env.EXPO_PUBLIC_API_URL;
         try {
             const response = await fetch(`${apiUrl}/lessons`, {
-                headers: { 'Authorization': `Bearer ${token}` }
+                headers: token ? { 'Authorization': `Bearer ${token}` } : {}
             });
             
             if (response.ok) {
