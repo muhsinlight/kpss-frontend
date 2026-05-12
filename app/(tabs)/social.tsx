@@ -16,7 +16,7 @@ type TabType = 'feed' | 'messages' | 'friends' | 'leaderboard' | 'study-rooms';
 
 export default function SocialScreen() {
   const router = useRouter();
-  const { conversations, setActiveChat } = useSocial();
+  const { recentChats, setActiveChat } = useSocial();
 
   const [activeTab, setActiveTab] = useState<TabType>('feed');
   const [showTabSettings, setShowTabSettings] = useState(false);
@@ -50,7 +50,7 @@ export default function SocialScreen() {
     })
   ).current;
 
-  const totalUnread = conversations.reduce((sum: number, c: any) => sum + c.unreadCount, 0);
+  const totalUnread = recentChats.reduce((sum: number, c: any) => sum + (c.unreadCount || 0), 0);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -77,9 +77,14 @@ export default function SocialScreen() {
                  if (tab !== 'messages') setActiveChat(null);
              }}
           >
-            <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
-              {tab === 'feed' ? 'Akış' : tab === 'study-rooms' ? 'Ders Odaları' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Text style={[styles.tabText, activeTab === tab && styles.activeTabText]}>
+                {tab === 'feed' ? 'Akış' : tab === 'study-rooms' ? 'Ders Odaları' : tab === 'messages' ? 'Mesajlar' : tab === 'friends' ? 'Arkadaşlar' : 'Liderlik'}
+              </Text>
+              {tab === 'messages' && totalUnread > 0 && (
+                <View style={{ backgroundColor: '#FF6B6B', width: 8, height: 8, borderRadius: 4 }} />
+              )}
+            </View>
           </TouchableOpacity>
         ))}
       </View>

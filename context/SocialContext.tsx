@@ -1,17 +1,18 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
-import { AUTO_REPLIES, BAD_WORDS, DEMO_POSTS, DEMO_USERS } from '../constants/socialData';
+import { useChatSocket } from '../hooks/useChatSocket';
 import {
-  ChatConversation,
   ChatMessage,
   Comment,
   Friend,
   FriendRequest,
   Post,
+  RecentChat,
   SocialContextType,
 } from '../types/social.types';
 import { useAuth } from './AuthContext';
-import { storage } from './StorageHelper';
+
+const API = process.env.EXPO_PUBLIC_API_URL;
 
 const SocialContext = createContext<SocialContextType | null>(null);
 
@@ -23,220 +24,473 @@ export function useSocial() {
   return context;
 }
 
-function censorContent(text: string): string {
-  let result = text;
-  BAD_WORDS.forEach((word) => {
-    const regex = new RegExp(`\\b${word}\\b`, 'gi');
-    result = result.replace(regex, '*'.repeat(word.length));
-  });
-  return result;
-}
-
 export function SocialProvider({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+  const chatSocket = useChatSocket();
 
-  const [posts, setPosts] = useState<Post[]>(DEMO_POSTS);
-  const [friends, setFriends] = useState<Friend[]>([
-    DEMO_USERS[0], DEMO_USERS[1], DEMO_USERS[3],
-  ]);
-  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([
-    { id: 'fr1', fromUserId: 'u5', fromUsername: 'AliYıldız', createdAt: new Date() },
-    { id: 'fr2', fromUserId: 'u7', fromUsername: 'EmreKurt', createdAt: new Date(Date.now() - 86400000) },
-  ]);
-  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  // ─── Posts / Feed ─────────────────────
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isLoadingPosts, setIsLoadingPosts] = useState(false);
+
+  // ─── Friends ──────────────────────────
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+  const [isLoadingFriends, setIsLoadingFriends] = useState(false);
+
+  // ─── Chat ─────────────────────────────
+  const [recentChats, setRecentChats] = useState<RecentChat[]>([]);
   const [activeChat, setActiveChat] = useState<string | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+
+  // ─── User info ────────────────────────
+  const [myNickname, setMyNickname] = useState<string | null>(null);
+
+  // ─── AI Chat ──────────────────────────
   const [aiRequestCount, setAiRequestCount] = useState(0);
   const [lastAiMessageTime, setLastAiMessageTime] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-
   const maxFreeRequests = 40;
   const isAiLimited = false;
 
+  // ─── Auth headers helper ──────────────
+  const authHeaders = useCallback(() => ({
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  }), [token]);
+
+  // ═══════════════════════════════════════
+  // INITIALIZATION
+  // ═══════════════════════════════════════
+
   useEffect(() => {
-    const loadPersistedData = async () => {
-      try {
-        const [savedPosts, savedFriends, savedConvos, savedAiCount] = await Promise.all([
-          storage.getData('social_posts'),
-          storage.getData('social_friends'),
-          storage.getData('social_conversations'),
-          storage.getData(user ? `ai_count_${user.id}` : 'ai_count'),
-        ]);
-        if (savedPosts) setPosts(savedPosts);
-        if (savedFriends) {
-          const uniqueFriends = savedFriends.filter(
-            (f: Friend, index: number, self: Friend[]) =>
-              index === self.findIndex((t) => t.id === f.id)
-          );
-          setFriends(uniqueFriends);
-        }
-        if (savedConvos) setConversations(savedConvos);
-        if (savedAiCount) setAiRequestCount(savedAiCount);
-      } catch (error) {
-        console.error('Failed to load social data', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadPersistedData();
-  }, [user]);
-
-  useEffect(() => { if (!isLoading) storage.saveData('social_posts', posts); }, [posts, isLoading]);
-  useEffect(() => { if (!isLoading) storage.saveData('social_friends', friends); }, [friends, isLoading]);
-  useEffect(() => { if (!isLoading) storage.saveData('social_conversations', conversations); }, [conversations, isLoading]);
-  useEffect(() => {
-    if (!isLoading) storage.saveData(user ? `ai_count_${user.id}` : 'ai_count', aiRequestCount);
-  }, [aiRequestCount, user, isLoading]);
-
-  const createPost = useCallback((content: string, image?: string) => {
-    const newPost: Post = {
-      id: `p${Date.now()}`,
-      userId: user?.id || 'me',
-      username: user?.username || 'Ben',
-      content: censorContent(content),
-      image,
-      likes: 0,
-      comments: [],
-      isLiked: false,
-      createdAt: new Date(),
-    };
-    setPosts((prev) => [newPost, ...prev]);
-  }, [user]);
-
-  const likePost = useCallback((postId: string) => {
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId
-          ? { ...p, isLiked: !p.isLiked, likes: p.isLiked ? p.likes - 1 : p.likes + 1 }
-          : p
-      )
-    );
-  }, []);
-
-  const commentOnPost = useCallback((postId: string, text: string) => {
-    const newComment: Comment = {
-      id: `c${Date.now()}`,
-      userId: user?.id || 'me',
-      username: user?.username || 'Ben',
-      text,
-      createdAt: new Date(),
-    };
-    setPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, comments: [...p.comments, newComment] } : p))
-    );
-  }, [user]);
-
-  const editPost = useCallback((postId: string, newContent: string) => {
-    setPosts((prev) =>
-      prev.map((p) => (p.id === postId ? { ...p, content: censorContent(newContent) } : p))
-    );
-  }, []);
-
-  const editComment = useCallback((postId: string, commentId: string, newText: string) => {
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId
-          ? { ...p, comments: p.comments.map((c) => (c.id === commentId ? { ...c, text: newText } : c)) }
-          : p
-      )
-    );
-  }, []);
-
-  const searchUsers = useCallback((query: string) => {
-    if (!query.trim()) return [];
-    const lowerQuery = query.toLowerCase();
-    return DEMO_USERS.filter(
-      (u) => u.username.toLowerCase().includes(lowerQuery) && !friends.find((f) => f.id === u.id)
-    );
-  }, [friends]);
-
-  const sendFriendRequest = useCallback((_userId: string) => {
-    Alert.alert('Başarılı', 'Arkadaşlık isteği gönderildi! ✅');
-  }, []);
-
-  const acceptFriendRequest = useCallback((requestId: string) => {
-    const request = friendRequests.find((r) => r.id === requestId);
-    if (request) {
-      const newFriend = DEMO_USERS.find((u) => u.id === request.fromUserId);
-      if (newFriend) {
-        setFriends((prev) => (prev.some((f) => f.id === newFriend.id) ? prev : [...prev, newFriend]));
-      }
-      setFriendRequests((prev) => prev.filter((r) => r.id !== requestId));
+    if (token && user) {
+      fetchMyNickname();
+      fetchPosts();
+      fetchFriends();
+      fetchFriendRequests();
+      fetchRecentChats();
     }
-  }, [friendRequests]);
+  }, [token, user]);
 
-  const rejectFriendRequest = useCallback((requestId: string) => {
-    setFriendRequests((prev) => prev.filter((r) => r.id !== requestId));
-  }, []);
+  // Sync socket messages with chat state
+  useEffect(() => {
+    setChatMessages(chatSocket.messages);
+  }, [chatSocket.messages]);
 
-  const sendChatMessage = useCallback((friendId: string, text: string, image?: string) => {
-    const newMessage: ChatMessage = {
-      id: `m${Date.now()}`,
-      senderId: 'me',
-      text,
-      image,
-      createdAt: new Date(),
-      isRead: true,
-    };
-    setConversations((prev) => {
-      const existing = prev.find((c) => c.friendId === friendId);
-      if (existing) {
-        return prev.map((c) =>
-          c.friendId === friendId
-            ? { ...c, messages: [...c.messages, newMessage], lastMessage: text }
-            : c
+  // Join DM room when activeChat changes
+  useEffect(() => {
+    if (activeChat) {
+      chatSocket.joinDmRoom(activeChat);
+      fetchConversation(activeChat);
+      markAsRead(activeChat);
+    } else {
+      chatSocket.leaveRoom();
+    }
+  }, [activeChat]);
+
+  // Listen for socket notifications to update recentChats in real-time
+  useEffect(() => {
+    if (chatSocket.dmNotifications.length > 0) {
+      const lastNotif = chatSocket.dmNotifications[chatSocket.dmNotifications.length - 1];
+      
+      // If we are already in the chat with this person, don't show notification
+      if (activeChat === lastNotif.senderId) {
+        chatSocket.clearNotifications();
+        return;
+      }
+
+      setRecentChats(prev => {
+        const existing = prev.find(c => c.partnerId === lastNotif.senderId);
+        if (existing) {
+          return prev.map(c => 
+            c.partnerId === lastNotif.senderId 
+              ? { 
+                  ...c, 
+                  lastMessage: lastNotif.message, 
+                  lastMessageAt: new Date().toISOString(), 
+                  unreadCount: (c.unreadCount || 0) + 1 
+                } 
+              : c
+          );
+        } else {
+          // If it's a completely new chat, refresh the whole list
+          fetchRecentChats();
+          return prev;
+        }
+      });
+      
+      chatSocket.clearNotifications();
+    }
+  }, [chatSocket.dmNotifications, activeChat]);
+
+
+
+  const fetchMyNickname = async () => {
+    try {
+      const res = await fetch(`${API}/friends/me/nickname`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setMyNickname(data.data.nickname);
+      }
+    } catch (error) {
+      console.error('fetchMyNickname error:', error);
+    }
+  };
+
+  // ═══════════════════════════════════════
+  // POSTS / FEED
+  // ═══════════════════════════════════════
+
+  const fetchPosts = useCallback(async () => {
+    if (!token) return;
+    setIsLoadingPosts(true);
+    try {
+      const res = await fetch(`${API}/community/feed?limit=30`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setPosts(data.data || []);
+      }
+    } catch (error) {
+      console.error('fetchPosts error:', error);
+    } finally {
+      setIsLoadingPosts(false);
+    }
+  }, [token, authHeaders]);
+
+  const createPost = useCallback(async (content: string, type?: string, metadata?: any) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/community/posts`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ content, type: type || 'TEXT', metadata }),
+      });
+      const data = await res.json();
+      if (data.status === 'success' && data.data) {
+        setPosts((prev) => [data.data, ...prev]);
+      }
+    } catch (error) {
+      console.error('createPost error:', error);
+      Alert.alert('Hata', 'Gönderi oluşturulamadı');
+    }
+  }, [token, authHeaders]);
+
+  const likePost = useCallback(async (postId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/community/posts/${postId}/like`, {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? { ...p, likesCount: data.data.likesCount, isLiked: data.data.isLiked }
+              : p
+          )
         );
       }
-      const friend = friends.find((f) => f.id === friendId);
-      return [...prev, { friendId, friendName: friend?.username || 'Kullanıcı', messages: [newMessage], lastMessage: text, unreadCount: 0 }];
-    });
+    } catch (error) {
+      console.error('likePost error:', error);
+    }
+  }, [token, authHeaders]);
 
-    setTimeout(() => {
-      const reply: ChatMessage = {
-        id: `m${Date.now() + 1}`,
-        senderId: friendId,
-        text: AUTO_REPLIES[Math.floor(Math.random() * AUTO_REPLIES.length)],
-        createdAt: new Date(),
-        isRead: false,
-      };
-      setConversations((prev) =>
-        prev.map((c) =>
-          c.friendId === friendId
-            ? { ...c, messages: [...c.messages, reply], lastMessage: reply.text, unreadCount: c.unreadCount + 1 }
-            : c
-        )
-      );
-    }, 2000);
-  }, [friends]);
+  const commentOnPost = useCallback(async (postId: string, text: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/community/posts/${postId}/comments`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ content: text }),
+      });
+      const data = await res.json();
+      if (data.status === 'success' && data.data) {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? { ...p, comments: [...(p.comments || []), data.data], commentsCount: (p.commentsCount || 0) + 1 }
+              : p
+          )
+        );
+      }
+    } catch (error) {
+      console.error('commentOnPost error:', error);
+    }
+  }, [token, authHeaders]);
 
-  const getConversation = useCallback(
-    (friendId: string) => conversations.find((c) => c.friendId === friendId),
-    [conversations]
-  );
+  const deletePost = useCallback(async (postId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/community/posts/${postId}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setPosts((prev) => prev.filter((p) => p.id !== postId));
+      }
+    } catch (error) {
+      console.error('deletePost error:', error);
+    }
+  }, [token, authHeaders]);
+
+  const editPost = useCallback(async (postId: string, content: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/community/posts/${postId}`, {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ content }),
+      });
+      const data = await res.json();
+      if (data.status === 'success' && data.data) {
+        setPosts((prev) => prev.map((p) => p.id === postId ? data.data : p));
+      }
+    } catch (error) {
+      console.error('editPost error:', error);
+    }
+  }, [token, authHeaders]);
+
+  const deleteComment = useCallback(async (postId: string, commentId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/community/posts/${postId}/comments/${commentId}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? { ...p, comments: (p.comments || []).filter((c) => c.id !== commentId), commentsCount: Math.max(0, (p.commentsCount || 0) - 1) }
+              : p
+          )
+        );
+      }
+    } catch (error) {
+      console.error('deleteComment error:', error);
+    }
+  }, [token, authHeaders]);
+
+  const editComment = useCallback(async (postId: string, commentId: string, content: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/community/posts/${postId}/comments/${commentId}`, {
+        method: 'PUT',
+        headers: authHeaders(),
+        body: JSON.stringify({ content }),
+      });
+      const data = await res.json();
+      if (data.status === 'success' && data.data) {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? { ...p, comments: (p.comments || []).map((c) => c.id === commentId ? data.data : c) }
+              : p
+          )
+        );
+      }
+    } catch (error) {
+      console.error('editComment error:', error);
+    }
+  }, [token, authHeaders]);
+
+  // ═══════════════════════════════════════
+  // FRIENDS
+  // ═══════════════════════════════════════
+
+  const fetchFriends = useCallback(async () => {
+    if (!token) return;
+    setIsLoadingFriends(true);
+    try {
+      const res = await fetch(`${API}/friends`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setFriends(data.data || []);
+      }
+    } catch (error) {
+      console.error('fetchFriends error:', error);
+    } finally {
+      setIsLoadingFriends(false);
+    }
+  }, [token, authHeaders]);
+
+  const fetchFriendRequests = useCallback(async () => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/friends/requests`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setFriendRequests(data.data || []);
+      }
+    } catch {
+      // Silently handle network errors to avoid console spam
+    }
+  }, [token, authHeaders]);
+
+  // Periodically refresh friend requests (every 30s)
+  useEffect(() => {
+    if (!token) return;
+    const interval = setInterval(() => {
+      fetchFriendRequests();
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [token, fetchFriendRequests]);
+
+  const searchUsers = useCallback(async (query: string): Promise<any[]> => {
+    if (!token || !query || query.length < 2) return [];
+    try {
+      const res = await fetch(`${API}/friends/search?q=${encodeURIComponent(query)}`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        return data.data || [];
+      }
+    } catch (error) {
+      console.error('searchUsers error:', error);
+    }
+    return [];
+  }, [token, authHeaders]);
+
+  const sendFriendRequest = useCallback(async (nickname: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/friends/request`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ nickname }),
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        Alert.alert('Başarılı', 'Arkadaşlık isteği gönderildi! ✅');
+      } else {
+        Alert.alert('Hata', data.message || 'İstek gönderilemedi');
+      }
+    } catch (error) {
+      console.error('sendFriendRequest error:', error);
+      Alert.alert('Hata', 'Arkadaşlık isteği gönderilemedi');
+    }
+  }, [token, authHeaders]);
+
+  const acceptFriendRequest = useCallback(async (friendshipId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/friends/${friendshipId}/accept`, {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setFriendRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
+        fetchFriends(); // Refresh friends list
+        Alert.alert('Başarılı', 'Arkadaşlık isteği kabul edildi! 🎉');
+      }
+    } catch (error) {
+      console.error('acceptFriendRequest error:', error);
+    }
+  }, [token, authHeaders, fetchFriends]);
+
+  const rejectFriendRequest = useCallback(async (friendshipId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/friends/${friendshipId}/reject`, {
+        method: 'POST',
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setFriendRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
+      }
+    } catch (error) {
+      console.error('rejectFriendRequest error:', error);
+    }
+  }, [token, authHeaders]);
+
+  // ═══════════════════════════════════════
+  // CHAT / DM
+  // ═══════════════════════════════════════
+
+  const fetchRecentChats = useCallback(async () => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/chat/recent-chats`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setRecentChats(data.data || []);
+      }
+    } catch (error) {
+      console.error('fetchRecentChats error:', error);
+    }
+  }, [token, authHeaders]);
+
+  const fetchConversation = useCallback(async (partnerId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/chat/dm/${partnerId}`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setChatMessages(data.data || []);
+      }
+    } catch (error) {
+      console.error('fetchConversation error:', error);
+    }
+  }, [token, authHeaders]);
+
+  const markAsRead = useCallback(async (partnerId: string) => {
+    if (!token) return;
+    try {
+      await fetch(`${API}/chat/dm/${partnerId}/read`, { 
+        method: 'POST', 
+        headers: authHeaders() 
+      });
+      setRecentChats(prev => prev.map(c => 
+        c.partnerId === partnerId ? { ...c, unreadCount: 0 } : c
+      ));
+    } catch (error) {
+      console.error('markAsRead error:', error);
+    }
+  }, [token, authHeaders]);
+
+  const sendChatMessage = useCallback((partnerId: string, text: string) => {
+    chatSocket.sendMessage(partnerId, text);
+  }, [chatSocket]);
+
+  // ═══════════════════════════════════════
+  // AI CHAT
+  // ═══════════════════════════════════════
 
   const canSendAiMessage = useCallback(() => {
-    // Limit kontrolü kaldırıldı
     const timePassed = Date.now() - lastAiMessageTime;
     if (timePassed < 5000) {
       Alert.alert('Bekleyin', `Lütfen ${Math.ceil((5000 - timePassed) / 1000)} saniye bekleyin.`);
       return false;
     }
     return true;
-  }, [isAiLimited, lastAiMessageTime]);
+  }, [lastAiMessageTime]);
 
   const incrementAiRequest = useCallback(() => {
-    // Limit kontrolü kaldırıldı
     setAiRequestCount((prev) => prev + 1);
     setLastAiMessageTime(Date.now());
     return true;
-  }, [aiRequestCount, maxFreeRequests]);
+  }, []);
 
   return (
     <SocialContext.Provider
       value={{
-        posts, createPost, likePost, commentOnPost, editPost, editComment,
-        friends, friendRequests, searchUsers, sendFriendRequest, acceptFriendRequest, rejectFriendRequest,
-        conversations, activeChat, setActiveChat, sendChatMessage, getConversation,
+        // Posts
+        posts, isLoadingPosts, fetchPosts, createPost, likePost, commentOnPost,
+        deletePost, editPost, deleteComment, editComment,
+        // Friends
+        friends, friendRequests, isLoadingFriends, fetchFriends, fetchFriendRequests,
+        searchUsers, sendFriendRequest, acceptFriendRequest, rejectFriendRequest,
+        // Chat
+        recentChats, activeChat, setActiveChat, chatMessages, sendChatMessage,
+        fetchRecentChats, fetchConversation, markAsRead,
+        // User
+        myNickname,
+        // AI
         aiRequestCount, maxFreeRequests, isAiLimited, lastAiMessageTime,
         canSendAiMessage, incrementAiRequest, showUpgradeModal, setShowUpgradeModal,
       }}
@@ -246,5 +500,4 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export type { ChatConversation, ChatMessage, Comment, Friend, FriendRequest, Post };
-
+export type { ChatMessage, Comment, Friend, FriendRequest, Post, RecentChat };

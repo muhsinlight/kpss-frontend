@@ -5,7 +5,7 @@ export const getAvatarColor = (name: string): string => {
   return colors[Math.abs(hash) % colors.length];
 };
 
-export const getTimeAgo = (date: Date): string => {
+export const getTimeAgo = (date: Date | string): string => {
   const diff = Date.now() - new Date(date).getTime();
   const minutes = Math.floor(diff / 60000);
   if (minutes < 1) return 'Şimdi';

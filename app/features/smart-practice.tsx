@@ -26,6 +26,32 @@ type QuizState = {
   };
 };
 
+const LOADING_MESSAGES = [
+  "Soruyu tarıyorum...",
+  "Konuyu analiz ediyorum...",
+  "Senin için benzer sorular hazırlıyorum...",
+  "KPSS müfredatına uygunluğu kontrol ediliyor...",
+  "Neredeyse hazır, son dokunuşlar yapılıyor...",
+  "Çözüm adımları tek tek hesaplanıyor...",
+];
+
+function DynamicLoadingMessage() {
+  const [msgIdx, setMsgIdx] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setMsgIdx((prev) => (prev + 1) % LOADING_MESSAGES.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <Text style={{ color: '#6C63FF', fontSize: 13, fontWeight: '600', marginTop: 10, textAlign: 'center' }}>
+      {LOADING_MESSAGES[msgIdx]}
+    </Text>
+  );
+}
+
 export default function SmartPracticeScreen() {
   const router = useRouter();
   const { token } = useAuth();
@@ -342,8 +368,9 @@ export default function SmartPracticeScreen() {
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color="#6C63FF" />
             <Text style={styles.loadingText}>AI soruyu analiz ediyor...</Text>
+            <DynamicLoadingMessage />
             <Text style={styles.loadingSubText}>
-              Görsel OCR ile taranıyor ve{'\n'}benzer sorular üretiliyor
+              Görsel taranıyor ve senin için{'\n'}en uygun sorular hazırlanıyor...
             </Text>
           </View>
         )}

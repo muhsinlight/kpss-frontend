@@ -267,9 +267,16 @@ export default function TrialScreen() {
         }
     };
 
-    const handleShareResult = () => {
-        const message = `🎉 ${title} denemesini yeni bitirdim!\nDoğru: ${score.correct} ✅\nYanlış: ${score.wrong} ❌\nBoş: ${score.total - score.correct - score.wrong} ➖\n\n#kpss #deneme #${title.replace(/\s+/g, '').toLowerCase()}`;
-        createPost(message);
+    const handleShareResult = async () => {
+        const timeStr = formatTime(secondsElapsed);
+        const message = `🎉 ${title} denemesini tamamladım!\nDoğru: ${score.correct} ✅ Yanlış: ${score.wrong} ❌ Boş: ${score.total - score.correct - score.wrong} ➖\n\n#kpss #deneme`;
+        await createPost(message, 'EXAM_RESULT', {
+            correct: score.correct,
+            wrong: score.wrong,
+            total: score.total,
+            time: timeStr,
+            examTitle: title,
+        });
         router.push('/(tabs)/social');
     };
 

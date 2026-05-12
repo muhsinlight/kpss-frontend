@@ -1,77 +1,103 @@
 export interface Post {
   id: string;
-  userId: string;
-  username: string;
-  avatar?: string;
   content: string;
-  image?: string;
-  likes: number;
-  comments: Comment[];
+  type: 'TEXT' | 'EXAM_RESULT' | 'QUESTION';
+  metadata?: any;
+  likesCount: number;
   isLiked: boolean;
-  createdAt: Date;
+  commentsCount: number;
+  comments: Comment[];
+  author: {
+    id: string;
+    nickname: string;
+  };
+  createdAt: Date | string;
 }
 
 export interface Comment {
   id: string;
-  userId: string;
-  username: string;
-  text: string;
-  createdAt: Date;
+  content: string;
+  author: {
+    id: string;
+    nickname: string;
+  };
+  createdAt: Date | string;
 }
 
 export interface Friend {
   id: string;
-  username: string;
-  avatar?: string;
-  isOnline: boolean;
-  lastSeen?: Date;
+  friendshipId: string;
+  nickname: string;
+  level?: number;
+  isOnline?: boolean;
+  since?: Date | string;
 }
 
 export interface FriendRequest {
-  id: string;
-  fromUserId: string;
-  fromUsername: string;
-  avatar?: string;
-  createdAt: Date;
+  friendshipId: string;
+  from: {
+    id: string;
+    nickname: string;
+    level?: number;
+  };
+  sentAt: Date | string;
 }
 
 export interface ChatMessage {
   id: string;
   senderId: string;
-  text: string;
-  image?: string;
-  emoji?: string;
-  createdAt: Date;
+  senderName?: string;
+  content: string;
   isRead: boolean;
+  createdAt: Date | string;
 }
 
-export interface ChatConversation {
-  friendId: string;
-  friendName: string;
-  friendAvatar?: string;
-  messages: ChatMessage[];
-  lastMessage?: string;
+export interface RecentChat {
+  partnerId: string;
+  partnerNickname: string;
+  lastMessage: string;
+  lastMessageAt: Date | string;
   unreadCount: number;
 }
 
 export interface SocialContextType {
+  // Posts / Feed
   posts: Post[];
-  createPost: (content: string, image?: string) => void;
-  likePost: (postId: string) => void;
-  commentOnPost: (postId: string, text: string) => void;
-  editPost: (postId: string, newContent: string) => void;
-  editComment: (postId: string, commentId: string, newText: string) => void;
+  isLoadingPosts: boolean;
+  fetchPosts: () => Promise<void>;
+  createPost: (content: string, type?: string, metadata?: any) => Promise<void>;
+  likePost: (postId: string) => Promise<void>;
+  commentOnPost: (postId: string, text: string) => Promise<void>;
+  deletePost: (postId: string) => Promise<void>;
+  editPost: (postId: string, content: string) => Promise<void>;
+  deleteComment: (postId: string, commentId: string) => Promise<void>;
+  editComment: (postId: string, commentId: string, content: string) => Promise<void>;
+
+  // Friends
   friends: Friend[];
   friendRequests: FriendRequest[];
-  searchUsers: (query: string) => Friend[];
-  sendFriendRequest: (userId: string) => void;
-  acceptFriendRequest: (requestId: string) => void;
-  rejectFriendRequest: (requestId: string) => void;
-  conversations: ChatConversation[];
+  isLoadingFriends: boolean;
+  fetchFriends: () => Promise<void>;
+  fetchFriendRequests: () => Promise<void>;
+  searchUsers: (query: string) => Promise<any[]>;
+  sendFriendRequest: (nickname: string) => Promise<void>;
+  acceptFriendRequest: (friendshipId: string) => Promise<void>;
+  rejectFriendRequest: (friendshipId: string) => Promise<void>;
+
+  // Chat / DM
+  recentChats: RecentChat[];
   activeChat: string | null;
-  setActiveChat: (friendId: string | null) => void;
-  sendChatMessage: (friendId: string, text: string, image?: string) => void;
-  getConversation: (friendId: string) => ChatConversation | undefined;
+  setActiveChat: (partnerId: string | null) => void;
+  chatMessages: ChatMessage[];
+  sendChatMessage: (partnerId: string, text: string) => void;
+  fetchRecentChats: () => Promise<void>;
+  fetchConversation: (partnerId: string) => Promise<void>;
+  markAsRead: (partnerId: string) => Promise<void>;
+
+  // User info
+  myNickname: string | null;
+
+  // AI Chat
   aiRequestCount: number;
   maxFreeRequests: number;
   isAiLimited: boolean;
