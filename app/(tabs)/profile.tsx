@@ -184,6 +184,7 @@ export default function ProfileScreen() {
                 alignItems: 'center' 
               }}
               activeOpacity={0.8}
+              onPress={() => router.push('/premium' as any)}
             >
               <Text style={{ color: '#000', fontWeight: '900', fontSize: 15 }}>Premium&apos;a Yükselt</Text>
             </TouchableOpacity>

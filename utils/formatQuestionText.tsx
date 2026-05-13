@@ -27,48 +27,81 @@ export function formatQuestionText(
   };
   const textStyle = baseTextStyle || fallbackStyle;
 
-  // Öncül sayısını kontrol et (en az 2 öncül olmalı)
-  const romanMatches = text.match(/(?:^|\s)(?:I{1,3}|IV|V|VI{0,3})\s*[\.\)]/g);
-  if (!romanMatches || romanMatches.length < 2) {
+  // Öncül tespiti: Romen (I-VI) veya Arap (1-6) rakamları. Örn: "I.", "1.", "III)", "2)"
+  const itemMarkerPattern = /(?:^|\s)(?:I{1,3}|IV|V|VI{0,3}|[1-6])\s*[\.\)]/;
+  const itemMarkerGlobalPattern = new RegExp(itemMarkerPattern.source, 'g');
+
+  const markers = text.match(itemMarkerGlobalPattern);
+  
+  // Eğer hiç öncül yoksa veya sadece 1 tane varsa (başlık gibi duruyorsa) düz metin dön
+  if (!markers || (markers.length < 2 && !text.includes('?'))) {
     return <Text style={textStyle}>{text}</Text>;
   }
 
-  // Metni öncüllerden böl
   const parts: { type: 'text' | 'item'; label?: string; content: string }[] = [];
   let remaining = text;
 
-  // Öncüllerin başladığı ilk konumu bul
-  const firstRomanIdx = remaining.search(/(?:^|\s)(?:I{1,3}|IV|V|VI{0,3})\s*[\.\)]/);
-
-  if (firstRomanIdx > 0) {
-    parts.push({ type: 'text', content: remaining.substring(0, firstRomanIdx).trim() });
-    remaining = remaining.substring(firstRomanIdx).trim();
+  // İlk öncülün başladığı yeri bul
+  const firstMarkerMatch = remaining.match(itemMarkerPattern);
+  if (firstMarkerMatch && firstMarkerMatch.index !== undefined && firstMarkerMatch.index > 0) {
+    const intro = remaining.substring(0, firstMarkerMatch.index).trim();
+    if (intro) {
+      parts.push({ type: 'text', content: intro });
+    }
+    remaining = remaining.substring(firstMarkerMatch.index).trim();
   }
 
-  // Her öncülü ayır
-  const itemRegex = /^(I{1,3}|IV|V|VI{0,3})\s*[\.\)]\s*/;
-  const splitRegex = /\s+(?=(?:I{1,3}|IV|V|VI{0,3})\s*[\.\)])/;
+  // Öncülleri ayır
+  const itemRegex = /^([I{1,3}|IV|V|VI{0,3}|1-6])\s*[\.\)]\s*/;
+  // Bölme regex'i: Bir öncül işaretinden hemen öncesi
+  const splitRegex = /\s+(?=(?:I{1,3}|IV|V|VI{0,3}|[1-6])\s*[\.\)])/;
 
   const chunks = remaining.split(splitRegex);
 
-  for (const chunk of chunks) {
-    const match = chunk.match(itemRegex);
-    if (match) {
-      let content = chunk.substring(match[0].length).trim();
-      // Sondaki virgül/noktalama temizle
-      content = content.replace(/[,;]$/, '').trim();
+  // Soru kökü olabilecek anahtar kelimeler
+  const questionKeywords = [
+    'hangiler', 'hangisi', 'söylenebi', 'ulaşılabilir', 'doğrudur', 
+    'yanlıştır', 'verilebilir', 'ifadelerinden', 'yapılabilir', 
+    'hangisidir', 'değildir', 'gösterir', 'olamaz', 'başlıca'
+  ];
 
-      // Sonunda soru ifadesi varsa ayır
-      const questionSuffixMatch = content.match(
-        /\s+(hangiler(?:i|ine|inden)|hangisi|söylenebi\s*-?\s*lir|ulaşılabilir|doğrudur|yanlıştır|söylenebilir|verilebilir|ifadelerinden|yapılabilir)\s*\??\s*$/i
-      );
-      if (questionSuffixMatch) {
-        const questionPart = content.substring(content.length - questionSuffixMatch[0].length).trim();
-        content = content.substring(0, content.length - questionSuffixMatch[0].length).trim().replace(/[,;]$/, '').trim();
-        parts.push({ type: 'item', label: match[1], content });
-        parts.push({ type: 'text', content: questionPart });
+  for (const chunk of chunks) {
+    const labelMatch = chunk.match(/^(I{1,3}|IV|V|VI{0,3}|[1-6])\s*[\.\)]/);
+    if (labelMatch) {
+      let content = chunk.substring(labelMatch[0].length).trim();
+      
+      // Bu öncülün içinde soru kökü saklı mı? (Örn: "... hangileri doğrudur?")
+      // Genellikle son öncülde olur.
+      let questionPart = '';
+      
+      // Cümle cümle bölüp soru ifadesi arayalım
+      const sentences = content.split(/(?<=[.?!])\s+/);
+      if (sentences.length > 1) {
+        // Son cümlede soru işareti veya anahtar kelime var mı?
+        const lastSentence = sentences[sentences.length - 1];
+        const hasKeyword = questionKeywords.some(k => lastSentence.toLowerCase().includes(k));
+        const hasQuestionMark = lastSentence.includes('?');
+
+        if (hasKeyword || hasQuestionMark) {
+          questionPart = lastSentence;
+          content = sentences.slice(0, -1).join(' ').trim();
+        }
       } else {
-        parts.push({ type: 'item', label: match[1], content });
+        // Tek cümle ama içinde "hangileri" vb. geçiyor mu?
+        const keywordPattern = new RegExp(`\\s+(${questionKeywords.join('|')})`, 'i');
+        const kwMatch = content.match(keywordPattern);
+        if (kwMatch && kwMatch.index !== undefined) {
+          questionPart = content.substring(kwMatch.index).trim();
+          content = content.substring(0, kwMatch.index).trim();
+        }
+      }
+
+      // Temizleme
+      content = content.replace(/[,;]$/, '').trim();
+      parts.push({ type: 'item', label: labelMatch[1], content });
+      
+      if (questionPart) {
+        parts.push({ type: 'text', content: questionPart });
       }
     } else {
       if (chunk.trim()) {
@@ -89,7 +122,7 @@ export function formatQuestionText(
           );
         }
         return (
-          <Text key={idx} style={[textStyle, idx > 0 && { marginTop: 8 }]}>
+          <Text key={idx} style={[textStyle, idx > 0 && { marginTop: 8 }, part.content.includes('?') && { fontWeight: '600' }]}>
             {part.content}
           </Text>
         );
@@ -101,26 +134,25 @@ export function formatQuestionText(
 export const itemStyles = StyleSheet.create({
   itemRow: {
     flexDirection: 'row',
-    paddingLeft: 8,
-    paddingRight: 4,
-    paddingVertical: 5,
-    marginVertical: 2,
-    backgroundColor: 'rgba(108, 99, 255, 0.06)',
-    borderLeftWidth: 2,
+    paddingLeft: 10,
+    paddingRight: 6,
+    paddingVertical: 6,
+    marginVertical: 3,
+    backgroundColor: 'rgba(108, 99, 255, 0.08)',
+    borderLeftWidth: 3,
     borderLeftColor: '#6C63FF',
-    borderRadius: 4,
+    borderRadius: 6,
   },
   itemLabel: {
     color: '#6C63FF',
     fontWeight: 'bold',
-    fontSize: 15,
-    width: 30,
-    marginRight: 4,
+    fontSize: 16,
+    width: 28,
   },
   itemContent: {
     color: '#F0F2FF',
-    fontSize: 15,
+    fontSize: 16,
     flex: 1,
-    lineHeight: 22,
+    lineHeight: 24,
   },
 });
