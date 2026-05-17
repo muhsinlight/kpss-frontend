@@ -6,6 +6,8 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -52,6 +54,12 @@ function DynamicLoadingMessage() {
   );
 }
 
+const cleanQuestionText = (text: string) => {
+  if (!text) return '';
+  // Removes listed options from the bottom of the question body (e.g. A) 1/12 ...)
+  return text.replace(/[\r\n\s]+[A-E]\s*[).\-][\s\S]*$/i, '').trim();
+};
+
 export default function SmartPracticeScreen() {
   const router = useRouter();
   const { token } = useAuth();
@@ -63,6 +71,7 @@ export default function SmartPracticeScreen() {
   const [result, setResult] = useState<SmartPracticeResult | null>(null);
   const [quizState, setQuizState] = useState<QuizState>({});
   const [recentSessions, setRecentSessions] = useState<any[]>([]);
+  const [showOriginalSolution, setShowOriginalSolution] = useState(false);
 
   // ─── Fetch Recent Sessions ─────────────────
   const fetchRecentSessions = async () => {
@@ -100,7 +109,7 @@ export default function SmartPracticeScreen() {
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
-      quality: 0.85,
+      quality: 0.3,
     });
 
     if (!result.canceled && result.assets[0]) {
@@ -117,7 +126,7 @@ export default function SmartPracticeScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
-      quality: 0.85,
+      quality: 0.3,
     });
 
     if (!result.canceled && result.assets[0]) {
@@ -138,6 +147,7 @@ export default function SmartPracticeScreen() {
     setIsLoading(true);
     setResult(null);
     setQuizState({});
+    setShowOriginalSolution(false);
 
     try {
       const formData = new FormData();
@@ -182,6 +192,7 @@ export default function SmartPracticeScreen() {
   const loadSession = (session: any) => {
     setResult(session.result);
     setQuizState({});
+    setShowOriginalSolution(false);
     setImageUri(null); // Don't show image for past sessions unless stored
   };
 
@@ -230,6 +241,7 @@ export default function SmartPracticeScreen() {
     setResult(null);
     setQuizState({});
     setUserMessage('');
+    setShowOriginalSolution(false);
   };
 
   // ─── Score calculation ─────────────────────
@@ -245,8 +257,13 @@ export default function SmartPracticeScreen() {
 
   return (
     <SafeAreaView style={styles.spContainer}>
-      {/* Header */}
-      <View style={styles.spHeader}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+      >
+        {/* Header */}
+        <View style={styles.spHeader}>
         <TouchableOpacity onPress={() => router.back()}>
           <Ionicons name="chevron-back" size={28} color="#fff" />
         </TouchableOpacity>
@@ -396,6 +413,48 @@ export default function SmartPracticeScreen() {
                   <Text style={styles.originalQuestionLabel}>TARANAN METİN (OCR)</Text>
                 </View>
                 <Text style={styles.originalQuestionText}>{result.originalQuestion}</Text>
+
+                {/* Show Original Solution Button */}
+                {(result.originalSolution || result.originalAnswer) && (
+                  <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)', paddingTop: 12 }}>
+                    {!showOriginalSolution ? (
+                      <TouchableOpacity
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: 6,
+                          backgroundColor: 'rgba(108, 99, 255, 0.1)',
+                          paddingVertical: 8,
+                          paddingHorizontal: 12,
+                          borderRadius: 8,
+                          alignSelf: 'flex-start',
+                        }}
+                        onPress={() => setShowOriginalSolution(true)}
+                      >
+                        <Ionicons name="eye-outline" size={16} color="#6C63FF" />
+                        <Text style={{ color: '#6C63FF', fontSize: 13, fontWeight: '600' }}>Bu Soruyu Çöz</Text>
+                      </TouchableOpacity>
+                    ) : (
+                      <View style={{ backgroundColor: 'rgba(78, 205, 196, 0.05)', borderRadius: 10, padding: 12 }}>
+                        {result.originalAnswer && (
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                            <Text style={{ color: '#4ECDC4', fontSize: 13, fontWeight: '700' }}>CEVAP:</Text>
+                            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{result.originalAnswer}</Text>
+                          </View>
+                        )}
+                        <Text style={{ color: '#4ECDC4', fontSize: 12, fontWeight: '700', marginBottom: 4 }}>ÇÖZÜM:</Text>
+                        <Text style={{ color: '#8E94B0', fontSize: 13, lineHeight: 20 }}>{result.originalSolution}</Text>
+                        
+                        <TouchableOpacity 
+                          onPress={() => setShowOriginalSolution(false)}
+                          style={{ marginTop: 10, alignSelf: 'flex-end' }}
+                        >
+                          <Text style={{ color: '#555D7A', fontSize: 11 }}>Gizle</Text>
+                        </TouchableOpacity>
+                      </View>
+                    )}
+                  </View>
+                )}
               </View>
             </View>
 
@@ -435,7 +494,7 @@ export default function SmartPracticeScreen() {
             {result.similarQuestions.map((q, qIdx) => (
               <View key={qIdx} style={styles.quizCard}>
                 <Text style={styles.quizNumber}>SORU {qIdx + 1}</Text>
-                <Text style={styles.quizQuestion}>{q.question}</Text>
+                <Text style={styles.quizQuestion}>{cleanQuestionText(q.question)}</Text>
 
                 {q.options.map((opt, oIdx) => (
                   <TouchableOpacity
@@ -469,6 +528,7 @@ export default function SmartPracticeScreen() {
           </View>
         )}
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

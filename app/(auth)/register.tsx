@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { authStyles } from '../../styles/auth.styles';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
-import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Controller, useForm } from 'react-hook-form';
 import { registerSchema } from '../../utils/validation';
 
 export default function Register() {
@@ -15,18 +15,17 @@ export default function Register() {
   const { signIn } = useAuth();
   const [loading, setLoading] = useState(false);
 
-  const { control, handleSubmit, formState: { errors } } = useForm<{
-    username: string;
-    password: string;
-    role: 'MEMBER' | 'PARENT';
-  }>({
+  const { control, handleSubmit, watch, formState: { errors } } = useForm({
     resolver: yupResolver(registerSchema),
     defaultValues: {
       username: '',
       password: '',
-      role: 'MEMBER',
+      role: 'MEMBER' as 'MEMBER' | 'PARENT',
+      childCode: '',
     }
   });
+
+  const selectedRole = watch('role');
 
   const onRegister = async (data: any) => {
     setLoading(true);
@@ -55,10 +54,11 @@ export default function Register() {
       try { loginResult = await loginResponse.json(); } catch { throw new Error('Giriş yapılamadı.'); }
 
       const tokenValue = loginResult.data?.access_token;
+      const refreshTokenValue = loginResult.data?.refresh_token;
       const userData = loginResult.data?.user;
 
       if (tokenValue && userData) {
-        await signIn(tokenValue, userData);
+        await signIn(tokenValue, refreshTokenValue, userData);
       } else {
         // Fallback: login başarısız olursa login sayfasına yönlendir
         Alert.alert('Başarılı', 'Kayıt oluşturuldu. Giriş yapabilirsiniz.', [
@@ -149,6 +149,29 @@ export default function Register() {
           )}
         />
         {errors.role && <Text style={{ color: '#FF6B6B', fontSize: 12, marginBottom: 10, marginLeft: 5 }}>{errors.role.message}</Text>}
+
+        {selectedRole === 'PARENT' && (
+          <>
+            <View style={authStyles.inputContainer}>
+              <Controller
+                control={control}
+                name="childCode"
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <TextInput
+                    placeholder="Öğrenci Takip Kodu"
+                    placeholderTextColor="#aaa"
+                    style={[authStyles.input, errors.childCode && { borderColor: '#FF6B6B', borderWidth: 1 }]}
+                    onBlur={onBlur}
+                    onChangeText={(val) => onChange(val.toUpperCase())}
+                    value={value}
+                    autoCapitalize="characters"
+                  />
+                )}
+              />
+            </View>
+            {errors.childCode && <Text style={{ color: '#FF6B6B', fontSize: 12, marginBottom: 10, marginLeft: 5 }}>{errors.childCode.message}</Text>}
+          </>
+        )}
 
         <TouchableOpacity style={authStyles.button} onPress={handleSubmit(onRegister)} disabled={loading}>
           {loading ? (

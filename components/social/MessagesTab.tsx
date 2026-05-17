@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSocial } from '../../context/SocialContext';
 import { socialStyles as styles } from '../../styles/social.styles';
 import { getAvatarColor, getTimeAgo } from './SocialUtils';
+import SmartText from './SmartText';
 
 export default function MessagesTab({ panHandlers }: { panHandlers?: any }) {
   const { user } = useAuth();
@@ -50,9 +51,9 @@ export default function MessagesTab({ panHandlers }: { panHandlers?: any }) {
   // Get partner info
   const getPartnerName = (partnerId: string) => {
     const friend = friends.find(f => f.id === partnerId);
-    if (friend) return friend.nickname;
+    if (friend) return friend.username;
     const chat = recentChats.find(c => c.partnerId === partnerId);
-    if (chat) return chat.partnerNickname;
+    if (chat) return chat.partnerUsername;
     return 'Kullanıcı';
   };
 
@@ -101,7 +102,7 @@ export default function MessagesTab({ panHandlers }: { panHandlers?: any }) {
                       {msg.senderName}
                     </Text>
                   )}
-                  <Text style={styles.chatBubbleText}>{msg.content}</Text>
+                  <SmartText text={msg.content} style={styles.chatBubbleText} />
                   <Text style={styles.chatBubbleTime}>{getTimeAgo(msg.createdAt)}</Text>
                 </View>
               );
@@ -186,11 +187,11 @@ export default function MessagesTab({ panHandlers }: { panHandlers?: any }) {
               }}
               onPress={() => startChatWithUser(result.id)}
             >
-              <View style={[styles.conversationAvatar, { backgroundColor: getAvatarColor(result.nickname), width: 44, height: 44, borderRadius: 22 }]}>
-                <Text style={[styles.conversationAvatarText, { fontSize: 16 }]}>{result.nickname[0]}</Text>
+              <View style={[styles.conversationAvatar, { backgroundColor: getAvatarColor(result.username), width: 44, height: 44, borderRadius: 22 }]}>
+                <Text style={[styles.conversationAvatarText, { fontSize: 16 }]}>{result.username[0]}</Text>
               </View>
               <View style={{ flex: 1, marginLeft: 12 }}>
-                <Text style={{ color: '#fff', fontWeight: '600', fontSize: 14 }}>{result.nickname}</Text>
+                <Text style={{ color: '#fff', fontWeight: '600', fontSize: 14 }}>{result.username}</Text>
                 {result.level && <Text style={{ color: '#888', fontSize: 11 }}>Seviye {result.level}</Text>}
               </View>
               <View style={{
@@ -217,10 +218,10 @@ export default function MessagesTab({ panHandlers }: { panHandlers?: any }) {
                 style={{ alignItems: 'center', marginRight: 16, width: 56 }}
                 onPress={() => startChatWithUser(friend.id)}
               >
-                <View style={[styles.conversationAvatar, { backgroundColor: getAvatarColor(friend.nickname), width: 48, height: 48, borderRadius: 24 }]}>
-                  <Text style={[styles.conversationAvatarText, { fontSize: 18 }]}>{friend.nickname[0]}</Text>
+                <View style={[styles.conversationAvatar, { backgroundColor: getAvatarColor(friend.username), width: 48, height: 48, borderRadius: 24 }]}>
+                  <Text style={[styles.conversationAvatarText, { fontSize: 18 }]}>{friend.username[0]}</Text>
                 </View>
-                <Text style={{ color: '#ccc', fontSize: 11, marginTop: 4 }} numberOfLines={1}>{friend.nickname}</Text>
+                <Text style={{ color: '#ccc', fontSize: 11, marginTop: 4 }} numberOfLines={1}>{friend.username}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -239,11 +240,11 @@ export default function MessagesTab({ panHandlers }: { panHandlers?: any }) {
       ) : (
         recentChats.map(chat => (
           <TouchableOpacity key={chat.partnerId} style={styles.conversationItem} onPress={() => startChatWithUser(chat.partnerId)}>
-            <View style={[styles.conversationAvatar, { backgroundColor: getAvatarColor(chat.partnerNickname) }]}>
-              <Text style={styles.conversationAvatarText}>{chat.partnerNickname[0]}</Text>
+            <View style={[styles.conversationAvatar, { backgroundColor: getAvatarColor(chat.partnerUsername) }]}>
+              <Text style={styles.conversationAvatarText}>{chat.partnerUsername[0]}</Text>
             </View>
             <View style={styles.conversationInfo}>
-              <Text style={styles.conversationName}>{chat.partnerNickname}</Text>
+              <Text style={styles.conversationName}>{chat.partnerUsername}</Text>
               <Text style={styles.conversationLastMessage} numberOfLines={1}>{chat.lastMessage}</Text>
             </View>
             <View style={styles.conversationMeta}>

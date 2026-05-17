@@ -27,6 +27,8 @@ export interface SmartPracticeQuestion {
 
 export interface SmartPracticeResult {
   originalQuestion: string;
+  originalAnswer?: string;
+  originalSolution?: string;
   topic: string;
   similarQuestions: SmartPracticeQuestion[];
 }

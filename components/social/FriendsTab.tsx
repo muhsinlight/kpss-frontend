@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useSocial } from '../../context/SocialContext';
+import { useAuth } from '../../context/AuthContext';
 import { socialStyles as styles } from '../../styles/social.styles';
 import { getAvatarColor, getTimeAgo } from './SocialUtils';
 
@@ -11,10 +12,11 @@ interface FriendsTabProps {
 }
 
 export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProps) {
+  const { user } = useAuth();
   const {
-    friends, friendRequests, searchUsers, sendFriendRequest,
-    acceptFriendRequest, rejectFriendRequest, setActiveChat,
-    myNickname, isLoadingFriends, fetchFriends, fetchFriendRequests,
+    friends, friendRequests, sentFriendRequests, searchUsers, sendFriendRequest,
+    acceptFriendRequest, rejectFriendRequest, cancelFriendRequest, setActiveChat,
+    isLoadingFriends, fetchFriends, fetchFriendRequests,
     fetchConversation,
   } = useSocial();
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,9 +35,9 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
     }
   };
 
-  const handleSendRequest = async (nickname: string) => {
-    await sendFriendRequest(nickname);
-    setSearchResults(prev => prev.filter(r => r.nickname !== nickname));
+  const handleSendRequest = async (username: string) => {
+    await sendFriendRequest(username);
+    setSearchResults(prev => prev.filter(r => r.username !== username));
   };
 
   return (
@@ -44,8 +46,8 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
         showsVerticalScrollIndicator={false}
         {...panHandlers}
     >
-      {/* My Nickname Card */}
-      {myNickname && (
+      {/* My Username Card */}
+      {user?.username && (
         <View style={{ 
           backgroundColor: 'rgba(108,99,255,0.1)', 
           marginHorizontal: 16, marginTop: 8, marginBottom: 12,
@@ -54,8 +56,8 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
         }}>
           <Ionicons name="person-circle" size={24} color="#6C63FF" />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#888', fontSize: 11 }}>Senin Nicknamen</Text>
-            <Text style={{ color: '#fff', fontSize: 15, fontWeight: 'bold' }}>{myNickname}</Text>
+            <Text style={{ color: '#888', fontSize: 11 }}>Senin Kullanıcı Adın</Text>
+            <Text style={{ color: '#fff', fontSize: 15, fontWeight: 'bold' }}>{user.username}</Text>
           </View>
         </View>
       )}
@@ -64,7 +66,7 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
       <View style={styles.friendsSearchContainer}>
         <TextInput
           style={styles.friendsSearchInput}
-          placeholder="Nickname ile kullanıcı ara..."
+          placeholder="Username ile kullanıcı ara..."
           placeholderTextColor="#555"
           value={searchQuery}
           onChangeText={handleSearch}
@@ -82,11 +84,11 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
           <Text style={styles.sectionLabelPH16}>Arama Sonuçları</Text>
           {searchResults.map((result: any) => (
             <View key={result.id} style={styles.searchResultItem}>
-              <View style={[styles.friendAvatar, { backgroundColor: getAvatarColor(result.nickname) }]}>
-                <Text style={styles.friendAvatarText}>{result.nickname[0]}</Text>
+              <View style={[styles.friendAvatar, { backgroundColor: getAvatarColor(result.username) }]}>
+                <Text style={styles.friendAvatarText}>{result.username[0]}</Text>
               </View>
               <View style={styles.friendInfo}>
-                <Text style={styles.friendName}>{result.nickname}</Text>
+                <Text style={styles.friendName}>{result.username}</Text>
                 {result.level && <Text style={{ color: '#888', fontSize: 12 }}>Seviye {result.level}</Text>}
               </View>
               <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -96,7 +98,7 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
                 >
                   <Ionicons name="chatbubble" size={14} color="#6C63FF" />
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.addFriendBtn} onPress={() => handleSendRequest(result.nickname)}>
+                <TouchableOpacity style={styles.addFriendBtn} onPress={() => handleSendRequest(result.username)}>
                   <Text style={styles.addFriendBtnText}>Ekle</Text>
                 </TouchableOpacity>
               </View>
@@ -112,10 +114,10 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
           {friendRequests.map(request => (
             <View key={request.friendshipId} style={styles.friendRequestItem}>
               <View style={styles.friendRequestAvatar}>
-                <Text style={styles.friendRequestAvatarText}>{request.from.nickname[0]}</Text>
+                <Text style={styles.friendRequestAvatarText}>{request.from.username[0]}</Text>
               </View>
               <View style={styles.friendRequestInfo}>
-                <Text style={styles.friendRequestName}>{request.from.nickname}</Text>
+                <Text style={styles.friendRequestName}>{request.from.username}</Text>
                 <Text style={styles.friendRequestTime}>{getTimeAgo(request.sentAt)}</Text>
               </View>
               <View style={styles.friendRequestActions}>
@@ -124,6 +126,29 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.rejectBtn} onPress={() => rejectFriendRequest(request.friendshipId)}>
                   <Text style={styles.rejectBtnText}>Sil</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {/* Sent Friend Requests */}
+      {sentFriendRequests && sentFriendRequests.length > 0 && (
+        <View style={styles.friendRequestsSection}>
+          <Text style={styles.sectionLabel}>Gönderilen İstekler ({sentFriendRequests.length})</Text>
+          {sentFriendRequests.map(request => (
+            <View key={request.friendshipId} style={[styles.friendRequestItem, { backgroundColor: 'rgba(255, 255, 255, 0.02)', borderColor: 'rgba(255, 255, 255, 0.05)' }]}>
+              <View style={[styles.friendRequestAvatar, { backgroundColor: getAvatarColor(request.to.username) }]}>
+                <Text style={styles.friendRequestAvatarText}>{request.to.username[0]}</Text>
+              </View>
+              <View style={styles.friendRequestInfo}>
+                <Text style={styles.friendRequestName}>{request.to.username}</Text>
+                <Text style={styles.friendRequestTime}>{getTimeAgo(request.sentAt)}</Text>
+              </View>
+              <View style={styles.friendRequestActions}>
+                <TouchableOpacity style={styles.rejectBtn} onPress={() => cancelFriendRequest && cancelFriendRequest(request.friendshipId)}>
+                  <Text style={styles.rejectBtnText}>İptal Et</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -143,19 +168,19 @@ export default function FriendsTab({ panHandlers, setActiveTab }: FriendsTabProp
         <View style={{ padding: 40, alignItems: 'center' }}>
           <Ionicons name="people-outline" size={48} color="#333" />
           <Text style={{ color: '#666', marginTop: 12, textAlign: 'center' }}>
-            Henüz arkadaşın yok.{'\n'}Yukarıdan nickname ile arayabilirsin!
+            Henüz arkadaşın yok.{'\n'}Yukarıdan username ile arayabilirsin!
           </Text>
         </View>
       ) : (
         friends.map(friend => (
           <TouchableOpacity key={friend.id} style={styles.friendItem} onPress={() => { setActiveChat(friend.id); setActiveTab('messages'); }}>
             <View style={styles.relative}>
-              <View style={[styles.friendAvatar, { backgroundColor: getAvatarColor(friend.nickname) }]}>
-                <Text style={styles.friendAvatarText}>{friend.nickname[0]}</Text>
+              <View style={[styles.friendAvatar, { backgroundColor: getAvatarColor(friend.username) }]}>
+                <Text style={styles.friendAvatarText}>{friend.username[0]}</Text>
               </View>
             </View>
             <View style={styles.friendInfo}>
-              <Text style={styles.friendName}>{friend.nickname}</Text>
+              <Text style={styles.friendName}>{friend.username}</Text>
               {friend.level && <Text style={{ color: '#888', fontSize: 12 }}>Seviye {friend.level}</Text>}
             </View>
             <TouchableOpacity style={styles.friendChatBtn} onPress={() => { setActiveChat(friend.id); setActiveTab('messages'); }}>

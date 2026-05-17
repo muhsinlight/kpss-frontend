@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -9,17 +10,17 @@ import {
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import FeatureGrid from '../../components/home/FeatureGrid';
+import ProfileModal from '../../components/home/ProfileModal';
+import ParentDashboard from '../../components/home/ParentDashboard';
 import { RedesignColors } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 import { useGamification } from '../../hooks/useGamification';
 import { homeStyles as styles } from '../../styles/home.styles';
-import FeatureGrid from '../../components/home/FeatureGrid';
-import ProfileModal from '../../components/home/ProfileModal';
-import { useQuery } from '@tanstack/react-query';
 
 const API = process.env.EXPO_PUBLIC_API_URL;
 
-const KPSS_DATE = new Date('2026-06-27T09:00:00');
+const KPSS_DATE = new Date('2026-09-06T10:00:00');
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -100,11 +101,14 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
 
-      <ScrollView 
-        style={{ flex: 1 }} 
-        contentContainerStyle={styles.scrollContent} 
-        showsVerticalScrollIndicator={false}
-      >
+      {user?.role === 'PARENT' ? (
+        <ParentDashboard />
+      ) : (
+        <ScrollView 
+          style={{ flex: 1 }} 
+          contentContainerStyle={styles.scrollContent} 
+          showsVerticalScrollIndicator={false}
+        >
         <View style={styles.header}>
           <View>
             <Text style={styles.greeting}>Merhaba,</Text>
@@ -150,7 +154,7 @@ export default function HomeScreen() {
             </View>
             <View>
               <Text style={styles.countdownLabel}>KPSS 2026&apos;ya Kalan Süre</Text>
-              <Text style={styles.countdownDate}>27 Haziran 2026</Text>
+              <Text style={styles.countdownDate}>6 Eylül 2026</Text>
             </View>
           </View>
           <View style={styles.countdownBoxRow}>
@@ -291,6 +295,7 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
       </ScrollView>
+      )}
 
       <ProfileModal visible={profileModalVisible} onClose={() => setProfileModalVisible(false)} />
     </SafeAreaView>

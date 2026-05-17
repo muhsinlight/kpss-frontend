@@ -89,7 +89,7 @@ export default function SocialScreen() {
         ))}
       </View>
 
-      {activeTab === 'feed' && <FeedTab panHandlers={panResponder.panHandlers} />}
+      {activeTab === 'feed' && <FeedTab panHandlers={panResponder.panHandlers} setActiveTab={setActiveTab} />}
       {activeTab === 'leaderboard' && <LeaderboardTab panHandlers={panResponder.panHandlers} />}
       {activeTab === 'friends' && <FriendsTab panHandlers={panResponder.panHandlers} setActiveTab={setActiveTab} />}
       {activeTab === 'messages' && <MessagesTab panHandlers={panResponder.panHandlers} />}

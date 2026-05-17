@@ -19,6 +19,7 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 import { RedesignColors } from '../../constants/theme';
 import { useStudyRoomSocket } from '../../hooks/useStudyRoomSocket';
 import { useAuth } from '../../context/AuthContext';
+import SmartText from '../../components/social/SmartText';
 
 const { width } = Dimensions.get('window');
 
@@ -191,7 +192,7 @@ export default function StudyRoomDetailScreen() {
       {shareRequest && (
         <View style={styles.shareRequestToast}>
           <Ionicons name="videocam" size={20} color="#fff" />
-          <Text style={styles.shareRequestText}>{shareRequest.nickname} yayına başladı!</Text>
+          <Text style={styles.shareRequestText}>{shareRequest.username} yayına başladı!</Text>
         </View>
       )}
 
@@ -281,8 +282,8 @@ export default function StudyRoomDetailScreen() {
                 <Text style={styles.systemMessageText}>{item.content}</Text>
               ) : (
                 <View style={[styles.messageBubble, user && item.senderId === user.id && styles.myMessageBubble]}>
-                  <Text style={styles.senderName}>{item.senderNickname}</Text>
-                  <Text style={styles.messageContent}>{item.content}</Text>
+                  <Text style={styles.senderName}>{item.senderUsername}</Text>
+                  <SmartText text={item.content} style={styles.messageContent} />
                   <Text style={styles.messageTime}>
                     {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </Text>
@@ -329,11 +330,11 @@ export default function StudyRoomDetailScreen() {
               renderItem={({ item }) => (
                 <View style={styles.memberItem}>
                   <View style={styles.memberAvatar}>
-                    <Text style={styles.avatarText}>{item.nickname[0].toUpperCase()}</Text>
+                    <Text style={styles.avatarText}>{item.username[0].toUpperCase()}</Text>
                     {item.isOnline && <View style={styles.onlineDot} />}
                   </View>
                   <View style={styles.memberInfo}>
-                    <Text style={styles.memberNickname}>{item.nickname}</Text>
+                    <Text style={styles.memberNickname}>{item.username}</Text>
                     <View style={styles.memberBadges}>
                       <Text style={styles.memberRole}>{item.role === 'OWNER' ? 'Oda Sahibi' : 'Üye'}</Text>
                       {videoState?.changedByUserId === item.userId && (

@@ -9,6 +9,11 @@ export const registerSchema = yup.object({
   username: yup.string().min(3, 'Kullanıcı adı en az 3 karakter olmalıdır').required('Kullanıcı adı zorunludur'),
   password: yup.string().min(6, 'Şifre en az 6 karakter olmalıdır').required('Şifre zorunludur'),
   role: yup.string().oneOf(['MEMBER', 'PARENT'], 'Geçersiz rol').required('Rol seçimi zorunludur'),
+  childCode: yup.string().when('role', {
+    is: 'PARENT',
+    then: (schema) => schema.required('Öğrenci takip kodu zorunludur').min(4, 'Öğrenci takip kodu en az 4 karakter olmalıdır'),
+    otherwise: (schema) => schema.optional(),
+  }),
 });
 
 export const noteSchema = yup.object({

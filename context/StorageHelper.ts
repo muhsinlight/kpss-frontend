@@ -22,6 +22,26 @@ export const storage = {
       await SecureStore.deleteItemAsync('token');
     }
   },
+  saveRefreshToken: async (token: string) => {
+    if (Platform.OS === 'web') {
+      localStorage.setItem('refresh_token', token);
+    } else {
+      await SecureStore.setItemAsync('refresh_token', token);
+    }
+  },
+  getRefreshToken: async () => {
+    if (Platform.OS === 'web') {
+      return localStorage.getItem('refresh_token');
+    }
+    return await SecureStore.getItemAsync('refresh_token');
+  },
+  removeRefreshToken: async () => {
+    if (Platform.OS === 'web') {
+      localStorage.removeItem('refresh_token');
+    } else {
+      await SecureStore.deleteItemAsync('refresh_token');
+    }
+  },
   saveData: async (key: string, data: any) => {
     try {
       const jsonValue = JSON.stringify(data);
@@ -83,6 +103,7 @@ export const storage = {
       } else {
         await AsyncStorage.clear();
         await SecureStore.deleteItemAsync('token');
+        await SecureStore.deleteItemAsync('refresh_token');
       }
     } catch (e) {
       console.error('Error clearing storage:', e);

@@ -45,13 +45,14 @@ export default function Login() {
       }
 
       const tokenValue = result.data?.access_token;
+      const refreshTokenValue = result.data?.refresh_token;
       const userData = result.data?.user;
 
       if (!tokenValue || !userData) {
         throw new Error('Giriş bilgileri eksik döndü. Lütfen tekrar deneyin.');
       }
 
-      await signIn(tokenValue, userData);
+      await signIn(tokenValue, refreshTokenValue, userData);
     } catch (err: any) {
       Alert.alert('Giriş Hatası', err.message || 'Bir hata oluştu.');
     } finally {

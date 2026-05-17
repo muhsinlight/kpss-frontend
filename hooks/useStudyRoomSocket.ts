@@ -14,7 +14,7 @@ export function useStudyRoomSocket(roomId: string | null) {
   const [members, setMembers] = useState<RoomMember[]>([]);
   const [videoState, setVideoState] = useState<RoomVideoState | null>(null);
   const [activeVote, setActiveVote] = useState<{ question: string; options: string[]; results: number[]; totalVotes: number; startedBy: string } | null>(null);
-  const [shareRequest, setShareRequest] = useState<{ userId: string; nickname: string } | null>(null);
+  const [shareRequest, setShareRequest] = useState<{ userId: string; username: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

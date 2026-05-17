@@ -15,7 +15,7 @@ export interface StudyRoom {
 
 export interface RoomMember {
   userId: string;
-  nickname: string;
+  username: string;
   role: MemberRole;
   isOnline: boolean;
   joinedAt: string;
@@ -26,7 +26,7 @@ export interface RoomMessage {
   content: string;
   type: MessageType;
   senderId: string;
-  senderNickname: string;
+  senderUsername: string;
   createdAt: string;
 }
 

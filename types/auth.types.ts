@@ -10,7 +10,7 @@ export interface User {
 }
 
 export interface AuthContextType {
-  signIn: (token: string, user: User) => void;
+  signIn: (token: string, refreshToken: string, user: User) => void;
   signOut: () => void;
   refreshUser: () => Promise<void>;
   user: User | null;

@@ -9,7 +9,7 @@ export interface Post {
   comments: Comment[];
   author: {
     id: string;
-    nickname: string;
+    username: string;
   };
   createdAt: Date | string;
 }
@@ -19,7 +19,7 @@ export interface Comment {
   content: string;
   author: {
     id: string;
-    nickname: string;
+    username: string;
   };
   createdAt: Date | string;
 }
@@ -27,7 +27,7 @@ export interface Comment {
 export interface Friend {
   id: string;
   friendshipId: string;
-  nickname: string;
+  username: string;
   level?: number;
   isOnline?: boolean;
   since?: Date | string;
@@ -37,7 +37,17 @@ export interface FriendRequest {
   friendshipId: string;
   from: {
     id: string;
-    nickname: string;
+    username: string;
+    level?: number;
+  };
+  sentAt: Date | string;
+}
+
+export interface SentFriendRequest {
+  friendshipId: string;
+  to: {
+    id: string;
+    username: string;
     level?: number;
   };
   sentAt: Date | string;
@@ -54,7 +64,7 @@ export interface ChatMessage {
 
 export interface RecentChat {
   partnerId: string;
-  partnerNickname: string;
+  partnerUsername: string;
   lastMessage: string;
   lastMessageAt: Date | string;
   unreadCount: number;
@@ -76,13 +86,16 @@ export interface SocialContextType {
   // Friends
   friends: Friend[];
   friendRequests: FriendRequest[];
+  sentFriendRequests: SentFriendRequest[];
   isLoadingFriends: boolean;
   fetchFriends: () => Promise<void>;
   fetchFriendRequests: () => Promise<void>;
+  fetchSentFriendRequests: () => Promise<void>;
   searchUsers: (query: string) => Promise<any[]>;
-  sendFriendRequest: (nickname: string) => Promise<void>;
+  sendFriendRequest: (username: string) => Promise<void>;
   acceptFriendRequest: (friendshipId: string) => Promise<void>;
   rejectFriendRequest: (friendshipId: string) => Promise<void>;
+  cancelFriendRequest: (friendshipId: string) => Promise<void>;
 
   // Chat / DM
   recentChats: RecentChat[];
@@ -93,9 +106,6 @@ export interface SocialContextType {
   fetchRecentChats: () => Promise<void>;
   fetchConversation: (partnerId: string) => Promise<void>;
   markAsRead: (partnerId: string) => Promise<void>;
-
-  // User info
-  myNickname: string | null;
 
   // AI Chat
   aiRequestCount: number;

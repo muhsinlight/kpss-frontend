@@ -1,20 +1,26 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 import { Post, useSocial } from '../../context/SocialContext';
 import { socialStyles as styles } from '../../styles/social.styles';
 import { getAvatarColor, getTimeAgo } from './SocialUtils';
+import SmartText from './SmartText';
 
 export const TRENDING_HASHTAGS = ['#kpss', '#yargı', '#tarih', '#matematik', '#coğrafya'];
 
 interface FeedTabProps {
   panHandlers?: any;
+  setActiveTab?: (tab: any) => void;
 }
 
-export default function FeedTab({ panHandlers }: FeedTabProps) {
+export default function FeedTab({ panHandlers, setActiveTab }: FeedTabProps) {
   const { user } = useAuth();
-  const { posts, isLoadingPosts, fetchPosts, createPost, likePost, commentOnPost, deletePost, editPost, deleteComment, editComment, myNickname } = useSocial();
+  const { 
+    posts, isLoadingPosts, fetchPosts, createPost, likePost, 
+    commentOnPost, deletePost, editPost, deleteComment, editComment,
+    setActiveChat, sendFriendRequest, fetchConversation
+  } = useSocial();
 
   const [feedSearchQuery, setFeedSearchQuery] = useState('');
   const [activeHashtag, setActiveHashtag] = useState<string | null>(null);
@@ -78,6 +84,35 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
     }
   };
 
+  const handleUserAction = (author: { id: string, username: string }) => {
+    if (author.id === user?.id) return; // Don't act on yourself
+
+    Alert.alert(
+      author.username,
+      'Bir işlem seçin',
+      [
+        {
+          text: 'Mesaj Gönder 💬',
+          onPress: () => {
+            setActiveChat(author.id);
+            fetchConversation(author.id);
+            if (setActiveTab) setActiveTab('messages');
+          }
+        },
+        {
+          text: 'Arkadaşlık İsteği Gönder 👤+',
+          onPress: () => {
+            sendFriendRequest(author.username);
+          }
+        },
+        {
+          text: 'İptal',
+          style: 'cancel'
+        }
+      ]
+    );
+  };
+
   const filteredPosts = posts.filter(post => {
     const matchesSearch = post.content.toLowerCase().includes(feedSearchQuery.toLowerCase());
     const matchesHashtag = activeHashtag ? post.content.toLowerCase().includes(activeHashtag) : true;
@@ -114,12 +149,16 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
 
     return (
       <View key={post.id} style={styles.postCard}>
-        <View style={styles.postHeader}>
-          <View style={[styles.postAvatar, { backgroundColor: getAvatarColor(post.author.nickname) }]}>
-            <Text style={styles.postAvatarText}>{post.author.nickname[0]}</Text>
+        <TouchableOpacity 
+          style={styles.postHeader}
+          onPress={() => handleUserAction(post.author)}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.postAvatar, { backgroundColor: getAvatarColor(post.author.username) }]}>
+            <Text style={styles.postAvatarText}>{post.author.username[0]}</Text>
           </View>
           <View style={styles.flex1}>
-            <Text style={styles.postUsername}>{post.author.nickname}</Text>
+            <Text style={styles.postUsername}>{post.author.username}</Text>
             <Text style={styles.postTime}>{getTimeAgo(post.createdAt)}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -128,7 +167,7 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
             </View>
             {renderPostMenu(post)}
           </View>
-        </View>
+        </TouchableOpacity>
 
         {/* Exam Result Display */}
         <View style={{ 
@@ -162,7 +201,7 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
         </View>
 
         {post.content && (
-          <Text style={styles.postContent}>{post.content}</Text>
+          <SmartText text={post.content} style={styles.postContent} />
         )}
 
         {renderPostActions(post)}
@@ -201,12 +240,16 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
     <View style={styles.commentSection}>
       {(post.comments || []).map(comment => (
         <View key={comment.id} style={styles.commentItem}>
-          <View style={styles.commentAvatar}>
-            <Text style={styles.commentAvatarText}>{comment.author.nickname[0]}</Text>
-          </View>
+          <TouchableOpacity onPress={() => handleUserAction(comment.author)}>
+            <View style={styles.commentAvatar}>
+              <Text style={styles.commentAvatarText}>{comment.author.username[0]}</Text>
+            </View>
+          </TouchableOpacity>
           <View style={[styles.commentBubble, { flex: 1 }]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={styles.commentUsername}>{comment.author.nickname}</Text>
+              <TouchableOpacity onPress={() => handleUserAction(comment.author)}>
+                <Text style={styles.commentUsername}>{comment.author.username}</Text>
+              </TouchableOpacity>
               {isMyComment(comment) && (
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <TouchableOpacity onPress={() => {
@@ -241,7 +284,7 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
                 </View>
               </View>
             ) : (
-              <Text style={styles.commentText}>{comment.content}</Text>
+              <SmartText text={comment.content} style={styles.commentText} />
             )}
           </View>
         </View>
@@ -269,7 +312,6 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
     </View>
   );
 
-  // ─── Standard Post Card ──────────────────
   const renderPostCard = (post: Post) => {
     if (post.type === 'EXAM_RESULT') {
       return renderExamResultCard(post);
@@ -277,16 +319,20 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
 
     return (
       <View key={post.id} style={styles.postCard}>
-        <View style={styles.postHeader}>
-          <View style={[styles.postAvatar, { backgroundColor: getAvatarColor(post.author.nickname) }]}>
-            <Text style={styles.postAvatarText}>{post.author.nickname[0]}</Text>
+        <TouchableOpacity 
+          style={styles.postHeader}
+          onPress={() => handleUserAction(post.author)}
+          activeOpacity={0.7}
+        >
+          <View style={[styles.postAvatar, { backgroundColor: getAvatarColor(post.author.username) }]}>
+            <Text style={styles.postAvatarText}>{post.author.username[0]}</Text>
           </View>
           <View style={styles.flex1}>
-            <Text style={styles.postUsername}>{post.author.nickname}</Text>
+            <Text style={styles.postUsername}>{post.author.username}</Text>
             <Text style={styles.postTime}>{getTimeAgo(post.createdAt)}</Text>
           </View>
           {renderPostMenu(post)}
-        </View>
+        </TouchableOpacity>
 
         {editingPostId === post.id ? (
           <View style={{ marginVertical: 8 }}>
@@ -307,7 +353,7 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
             </View>
           </View>
         ) : (
-          <Text style={styles.postContent}>{post.content}</Text>
+          <SmartText text={post.content} style={styles.postContent} />
         )}
 
         {renderPostActions(post)}
@@ -317,7 +363,11 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
   };
 
   return (
-    <>
+    <KeyboardAvoidingView
+      style={styles.flex1}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+    >
       <ScrollView 
           style={styles.flex1} 
           showsVerticalScrollIndicator={false}
@@ -359,9 +409,7 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
           activeOpacity={0.7}
         >
           <View style={[styles.createPostAvatar, { backgroundColor: '#6C63FF' }]}>
-            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16 }}>
-              {myNickname?.[0] || user?.username?.[0] || 'K'}
-            </Text>
+            <Text style={styles.postAvatarText}>{user?.username?.[0] || 'K'}</Text>
           </View>
           <View style={styles.createPostInput}>
             <Text style={{ color: '#666', fontSize: 14 }}>Ne düşünüyorsun?</Text>
@@ -387,36 +435,41 @@ export default function FeedTab({ panHandlers }: FeedTabProps) {
 
       <Modal visible={showCreatePost} animationType="slide" transparent>
         <View style={styles.createPostModal}>
-          <View style={styles.createPostModalContent}>
-            <View style={styles.createPostModalHeader}>
-              <TouchableOpacity onPress={() => setShowCreatePost(false)}>
-                 <Ionicons name="close" size={28} color="#777" />
-              </TouchableOpacity>
-              <Text style={styles.createPostModalTitle}>Yeni Gönderi</Text>
-              <TouchableOpacity 
-                style={[styles.publishBtn, { opacity: !newPostText.trim() || isPosting ? 0.5 : 1 }]} 
-                onPress={handleCreatePost} 
-                disabled={!newPostText.trim() || isPosting}
-              >
-                {isPosting ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text style={styles.publishBtnText}>Paylaş</Text>
-                )}
-              </TouchableOpacity>
+          <KeyboardAvoidingView
+            style={{ flex: 1, justifyContent: 'flex-end' }}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          >
+            <View style={styles.createPostModalContent}>
+              <View style={styles.createPostModalHeader}>
+                <TouchableOpacity onPress={() => setShowCreatePost(false)}>
+                   <Ionicons name="close" size={28} color="#777" />
+                </TouchableOpacity>
+                <Text style={styles.createPostModalTitle}>Yeni Gönderi</Text>
+                <TouchableOpacity 
+                  style={[styles.publishBtn, { opacity: !newPostText.trim() || isPosting ? 0.5 : 1 }]} 
+                  onPress={handleCreatePost} 
+                  disabled={!newPostText.trim() || isPosting}
+                >
+                  {isPosting ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text style={styles.publishBtnText}>Paylaş</Text>
+                  )}
+                </TouchableOpacity>
+              </View>
+              <TextInput 
+                 style={styles.newPostInput} 
+                 placeholder="Ne düşünüyorsun?" 
+                 placeholderTextColor="#555" 
+                 value={newPostText} 
+                 onChangeText={setNewPostText} 
+                 multiline 
+                 autoFocus 
+              />
             </View>
-            <TextInput 
-               style={styles.newPostInput} 
-               placeholder="Ne düşünüyorsun?" 
-               placeholderTextColor="#555" 
-               value={newPostText} 
-               onChangeText={setNewPostText} 
-               multiline 
-               autoFocus 
-            />
-          </View>
+          </KeyboardAvoidingView>
         </View>
       </Modal>
-    </>
+    </KeyboardAvoidingView>
   );
 }

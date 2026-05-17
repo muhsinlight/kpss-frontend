@@ -6,6 +6,7 @@ import {
   Comment,
   Friend,
   FriendRequest,
+  SentFriendRequest,
   Post,
   RecentChat,
   SocialContextType,
@@ -35,6 +36,7 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   // ─── Friends ──────────────────────────
   const [friends, setFriends] = useState<Friend[]>([]);
   const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+  const [sentFriendRequests, setSentFriendRequests] = useState<SentFriendRequest[]>([]);
   const [isLoadingFriends, setIsLoadingFriends] = useState(false);
 
   // ─── Chat ─────────────────────────────
@@ -42,8 +44,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
   const [activeChat, setActiveChat] = useState<string | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
-  // ─── User info ────────────────────────
-  const [myNickname, setMyNickname] = useState<string | null>(null);
 
   // ─── AI Chat ──────────────────────────
   const [aiRequestCount, setAiRequestCount] = useState(0);
@@ -64,10 +64,10 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (token && user) {
-      fetchMyNickname();
       fetchPosts();
       fetchFriends();
       fetchFriendRequests();
+      fetchSentFriendRequests();
       fetchRecentChats();
     }
   }, [token, user]);
@@ -125,17 +125,6 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
 
 
 
-  const fetchMyNickname = async () => {
-    try {
-      const res = await fetch(`${API}/friends/me/nickname`, { headers: authHeaders() });
-      const data = await res.json();
-      if (data.status === 'success') {
-        setMyNickname(data.data.nickname);
-      }
-    } catch (error) {
-      console.error('fetchMyNickname error:', error);
-    }
-  };
 
   // ═══════════════════════════════════════
   // POSTS / FEED
@@ -331,14 +320,28 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     }
   }, [token, authHeaders]);
 
+  const fetchSentFriendRequests = useCallback(async () => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/friends/sent-requests`, { headers: authHeaders() });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setSentFriendRequests(data.data || []);
+      }
+    } catch {
+      // Silently handle network errors to avoid console spam
+    }
+  }, [token, authHeaders]);
+
   // Periodically refresh friend requests (every 30s)
   useEffect(() => {
     if (!token) return;
     const interval = setInterval(() => {
       fetchFriendRequests();
+      fetchSentFriendRequests();
     }, 30000);
     return () => clearInterval(interval);
-  }, [token, fetchFriendRequests]);
+  }, [token, fetchFriendRequests, fetchSentFriendRequests]);
 
   const searchUsers = useCallback(async (query: string): Promise<any[]> => {
     if (!token || !query || query.length < 2) return [];
@@ -354,17 +357,18 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
     return [];
   }, [token, authHeaders]);
 
-  const sendFriendRequest = useCallback(async (nickname: string) => {
+  const sendFriendRequest = useCallback(async (username: string) => {
     if (!token) return;
     try {
       const res = await fetch(`${API}/friends/request`, {
         method: 'POST',
         headers: authHeaders(),
-        body: JSON.stringify({ nickname }),
+        body: JSON.stringify({ username }),
       });
       const data = await res.json();
       if (data.status === 'success') {
         Alert.alert('Başarılı', 'Arkadaşlık isteği gönderildi! ✅');
+        fetchSentFriendRequests();
       } else {
         Alert.alert('Hata', data.message || 'İstek gönderilemedi');
       }
@@ -372,7 +376,7 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       console.error('sendFriendRequest error:', error);
       Alert.alert('Hata', 'Arkadaşlık isteği gönderilemedi');
     }
-  }, [token, authHeaders]);
+  }, [token, authHeaders, fetchSentFriendRequests]);
 
   const acceptFriendRequest = useCallback(async (friendshipId: string) => {
     if (!token) return;
@@ -405,6 +409,24 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (error) {
       console.error('rejectFriendRequest error:', error);
+    }
+  }, [token, authHeaders]);
+
+  const cancelFriendRequest = useCallback(async (friendshipId: string) => {
+    if (!token) return;
+    try {
+      const res = await fetch(`${API}/friends/${friendshipId}`, {
+        method: 'DELETE',
+        headers: authHeaders(),
+      });
+      const data = await res.json();
+      if (data.status === 'success') {
+        setSentFriendRequests((prev) => prev.filter((r) => r.friendshipId !== friendshipId));
+        Alert.alert('Başarılı', 'Arkadaşlık isteği iptal edildi! 🗑️');
+      }
+    } catch (error) {
+      console.error('cancelFriendRequest error:', error);
+      Alert.alert('Hata', 'İstek iptal edilemedi');
     }
   }, [token, authHeaders]);
 
@@ -483,13 +505,11 @@ export function SocialProvider({ children }: { children: React.ReactNode }) {
         posts, isLoadingPosts, fetchPosts, createPost, likePost, commentOnPost,
         deletePost, editPost, deleteComment, editComment,
         // Friends
-        friends, friendRequests, isLoadingFriends, fetchFriends, fetchFriendRequests,
-        searchUsers, sendFriendRequest, acceptFriendRequest, rejectFriendRequest,
+        friends, friendRequests, sentFriendRequests, isLoadingFriends, fetchFriends, fetchFriendRequests, fetchSentFriendRequests,
+        searchUsers, sendFriendRequest, acceptFriendRequest, rejectFriendRequest, cancelFriendRequest,
         // Chat
         recentChats, activeChat, setActiveChat, chatMessages, sendChatMessage,
         fetchRecentChats, fetchConversation, markAsRead,
-        // User
-        myNickname,
         // AI
         aiRequestCount, maxFreeRequests, isAiLimited, lastAiMessageTime,
         canSendAiMessage, incrementAiRequest, showUpgradeModal, setShowUpgradeModal,
