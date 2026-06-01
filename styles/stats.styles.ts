@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { RedesignColors } from '../constants/theme';
 
 export const statsStyles = StyleSheet.create({
@@ -44,11 +44,20 @@ export const statsStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 15,
-    shadowColor: RedesignColors.accent,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
+    ...Platform.select({
+      ios: {
+        shadowColor: RedesignColors.accent,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 4,
+      },
+      web: {
+        boxShadow: `0px 4px 8px rgba(255, 140, 66, 0.3)`,
+      },
+    }),
   },
   levelText: {
     color: '#fff',
@@ -89,11 +98,20 @@ export const statsStyles = StyleSheet.create({
     marginBottom: 24,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.05)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.2,
+        shadowRadius: 20,
+      },
+      android: {
+        elevation: 8,
+      },
+      web: {
+        boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.2)',
+      },
+    }),
   },
   overviewBox: {
     alignItems: 'center',
@@ -123,10 +141,17 @@ export const statsStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 140, 66, 0.05)',
-    shadowColor: RedesignColors.accent,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.4,
-    shadowRadius: 15,
+    ...Platform.select({
+      ios: {
+        shadowColor: RedesignColors.accent,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.4,
+        shadowRadius: 15,
+      },
+      web: {
+        boxShadow: `0px 0px 15px rgba(255, 140, 66, 0.4)`,
+      },
+    }),
   },
   circularValue: {
     fontSize: 22,
@@ -196,10 +221,17 @@ export const statsStyles = StyleSheet.create({
     marginBottom: 32,
     borderLeftWidth: 6,
     borderLeftColor: RedesignColors.teal,
-    shadowColor: RedesignColors.teal,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
+    ...Platform.select({
+      ios: {
+        shadowColor: RedesignColors.teal,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.1,
+        shadowRadius: 12,
+      },
+      web: {
+        boxShadow: `0px 4px 12px rgba(62, 207, 178, 0.1)`,
+      },
+    }),
   },
   recommendationHeader: {
     flexDirection: 'row',

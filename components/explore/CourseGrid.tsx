@@ -6,7 +6,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 const RESOURCES = [
   { title: 'Tarih', icon: 'flag', color: '#FF6B6B', items: '240 Not, 15 Test' },
   { title: 'Coğrafya', icon: 'earth', color: '#4ECDC4', items: '180 Not, 12 Test' },
-  { title: 'Vatandaşlık', icon: 'balance-scale', color: '#6C63FF', items: '120 Not, 8 Test' },
+  { title: 'Vatandaşlık', icon: 'scale', color: '#6C63FF', items: '120 Not, 8 Test' },
   { title: 'Türkçe', icon: 'text', color: '#FFD700', items: '310 Not, 20 Test' },
   { title: 'Matematik', icon: 'calculator', color: '#FF9F43', items: '450 Not, 30 Test' },
   { title: 'Güncel Bilgiler', icon: 'newspaper', color: '#10AC84', items: '90 Not, 5 Test' },

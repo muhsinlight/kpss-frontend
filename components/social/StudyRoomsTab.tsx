@@ -8,6 +8,8 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Platform,
+  ScrollView,
 } from 'react-native';
 import { RedesignColors } from '../../constants/theme';
 import { useStudyRooms } from '../../hooks/useStudyRooms';
@@ -55,6 +57,10 @@ export default function StudyRoomsTab({ panHandlers }: { panHandlers: any }) {
     </TouchableOpacity>
   );
 
+  const filteredRooms = selectedCategory 
+    ? rooms.filter(room => room.category === selectedCategory)
+    : rooms;
+
   return (
     <View style={styles.container} {...panHandlers}>
       <View style={styles.filterContainer}>
@@ -65,25 +71,25 @@ export default function StudyRoomsTab({ panHandlers }: { panHandlers: any }) {
           >
             <Text style={[styles.filterText, !selectedCategory && styles.activeFilterText]}>Tümü</Text>
           </TouchableOpacity>
-          {categories.map(cat => (
+          {categories.map((category) => (
             <TouchableOpacity 
-              key={cat} 
-              style={[styles.filterItem, selectedCategory === cat && styles.activeFilter]}
-              onPress={() => setSelectedCategory(cat)}
+              key={category} 
+              style={[styles.filterItem, selectedCategory === category && styles.activeFilter]}
+              onPress={() => setSelectedCategory(category)}
             >
-              <Text style={[styles.filterText, selectedCategory === cat && styles.activeFilterText]}>{cat}</Text>
+              <Text style={[styles.filterText, selectedCategory === category && styles.activeFilterText]}>{category}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
       </View>
 
       <FlatList
-        data={rooms}
+        data={filteredRooms}
         renderItem={renderRoomItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         refreshControl={
-          <RefreshControl refreshing={isLoading} onRefresh={fetchRooms} tintColor={RedesignColors.lavender} />
+          <RefreshControl refreshing={isLoading} onRefresh={() => fetchRooms(selectedCategory)} tintColor={RedesignColors.lavender} />
         }
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
@@ -103,8 +109,6 @@ export default function StudyRoomsTab({ panHandlers }: { panHandlers: any }) {
     </View>
   );
 }
-
-import { ScrollView } from 'react-native';
 
 const styles = StyleSheet.create({
   container: {
@@ -245,10 +249,19 @@ const styles = StyleSheet.create({
     backgroundColor: RedesignColors.lavender,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 8,
-    shadowColor: RedesignColors.lavender,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
+    ...Platform.select({
+      ios: {
+        shadowColor: RedesignColors.lavender,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 8,
+      },
+      web: {
+        boxShadow: `0px 4px 8px rgba(139, 127, 232, 0.3)`,
+      },
+    }),
   },
 });

@@ -174,10 +174,17 @@ export const homeStyles = StyleSheet.create({
     backgroundColor: RedesignColors.lavender,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: RedesignColors.lavender,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 10,
+    ...Platform.select({
+      ios: {
+        shadowColor: RedesignColors.lavender,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 0.5,
+        shadowRadius: 10,
+      },
+      web: {
+        boxShadow: `0px 0px 10px rgba(139, 127, 232, 0.5)`,
+      },
+    }),
   },
   aiContent: {
     flex: 1,

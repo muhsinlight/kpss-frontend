@@ -19,6 +19,7 @@ interface MathQuestionCardProps {
   showResults: boolean;
   onAnswer: (id: string | number, key: string) => void;
   onAskAi?: (question: Question) => void;
+  onReport?: (question: Question) => void;
 }
 
 // ─── Şık renk hesaplaması ────────────────────────────────────
@@ -219,6 +220,7 @@ export default function MathQuestionCard({
   showResults,
   onAnswer,
   onAskAi,
+  onReport,
 }: MathQuestionCardProps) {
   // Şıkları bir kez karıştır, soru değişince yenile
   const [shuffledOptions, setShuffledOptions] = React.useState<
@@ -276,6 +278,16 @@ export default function MathQuestionCard({
             <Text style={{ color: '#666', fontSize: 10 }}>{q.year}</Text>
           )}
         </View>
+
+        {!showResults && !!onReport && (
+          <TouchableOpacity
+            onPress={() => onReport(q)}
+            style={{ padding: 6, opacity: 0.7 }}
+            activeOpacity={0.6}
+          >
+            <Ionicons name="flag-outline" size={16} color="#FF6B6B" />
+          </TouchableOpacity>
+        )}
 
         {showResults && (
           <Ionicons

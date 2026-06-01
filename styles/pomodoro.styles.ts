@@ -45,11 +45,20 @@ export const pomodoroStyles = StyleSheet.create({
         height: width - 100,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: "#4ECDC4",
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.3,
-        shadowRadius: 20,
-        elevation: 10,
+        ...Platform.select({
+            ios: {
+                shadowColor: "#4ECDC4",
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 0.3,
+                shadowRadius: 20,
+            },
+            android: {
+                elevation: 10,
+            },
+            web: {
+                boxShadow: "0px 0px 20px rgba(78, 205, 196, 0.3)",
+            },
+        }),
         borderWidth: 3,
         borderColor: '#333',
     },

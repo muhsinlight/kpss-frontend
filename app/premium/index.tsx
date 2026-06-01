@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
   Dimensions,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { RedesignColors } from '../../constants/theme';
@@ -229,7 +230,24 @@ const styles = StyleSheet.create({
   heroTitle: { fontSize: 32, fontWeight: '900', color: '#fff', lineHeight: 40, marginBottom: 12 },
   heroSubtitle: { fontSize: 16, color: RedesignColors.textSecondary, lineHeight: 24 },
   plansContainer: { gap: 24 },
-  planCard: { borderRadius: 32, overflow: 'hidden', elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 20 },
+  planCard: { 
+    borderRadius: 32, 
+    overflow: 'hidden', 
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.3,
+        shadowRadius: 20,
+      },
+      android: {
+        elevation: 10,
+      },
+      web: {
+        boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.3)',
+      },
+    }),
+  },
   popularCard: { transform: [{ scale: 1.05 }], borderWidth: 2, borderColor: RedesignColors.accent },
   popularBadge: { position: 'absolute', top: 0, right: 20, backgroundColor: RedesignColors.accent, paddingHorizontal: 12, paddingVertical: 6, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, zIndex: 10 },
   popularBadgeText: { color: '#000', fontSize: 10, fontWeight: '900' },

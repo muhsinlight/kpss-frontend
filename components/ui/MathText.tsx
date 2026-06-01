@@ -10,10 +10,10 @@ interface MathTextProps {
 }
 
 export default function MathText({ content, style, fontSize = 16, inline = false }: MathTextProps) {
-  if (!content) return null;
-
   const [webviewHeight, setWebviewHeight] = useState(fontSize * 1.5);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  if (!content) return null;
 
   // LaTeX detection: check for common commands or delimiters
   const hasLatexDelimiters = /[\$]|\\\(|\\\[/.test(content);

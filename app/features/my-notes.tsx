@@ -577,7 +577,7 @@ export default function MyNotesScreen() {
             <View style={styles.shareCodeBox}>
               <Text style={styles.shareCodeLabel}>Bu kodu arkadaşınla paylaş</Text>
               <Text style={styles.shareCodeText}>{shareCode}</Text>
-              <Text style={styles.shareCodeHint}>Arkadaşın "Not İçe Aktar" bölümünden bu kodu girip notunu kopyalayabilir</Text>
+              <Text style={styles.shareCodeHint}>Arkadaşın {"\"Not İçe Aktar\""} bölümünden bu kodu girip notunu kopyalayabilir</Text>
             </View>
             <TouchableOpacity style={styles.modalConfirm} onPress={() => setShowShareModal(false)}>
               <Text style={styles.modalConfirmText}>Tamam</Text>

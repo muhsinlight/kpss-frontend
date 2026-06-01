@@ -64,7 +64,7 @@ export default function ProfileInfoSection({
             </View>
           ) : null}
           {!city && !occupation && (
-            <Text style={styles.emptyHint}>Kişisel bilgilerinizi eklemek için düzenle'ye basın.</Text>
+            <Text style={styles.emptyHint}>Kişisel bilgilerinizi eklemek için {"düzenle'ye"} basın.</Text>
           )}
         </View>
       )}

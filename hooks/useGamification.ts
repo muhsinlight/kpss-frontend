@@ -48,7 +48,14 @@ export function useGamification() {
       });
       const result = await response.json();
       if (result.status === 'success') {
-        setGoals(result.data);
+        const uniqueGoals = (result.data || []).reduce((acc: DailyGoal[], current: DailyGoal) => {
+          const exists = acc.some(item => item.description === current.description);
+          if (!exists) {
+            acc.push(current);
+          }
+          return acc;
+        }, []);
+        setGoals(uniqueGoals);
         setIsLoading(false);
         return;
       }

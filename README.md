@@ -1,74 +1,155 @@
-# 📱 KPSS Focus Mobile - AI Powered Study Platform
+# 📱 KPSS Mobile — AI Destekli Sınav Hazırlık Platformu
 
-KPSS Focus, adayların sınav hazırlık sürecini en üst düzey verimlilik, akıllı takip ve sosyal etkileşimle yönetmelerini sağlayan, **Expo** ve **React Native** teknolojileriyle geliştirilmiş yeni nesil bir mobil öğrenme platformudur.
+KPSS Focus, adayların sınav hazırlık sürecini verimlilik, akıllı takip ve sosyal etkileşimle yönetmelerini sağlayan, **Expo** ve **React Native** teknolojileriyle geliştirilmiş modern bir mobil öğrenme platformudur.
 
 ---
 
-## ✨ Öne Çıkan Gelişmiş Özellikler
+## ✨ Özellikler
 
-### 📖 Merkezi Ders & Not Ekosistemi
-- **Ders İçi Entegrasyon:** Her ders ve konu için özel ayrılmış not alanları.
-- **Hibrit Not Alma:** Metin tabanlı notların yanı sıra, ders çalışırken anlık ses kaydı alabilme özelliği.
-- **AI Sesli Özetler:** Ders notlarını tek tuşla profesyonel seslendirme (TTS) ile dinleyebilme.
+### 📖 Ders & Not Ekosistemi
 
-### 🏫 Sosyal Çalışma Odaları (Real-Time Hub)
-- **YouTube Senkronizasyonu:** Oda arkadaşlarınızla aynı ders videosunu saniyesi saniyesine aynı anda izleyerek interaktif ders çalışma deneyimi.
-- **Canlı Sohbet & Motivasyon:** Çalışma esnasında diğer adaylarla anlık yardımlaşma ve soru-cevap.
-- **Oda Yönetimi:** Kendi çalışma odanı oluştur, şifrele ve arkadaşlarını davet et.
+- Her ders ve konu için özel not alanları
+- Metin tabanlı notların yanı sıra anlık ses kaydı desteği
+- Ders notlarını TTS (Text-to-Speech) ile sesli dinleyebilme
+
+### 🏫 Sosyal Çalışma Odaları (Real-Time)
+
+- YouTube video senkronizasyonu ile birlikte ders izleme
+- Canlı sohbet ve anlık yardımlaşma
+- Şifreli oda oluşturma ve arkadaş davet sistemi
 
 ### 🧩 Yapay Zeka Destekli Öğrenme
-- **Adaptif Quiz (Adaptive Quiz):** Başarı oranınıza göre zorluk seviyesini otomatik ayarlayan akıllı testler.
-- **Akıllı Pratik (Smart Practice):** Yapay zeka tarafından eksik olduğunuz konulardan seçilen özel soru setleri.
-- **AI Çözüm Desteği:** Yapamadığınız her soru için anlık, adım adım yapay zeka çözümleri.
+
+- **Adaptif Quiz:** Başarı oranına göre zorluk seviyesini otomatik ayarlayan testler
+- **Akıllı Pratik:** Eksik konulardan yapay zeka tarafından seçilen soru setleri
+- **AI Çözüm Desteği:** Her soru için adım adım yapay zeka çözümleri
 
 ### 🛡️ Veli Kontrol Paneli (Parent Shield)
-- **Şeffaf İlerleme:** Velilerin, öğrencinin çalışma sürelerini, çözdüğü soru sayılarını ve günlük aktiflik durumunu takip edebildiği özel panel.
-- **Takip Kodu Sistemi:** Güvenli takip kodu ile profil eşleştirme.
+
+- Çalışma süreleri, çözülen soru sayısı ve günlük aktiflik takibi
+- Güvenli takip kodu ile profil eşleştirme
 
 ### ⏱️ Verimlilik & Oyunlaştırma
-- **Pomodoro Sayacı:** Özelleştirilebilir odaklanma süreleri ve detaylı odaklanma istatistikleri.
-- **Görev Yönetimi (Tasks):** Günlük hedefler belirleme ve tamamlama takibi.
-- **Global Leaderboard:** XP tabanlı sıralama ile diğer adaylar arasında tatlı rekabet.
+
+- Özelleştirilebilir Pomodoro sayacı ve odaklanma istatistikleri
+- Günlük görev yönetimi ve hedef takibi
+- XP tabanlı Global Leaderboard
+
+### 💎 Premium
+
+- Gelişmiş özellikler için premium abonelik ekranı
 
 ---
 
-## 🛠 Teknoloji Yığını ve Mimari
+## 🛠 Teknoloji Yığını
 
-- **Framework:** [Expo](https://expo.dev/) (React Native) - Cross-platform (iOS & Android).
-- **Navigation:** [Expo Router](https://docs.expo.dev/router/introduction/) - Dosya tabanlı, tip güvenli yönlendirme.
-- **State & Data:** [TanStack Query (React Query) v5](https://tanstack.com/query/latest) - Efektif önbellekleme ve veri senkronizasyonu.
-- **Real-Time:** [Socket.io-client](https://socket.io/) - Canlı oda ve video senkronizasyonu için.
-- **Animations:** [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/) - Akıcı UI geçişleri ve etkileşimli bileşenler.
-- **UI Design:** Glassmorphism temelli modern Dark Mode tasarımı.
-- **Forms:** [React Hook Form](https://react-hook-form.com/) & [Yup](https://github.com/jquense/yup) validasyonu.
+| Katman       | Teknoloji                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------- |
+| Framework    | [Expo](https://expo.dev/) ~54 (React Native 0.81)                                             |
+| Navigation   | [Expo Router](https://docs.expo.dev/router/introduction/) ~6 — dosya tabanlı, tip güvenli     |
+| State & Data | [TanStack Query v5](https://tanstack.com/query/latest)                                        |
+| Real-Time    | [Socket.io-client](https://socket.io/) v4                                                     |
+| Animasyonlar | [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/) ~4             |
+| Formlar      | [React Hook Form](https://react-hook-form.com/) v7 + [Yup](https://github.com/jquense/yup) v1 |
+| Depolama     | [Expo Secure Store](https://docs.expo.dev/versions/latest/sdk/securestore/) + AsyncStorage    |
+| Medya        | expo-audio, expo-video, expo-image, expo-image-picker                                         |
+| UI           | Glassmorphism temelli Dark Mode tasarımı                                                      |
+| Dil          | TypeScript ~5.9                                                                               |
 
 ---
 
-## 🚀 Başlangıç ve Kurulum
+## 📁 Proje Yapısı
 
-### 1. Ön Gereksinimler
-- **Node.js** (LTS sürümü)
-- **Expo Go** uygulaması (Mobil cihazınızda test etmek için)
+```
+kpss-frontend/
+├── app/
+│   ├── (auth)/          # Giriş ve kayıt ekranları
+│   │   ├── login.tsx
+│   │   └── register.tsx
+│   ├── (tabs)/          # Ana sekme navigasyonu
+│   │   ├── index.tsx    # Ana sayfa
+│   │   ├── explore.tsx  # Keşfet
+│   │   ├── social.tsx   # Sosyal
+│   │   ├── stats.tsx    # İstatistikler
+│   │   └── profile.tsx  # Profil
+│   ├── features/        # Özellik ekranları
+│   │   ├── adaptive-quiz.tsx
+│   │   ├── smart-practice.tsx
+│   │   ├── lessons.tsx / topics.tsx
+│   │   ├── note.tsx / my-notes.tsx / lesson-user-notes.tsx
+│   │   ├── study-room-detail.tsx / create-room.tsx
+│   │   ├── pomodoro.tsx
+│   │   ├── tasks.tsx
+│   │   ├── leaderboard.tsx
+│   │   ├── parent-shield.tsx
+│   │   ├── statistics.tsx
+│   │   └── trial.tsx
+│   └── premium/         # Premium abonelik
+├── components/          # Yeniden kullanılabilir bileşenler
+│   ├── ui/
+│   ├── home/ explore/ social/ profile/ trial/
+├── context/             # React Context (global state)
+├── hooks/               # Custom hook'lar
+├── utils/               # Yardımcı fonksiyonlar
+├── constants/           # Sabitler ve tema
+├── styles/              # Global stiller
+├── types/               # TypeScript tip tanımları
+└── assets/              # Görseller, fontlar
+```
 
-### 2. Kurulum Adımları
+---
+
+## 🚀 Kurulum
+
+### Ön Gereksinimler
+
+- **Node.js** LTS
+- **pnpm** (proje pnpm kullanmaktadır)
+- **Expo Go** uygulaması (fiziksel cihazda test için)
+
+### Adımlar
+
 ```bash
-# Bağımlılıkları yükleyin
-npm install
+# 1. Bağımlılıkları yükleyin
+pnpm install
 
-# Uygulamayı başlatın
-npx expo start
+# 2. Ortam değişkenlerini ayarlayın
+# .env dosyasını oluşturun:
+EXPO_PUBLIC_API_URL=http://<backend-ip>:8000/api
+
+# 3. Uygulamayı başlatın
+pnpm start
+
+# Platform bazlı çalıştırma
+pnpm android   # Android
+pnpm ios       # iOS
+pnpm web       # Web
 ```
 
-### 3. Ortam Değişkenleri (.env)
-Kendi backend URL'nizi tanımlayın:
-```env
-EXPO_PUBLIC_API_URL=http://your-backend-api-url:3000
-```
+### Ortam Değişkenleri
+
+| Değişken              | Açıklama                  |
+| --------------------- | ------------------------- |
+| `EXPO_PUBLIC_API_URL` | Backend API'nin tam URL'i |
 
 ---
 
-## 📈 Proje Vizyonu
-KPSS Focus, sadece bir soru bankası değil; adayın tüm hazırlık sürecini verilerle optimize eden bir **Eğitim Koçu** olmayı hedefler. Geliştirilmeye devam eden Offline Mod ve AI Soru Tahminleme özellikleri yakında eklenecektir.
+## 📜 Kullanılabilir Scriptler
+
+| Script         | Açıklama                              |
+| -------------- | ------------------------------------- |
+| `pnpm start`   | Expo geliştirme sunucusunu başlatır   |
+| `pnpm android` | Android emülatörde/cihazda çalıştırır |
+| `pnpm ios`     | iOS simülatörde/cihazda çalıştırır    |
+| `pnpm web`     | Web tarayıcısında çalıştırır          |
+| `pnpm lint`    | ESLint ile kod kalitesi kontrolü      |
 
 ---
-*Başarıya odaklan, KPSS Focus ile fark yarat!*
+
+## 📈 Vizyon
+
+KPSS Focus, sadece bir soru bankası değil; adayın tüm hazırlık sürecini verilerle optimize eden bir **Eğitim Koçu** olmayı hedefler. Offline Mod ve AI Soru Tahminleme özellikleri geliştirme aşamasındadır.
+
+---
+
+_Başarıya odaklan, KPSS Focus ile fark yarat._

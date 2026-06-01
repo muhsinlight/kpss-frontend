@@ -3,13 +3,31 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { storage } from './StorageHelper';
 import { User, AuthContextType } from '../types/auth.types';
 
+// Registry to store the latest React callbacks to avoid stale closures in the global fetch scope
+const interceptorHandlers = {
+  setToken: (t: string | null) => {},
+  signOut: () => {},
+};
+
+type RefreshResult = 
+  | { success: true; accessToken: string }
+  | { success: false; shouldSignOut: boolean };
+
 // Global variables to track refresh state
 let isRefreshing = false;
-let refreshPromise: Promise<string | null> | null = null;
+let refreshPromise: Promise<RefreshResult | null> | null = null;
+let originalFetch: typeof global.fetch;
+let isInterceptorInitialized = false;
 
 // Initialize global fetch interceptor
 const initializeFetchInterceptor = (setToken: (t: string | null) => void, signOut: () => void) => {
-  const originalFetch = global.fetch;
+  // Sync the latest callbacks dynamically on every call
+  interceptorHandlers.setToken = setToken;
+  interceptorHandlers.signOut = signOut;
+
+  if (isInterceptorInitialized) return;
+  isInterceptorInitialized = true;
+  originalFetch = global.fetch;
 
   global.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const API_URL = process.env.EXPO_PUBLIC_API_URL || '';
@@ -35,11 +53,19 @@ const initializeFetchInterceptor = (setToken: (t: string | null) => void, signOu
       let response = await originalFetch(input, newInit);
 
       if (response.status === 401) {
+        // Token change guard: check if another concurrent request already refreshed the token
+        const freshTokenInStorage = await storage.getToken();
+        if (freshTokenInStorage && freshTokenInStorage !== currentToken) {
+          headers.set('Authorization', `Bearer ${freshTokenInStorage}`);
+          newInit.headers = headers;
+          return await originalFetch(input, newInit);
+        }
+
         const refreshToken = await storage.getRefreshToken();
         if (refreshToken) {
           if (!isRefreshing) {
             isRefreshing = true;
-            refreshPromise = (async () => {
+            refreshPromise = (async (): Promise<RefreshResult | null> => {
               try {
                 const refreshRes = await originalFetch(`${API_URL}/auth/refresh`, {
                   method: 'POST',
@@ -54,16 +80,21 @@ const initializeFetchInterceptor = (setToken: (t: string | null) => void, signOu
                   
                   if (newAccessToken) {
                     await storage.saveToken(newAccessToken);
-                    setToken(newAccessToken); // Update React state
+                    interceptorHandlers.setToken(newAccessToken); // Update React state
                     if (newRefreshToken) {
                       await storage.saveRefreshToken(newRefreshToken);
                     }
-                    return newAccessToken;
+                    return { success: true, accessToken: newAccessToken };
                   }
                 }
-                return null;
+                
+                // Only sign out if the server explicitly rejected the credentials (400, 401, 403)
+                const shouldSignOut = refreshRes.status === 400 || refreshRes.status === 401 || refreshRes.status === 403;
+                return { success: false, shouldSignOut };
               } catch (e) {
-                return null;
+                console.error('Token refresh network/server error:', e);
+                // Do not sign out on network/offline drops or internal server errors
+                return { success: false, shouldSignOut: false };
               } finally {
                 isRefreshing = false;
                 refreshPromise = null;
@@ -71,14 +102,14 @@ const initializeFetchInterceptor = (setToken: (t: string | null) => void, signOu
             })();
           }
 
-          const newAccessToken = await refreshPromise;
-          if (newAccessToken) {
-            headers.set('Authorization', `Bearer ${newAccessToken}`);
+          const refreshResult = await refreshPromise;
+          if (refreshResult && refreshResult.success && refreshResult.accessToken) {
+            headers.set('Authorization', `Bearer ${refreshResult.accessToken}`);
             newInit.headers = headers;
             return await originalFetch(input, newInit);
-          } else {
-            // Refresh failed, sign out
-            signOut();
+          } else if (refreshResult && !refreshResult.success && refreshResult.shouldSignOut) {
+            // Refresh failed with explicit rejection, sign out
+            interceptorHandlers.signOut();
           }
         }
       }
@@ -106,39 +137,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
   const segments = useSegments();
-
-  useEffect(() => {
-    const loadUser = async () => {
-      try {
-        const [storedUser, storedToken] = await Promise.all([
-          storage.getData('user'),
-          storage.getToken()
-        ]);
-        if (storedUser && storedToken) {
-          setUser(storedUser);
-          setToken(storedToken);
-        }
-      } catch (error) {
-        console.error('Failed to load user', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadUser();
-    initializeFetchInterceptor(setToken, signOut);
-  }, []);
-
-  useEffect(() => {
-    if (isLoading) return;
-    const inAuthGroup = segments[0] === '(auth)';
-    const isAuthenticated = !!user;
-
-    if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/(auth)/login');
-    } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/(tabs)');
-    }
-  }, [user, segments, isLoading, router]);
 
   const signIn = async (tokenValue: string, refreshTokenValue: string, userData: User) => {
     try {
@@ -185,6 +183,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error('Refresh user error', error);
     }
   };
+
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const [storedUser, storedToken] = await Promise.all([
+          storage.getData('user'),
+          storage.getToken()
+        ]);
+        if (storedUser && storedToken) {
+          setUser(storedUser);
+          setToken(storedToken);
+        }
+      } catch (error) {
+        console.error('Failed to load user', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadUser();
+  }, []);
+
+  useEffect(() => {
+    initializeFetchInterceptor(setToken, signOut);
+  }, [setToken, signOut]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    const inAuthGroup = segments[0] === '(auth)';
+    const isAuthenticated = !!user;
+
+    if (!isAuthenticated && !inAuthGroup) {
+      router.replace('/(auth)/login');
+    } else if (isAuthenticated && inAuthGroup) {
+      router.replace('/(tabs)');
+    }
+  }, [user, segments, isLoading, router]);
 
   return (
     <AuthContext.Provider

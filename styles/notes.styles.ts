@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 
 export const notesStyles = StyleSheet.create({
   // ─── Layout ─────────────────────────────────
@@ -138,11 +138,20 @@ export const notesStyles = StyleSheet.create({
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#6C63FF',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 15,
-    elevation: 10,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#6C63FF',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.5,
+        shadowRadius: 15,
+      },
+      android: {
+        elevation: 10,
+      },
+      web: {
+        boxShadow: '0px 8px 15px rgba(108, 99, 255, 0.5)',
+      },
+    }),
   },
   fabLabel: {
     position: 'absolute',
@@ -173,11 +182,20 @@ export const notesStyles = StyleSheet.create({
     padding: 28,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.08)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 20 },
-    shadowOpacity: 0.6,
-    shadowRadius: 30,
-    elevation: 20,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 20 },
+        shadowOpacity: 0.6,
+        shadowRadius: 30,
+      },
+      android: {
+        elevation: 20,
+      },
+      web: {
+        boxShadow: '0px 20px 30px rgba(0, 0, 0, 0.6)',
+      },
+    }),
   },
   modalTitle: {
     color: '#fff',
@@ -628,11 +646,20 @@ export const notesStyles = StyleSheet.create({
     marginBottom: 16,
     borderWidth: 1,
     borderColor: '#22253A',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 4,
+      },
+      web: {
+        boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+      },
+    }),
   },
   quizNumber: {
     color: '#6C63FF',

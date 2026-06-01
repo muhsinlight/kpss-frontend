@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useKeepAwake } from "expo-keep-awake";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
@@ -73,6 +74,10 @@ export default function TrialScreen() {
 
     const fetchTrialData = useCallback(async () => {
         try {
+            // Cihaz hafızasındaki okunamayan/bildirilmiş soru ID'lerini yükle
+            const reportedJson = await AsyncStorage.getItem('@unreadable_questions');
+            const reportedIds: string[] = reportedJson ? JSON.parse(reportedJson) : [];
+
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/quick?cache_bust=${Date.now()}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
@@ -93,7 +98,10 @@ export default function TrialScreen() {
                         return q;
                     });
 
-                        const validQuestions = mappedQuestions.filter((q: any) => {
+                    const validQuestions = mappedQuestions.filter((q: any) => {
+                        // Bildirilmiş soruları ele
+                        if (reportedIds.includes(q.id.toString())) return false;
+
                         const txt = q.content || q.question || "";
                         if (txt.length < 15) return false; // Çok kısa soruları at
                         
@@ -163,10 +171,14 @@ export default function TrialScreen() {
                     }
                 }
             }
-            setQuestions(shuffleArray<Question>(FALLBACK_QUESTIONS));
+            const filteredFallback = FALLBACK_QUESTIONS.filter(q => !reportedIds.includes(q.id.toString()));
+            setQuestions(shuffleArray<Question>(filteredFallback));
         } catch (error) {
             console.error('Fetch trial error:', error);
-            setQuestions(shuffleArray<Question>(FALLBACK_QUESTIONS));
+            const reportedJson = await AsyncStorage.getItem('@unreadable_questions').catch(() => null);
+            const reportedIds: string[] = reportedJson ? JSON.parse(reportedJson) : [];
+            const filteredFallback = FALLBACK_QUESTIONS.filter(q => !reportedIds.includes(q.id.toString()));
+            setQuestions(shuffleArray<Question>(filteredFallback));
         } finally {
             setIsLoading(false);
         }
@@ -198,6 +210,54 @@ export default function TrialScreen() {
     const handleAnswer = (questionId: string | number, option: string) => {
         if (showResults) return;
         setAnswers(prev => ({ ...prev, [questionId.toString()]: option }));
+    };
+
+    const handleReportQuestion = (q: Question) => {
+        Alert.alert(
+            "Soruyu Bildir",
+            "Bu sorunun okunamayan, hatalı veya bozuk olduğunu onaylıyor musunuz? Bu soru bu sınavdan çıkartılacak ve bir daha hiçbir sınavda karşınıza gelmeyecektir.",
+            [
+                { text: "İptal", style: "cancel" },
+                {
+                    text: "Evet, Bildir",
+                    style: "destructive",
+                    onPress: async () => {
+                        try {
+                            const saved = await AsyncStorage.getItem('@unreadable_questions');
+                            const list = saved ? JSON.parse(saved) : [];
+                            if (!list.includes(q.id.toString())) {
+                                list.push(q.id.toString());
+                                await AsyncStorage.setItem('@unreadable_questions', JSON.stringify(list));
+                            }
+                            
+                            // Ekrandan anında kaldır
+                            setQuestions(prev => prev.filter(item => item.id !== q.id));
+                            
+                            // İşaretlenmiş şıkkı sil
+                            setAnswers(prev => {
+                                const copy = { ...prev };
+                                delete copy[q.id.toString()];
+                                return copy;
+                            });
+
+                            // Sunucuya arka planda sessizce bildirim yap
+                            fetch(`${process.env.EXPO_PUBLIC_API_URL}/trial-exams/report-question`, {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${token}`
+                                },
+                                body: JSON.stringify({ questionId: q.id, reason: 'unreadable' })
+                            }).catch(() => {});
+
+                            Alert.alert("Başarılı", "Soru başarıyla okunamıyor olarak bildirildi ve bu sınavdan çıkartıldı.");
+                        } catch (err) {
+                            console.error("Report question error:", err);
+                        }
+                    }
+                }
+            ]
+        );
     };
 
     const calculateScore = async () => {
@@ -342,6 +402,7 @@ export default function TrialScreen() {
                             showResults={showResults}
                             onAnswer={handleAnswer}
                             onAskAi={handleAskAi}
+                            onReport={handleReportQuestion}
                         />
                     );
                 })}

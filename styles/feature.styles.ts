@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 export const featureStyles = StyleSheet.create({
     container: {
         flex: 1,
@@ -378,11 +378,20 @@ export const featureStyles = StyleSheet.create({
         alignItems: 'center',
         borderWidth: 1,
         borderColor: '#2A2A35',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 5,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.3,
+                shadowRadius: 8,
+            },
+            android: {
+                elevation: 5,
+            },
+            web: {
+                boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.3)',
+            },
+        }),
     },
     lessonIconWrap: {
         width: 50,
@@ -458,11 +467,20 @@ export const featureStyles = StyleSheet.create({
         backgroundColor: '#6C63FF',
         justifyContent: 'center',
         alignItems: 'center',
-        shadowColor: '#6C63FF',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.5,
-        shadowRadius: 15,
-        elevation: 10,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#6C63FF',
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.5,
+                shadowRadius: 15,
+            },
+            android: {
+                elevation: 10,
+            },
+            web: {
+                boxShadow: '0px 8px 15px rgba(108, 99, 255, 0.5)',
+            },
+        }),
     },
     modalOverlay: {
         flex: 1,
