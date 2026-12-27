@@ -118,15 +118,9 @@ const cleanValue = (raw: any): string => {
   let prev = '';
   while (text !== prev) {
     prev = text;
-    text = text.replace(/^([A-Ea-e])\s*(?:şıkkı|seçeneği)?\s*[\)\.\-\/:]+\s*/i, '');
+    text = text.replace(/^[A-E](?:\s*(?:şıkkı|seçeneği)?\s*[).:]+|[-/](?=\s))\s*/i, '');
     text = text.replace(/^([A-Ea-e])\s+(?:şıkkı|seçeneği)\s+/i, '');
   }
-  text = text.replace(/^([A-Ea-e])\s+(?=\S)/, (match, letter, offset, wholeString) => {
-    // Şıkkın tamamı sadece "E" veya "A" gibi tek bir harf/kelime değilse baştaki harfi kalıntı kabul edip sil
-    if (wholeString.trim().length <= 2) return match;
-    return '';
-  });
-
   return text.trim();
 };
 
