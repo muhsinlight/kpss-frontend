@@ -16,7 +16,7 @@ type RefreshResult =
 // Global variables to track refresh state
 let isRefreshing = false;
 let refreshPromise: Promise<RefreshResult | null> | null = null;
-let originalFetch: typeof global.fetch;
+let originalFetch: typeof globalThis.fetch;
 let isInterceptorInitialized = false;
 
 // Initialize global fetch interceptor
@@ -27,9 +27,9 @@ const initializeFetchInterceptor = (setToken: (t: string | null) => void, signOu
 
   if (isInterceptorInitialized) return;
   isInterceptorInitialized = true;
-  originalFetch = global.fetch;
+  originalFetch = globalThis.fetch;
 
-  global.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const API_URL = process.env.EXPO_PUBLIC_API_URL || '';
     const urlString = typeof input === 'string' ? input : 
                      (input instanceof Request ? input.url : input.toString());
